@@ -1,0 +1,38 @@
+{
+  "schema": "scaled-thinking/phase-gate/v1",
+  "phase": 3,
+  "version": "0.4.0",
+  "signed_at": "2026-11-25T17:53:57Z",
+  "metrics": {
+    "src_loc": 4469,
+    "src_loc_limit": 4500,
+    "src_files": 30,
+    "src_files_limit": 32,
+    "module_learn_loc": 765,
+    "module_learn_files": 7,
+    "learn_bundle_bytes": 49312,
+    "learn_oss_packages": 0,
+    "tests_passed": 70,
+    "tests_failed": 0,
+    "skills_bilingual": 9,
+    "axe_core_violations": 0,
+    "horizontal_overflow_px": 0
+  },
+  "oss_packages": [],
+  "verified_live": [
+    "Windows 11 Smart App Control environment isolated tools/learn.mjs child-process execution",
+    "Real axe-core WCAG 2.1 AA + Chrome CDP audit across 320px/1440px, Light/Dark, DE/EN and interactive pretest form: 0 violations, 0 horizontal overflow",
+    "Live upgrade v0.3.0 -> v0.4.0 on Windows install with tools/read.mjs and tools/learn.mjs SHA-256 verified",
+    "SKILL.md and SKILL.de.md minimal JSON pair payloads smoke-imported directly to stage=pretest_ready"
+  ],
+  "approval": {
+    "status": "owner_approved",
+    "summary": "The owner approved phase 3 after automated gate checks, independent review with zero open high or medium findings, and verification of the minimal SKILL.md pair schema condition."
+  },
+  "unchecked": [
+    "Real 7-day calendar wall-clock transfer study with 5 external human participants",
+    "macOS native learn child-process and browser run",
+    "Linux native learn child-process and browser run",
+    "Claude Desktop GUI .mcpb import"
+  ]
+}

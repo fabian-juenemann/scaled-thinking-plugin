@@ -1,0 +1,33 @@
+{
+  "name": "scaled-thinking",
+  "version": "0.9.1",
+  "type": "module",
+  "private": true,
+  "homepage": "https://scaled-thinking.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scaled-thinking/scaled-thinking-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/scaled-thinking/scaled-thinking-plugin/issues"
+  },
+  "engines": {
+    "node": ">=22.2.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "gate": "node scripts/anti-overengineering-gate.mjs",
+    "test": "node --test tests/unit/*.test.mjs tests/negative/*.test.mjs",
+    "check": "npm run typecheck && npm run gate && npm test",
+    "pack:mcpb": "node scripts/pack-mcpb.mjs",
+    "pack:plugin": "node scripts/pack-plugin.mjs",
+    "pack:release": "node scripts/pack-release.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "scaled-thinking",
+  "version": "0.9.1",
+  "description": "Local competence-enhancing toolkit for study, learning, business and entrepreneurship: verify AI advice and numbers, build sandboxed or clearly marked prototypes, check exact quotes and study locally.",
+  "author": {
+    "name": "scaled-thinking.com",
+    "url": "https://scaled-thinking.com"
+  },
+  "homepage": "https://scaled-thinking.com",
+  "license": "Apache-2.0",
+  "keywords": [
+    "scaled-thinking",
+    "coaching",
+    "study",
+    "business",
+    "entrepreneurship",
+    "local-first"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "scaled-thinking",
+    "shortDescription": "Verify AI, study & test ideas",
+    "longDescription": "Local competence-enhancing toolkit for study, learning, business and entrepreneurship. Check AI recommendations and numbers yourself, build ideas into sandboxed or clearly marked prototypes, verify exact quotes, and retain what you learn. File checks and private tests run locally on your device; chat messages are processed by your AI app.",
+    "developerName": "scaled-thinking.com",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://scaled-thinking.com",
+    "brandColor": "#2f5bea",
+    "brandColorDark": "#7c9cff",
+    "logo": "./assets/logo-light-256.png",
+    "logoDark": "./assets/logo-dark-256.png",
+    "composerIcon": "./assets/logo-light-64.png",
+    "composerIconDark": "./assets/logo-dark-64.png",
+    "defaultPrompt": [
+      "Check an AI recommendation with me before I act on it.",
+      "Recheck a table, quote or business numbers with me step by step.",
+      "Quiz me on my exam topic first, then help me fix what I missed."
+    ],
+    "screenshots": []
+  }
+}

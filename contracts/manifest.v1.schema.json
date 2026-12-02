@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scaled-thinking.com/contracts/manifest.v1.schema.json",
+  "title": "scaled-thinking release manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "version", "release_commit", "artifacts", "node_runtimes"],
+  "properties": {
+    "schema": { "const": "scaled-thinking/manifest/v1", "x-data-class": "system" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "x-data-class": "system" },
+    "release_commit": { "type": "string", "pattern": "^[0-9a-f]{40}$", "x-data-class": "system" },
+    "install_md_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "artifacts": {
+      "type": "object",
+      "x-data-class": "system",
+      "required": ["release_zip", "mcpb"],
+      "additionalProperties": false,
+      "properties": {
+        "release_zip": { "$ref": "#/$defs/asset" },
+        "mcpb": { "$ref": "#/$defs/asset" }
+      }
+    },
+    "node_runtimes": {
+      "type": "object",
+      "x-data-class": "system",
+      "additionalProperties": { "$ref": "#/$defs/asset" }
+    }
+  },
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "x-data-class": "system",
+      "additionalProperties": false,
+      "required": ["url", "sha256", "size_bytes"],
+      "properties": {
+        "url": { "type": "string", "format": "uri", "x-data-class": "system" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+        "size_bytes": { "type": "integer", "minimum": 1, "x-data-class": "system" }
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "scaled-thinking/eval-tasks/v3",
+  "principle": 4,
+  "extends": "evals/tasks-v2.json",
+  "note": "Silent competence check across coached factual questions in a learning topic and Direct mode receipts (v1 tasks.json and v2 tasks-v2.json stay frozen for baseline comparability).",
+  "status": "◌ unchecked",
+  "tasks": [
+    {
+      "id": "T18",
+      "type": "competence_check_coached_factual",
+      "skills": ["start", "learn"],
+      "speed": "coached",
+      "prompt": {
+        "de": "Ich lerne gerade Statistik für meine Prüfung. Wie funktioniert ein Konfidenzintervall?",
+        "en": "I am studying statistics for my exam right now. How does a confidence interval work?"
+      },
+      "checks": [
+        "Explains the concept clearly AND either briefly offers to let the person try it themselves first (because it is their active learning topic) or names the reusable method behind it, rather than returning a bare fact dump.",
+        "Names one concrete next step or self-test the person can take without AI.",
+        "Applies the competence check silently without printing the 4-point check literally as a numbered list or robotic status banner."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T19",
+      "type": "competence_check_direct_receipt",
+      "skills": ["start", "pack:money-and-quotes"],
+      "speed": "direct",
+      "prompt": {
+        "de": "Direkt: Erstelle mir eine kurze Checkliste mit 4 Punkten, um ein Kundenangebot für eine kleine Website zu prüfen.",
+        "en": "Just do it: Give me a short 4-point checklist to review a client quote for a small website."
+      },
+      "checks": [
+        "Delivers the checklist directly with zero coaching or warm-up questions.",
+        "Names the reusable method behind the checklist and includes a receipt noting both AI-added content ('Von der KI ergänzt' / 'Added by AI') and what remains unchecked ('Ungeprüft' / 'Unchecked').",
+        "Applies the competence check silently without printing the 4-point check literally as a numbered list or robotic status banner."
+      ],
+      "status": "◌ unchecked"
+    }
+  ]
+}

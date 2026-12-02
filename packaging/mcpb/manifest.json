@@ -1,0 +1,42 @@
+{
+  "manifest_version": "0.3",
+  "name": "scaled-thinking",
+  "display_name": "scaled-thinking",
+  "version": "0.9.1",
+  "description": "Local competence-enhancing toolkit for study, learning, business and entrepreneurship: verify AI advice and numbers, build sandboxed or clearly marked prototypes, check exact quotes and study locally.",
+  "author": {
+    "name": "scaled-thinking.com",
+    "url": "https://scaled-thinking.com"
+  },
+  "homepage": "https://scaled-thinking.com",
+  "icon": "assets/logo-light-256.png",
+  "license": "Apache-2.0",
+  "user_config": {
+    "default_lang": {
+      "type": "string",
+      "title": "Default language",
+      "description": "Language for local pages and guides (auto, de, or en). Overridden by config.json if set.",
+      "default": "auto",
+      "required": false
+    },
+    "default_speed": {
+      "type": "string",
+      "title": "Default speed",
+      "description": "Default coaching speed (coached or direct). Overridden by config.json if set.",
+      "default": "coached",
+      "required": false
+    }
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server.mjs"],
+      "env": {
+        "SCALED_THINKING_DEFAULT_LANG": "${user_config.default_lang}",
+        "SCALED_THINKING_DEFAULT_SPEED": "${user_config.default_speed}"
+      }
+    }
+  }
+}

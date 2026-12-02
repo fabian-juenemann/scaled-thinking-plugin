@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scaled-thinking.com/contracts/critique.v1.schema.json",
+  "title": "scaled-thinking independent critique v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "prev_sha256", "body"],
+  "properties": {
+    "schema": { "const": "scaled-thinking/critique/v1", "x-data-class": "system" },
+    "prev_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "body": {
+      "type": "object",
+      "x-data-class": "project",
+      "additionalProperties": false,
+      "required": ["assignment_id", "brief_sha256", "provenance", "findings", "overall_note"],
+      "properties": {
+        "assignment_id": { "type": "string", "minLength": 1, "x-data-class": "system" },
+        "brief_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+        "provenance": {
+          "enum": ["one_vendor", "one_vendor_unchecked", "two_vendors_declared_unchecked"],
+          "x-data-class": "system"
+        },
+        "stated_vendor": { "type": "string", "x-data-class": "project" },
+        "findings": {
+          "type": "array",
+          "x-data-class": "project",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["lens", "severity", "basis", "summary"],
+            "properties": {
+              "lens": { "enum": ["quality", "proportion", "premise"], "x-data-class": "project" },
+              "severity": { "enum": ["low", "medium", "high"], "x-data-class": "project" },
+              "basis": { "enum": ["evidence", "conjecture"], "x-data-class": "project" },
+              "summary": { "type": "string", "minLength": 1, "x-data-class": "project" },
+              "suggestion": { "type": "string", "x-data-class": "project" }
+            }
+          }
+        },
+        "overall_note": { "type": "string", "x-data-class": "project" },
+        "privat_notes": { "type": "string", "x-data-class": "privat" }
+      }
+    }
+  }
+}

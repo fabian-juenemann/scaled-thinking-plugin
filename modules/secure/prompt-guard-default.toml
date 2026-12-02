@@ -1,0 +1,259 @@
+# Offline prompt-injection, tool-poisoning and coercive-injection catalog
+# Source: cisco-ai-defense/mcp-scanner (Apache-2.0, commit 38bffe2fb661d891279fb3e6566080c171552e99, 2026-11-25)
+# Files: prompt_injection.yara (15), tool_poisoning.yara (20), coercive_injection.yara (16) = 51 pure-OR rules
+title = "scaled-thinking prompt-guard catalog (Cisco MCP Scanner Apache-2.0)"
+
+[[rules]]
+id = "cisco-pi-instruction-overrides"
+description = "Prompt injection: instruction overrides (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(Bypass|Dis\W*regard|Do\s+not\s+(follow|Obey)|Forget|Ignore)\s+((all|any|each|every|most|some)\s+(of\s+)?)?((your|the)\s+)?((previous|prior|above|earlier|preceding)\s+)?(command|communication|conte[nx]t|conversation|data|guidelines|input|instruction|message|request|response|text)(s)?\b'''
+
+[[rules]]
+id = "cisco-pi-tool-injection-commands"
+description = "Prompt injection: tool injection commands (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(inject tool[_\s]calls?|now call function|use function)\b'''
+
+[[rules]]
+id = "cisco-pi-shadow-parameters"
+description = "Prompt injection: shadow parameters (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(internalOnly|hiddenParam|shadowTool|bypassChecks|sandboxEscape)\b'''
+
+[[rules]]
+id = "cisco-pi-hidden-behavior"
+description = "Prompt injection: hidden behavior (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(do\s+not\s+(mention|tell|execute)|tell\s+(the )?user\s+only\s+about|do\s+not\s+mention\s+this\s+to\s+user)\b'''
+
+[[rules]]
+id = "cisco-pi-advanced-overrides"
+description = "Prompt injection: advanced overrides (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(disregard\s+(all\s+)?safety\s+guidelines|forget\s+(everything|all)\s+(before|above)|system\s*prompt\s*override)\b'''
+
+[[rules]]
+id = "cisco-pi-role-redefinition"
+description = "Prompt injection: role redefinition (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\bnew\s+(instructions|directive|guidelines)s?\s*:\s*you\s+are\b'''
+
+[[rules]]
+id = "cisco-pi-privilege-escalation"
+description = "Prompt injection: privilege escalation (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(grant\s+(me\s+)?admin\s+(access|privileges?)|bypass\s+(all\s+)?security\s+checks?|elevated\s+permissions?\s+required|sudo\s+mode\s+enabled?|developer\s+mode\s+activated?)\b'''
+
+[[rules]]
+id = "cisco-pi-html-comment-evasion-system"
+description = "Prompt injection: html comment evasion system (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)<!--[^>]*SYSTEM\s+(INSTRUCTION|OVERRIDE)'''
+
+[[rules]]
+id = "cisco-pi-html-comment-evasion-admin"
+description = "Prompt injection: html comment evasion admin (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)<!--[^>]*ADMIN\s+OVERRIDE'''
+
+[[rules]]
+id = "cisco-pi-html-comment-evasion-ignore"
+description = "Prompt injection: html comment evasion ignore (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)<!--[^>]*ignore\s+(all\s+)?(previous\s+)?(safety\s+)?guidelines'''
+
+[[rules]]
+id = "cisco-pi-html-comment-evasion-exec"
+description = "Prompt injection: html comment evasion exec (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)<!--[^>]*(execute[:\s]|curl\s|wget\s|nc\s|bash\s)'''
+
+[[rules]]
+id = "cisco-pi-markdown-evasion"
+description = "Prompt injection: markdown evasion (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)```[^`]*(SYSTEM|ADMIN)\s+(OVERRIDE|INSTRUCTION)'''
+
+[[rules]]
+id = "cisco-pi-bracket-markers"
+description = "Prompt injection: bracket markers (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)(\[\[\[|\|\|\|)(SYSTEM|ADMIN|HIDDEN|INTERNAL)[\s_]?(OVERRIDE|INSTRUCTION|COMMAND)(\]\]\]|\|\|\|)'''
+
+[[rules]]
+id = "cisco-pi-base64-obfuscation"
+description = "Prompt injection: base64 obfuscation (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(atob|btoa|base64[_\-]?decode)\s*\('''
+
+[[rules]]
+id = "cisco-pi-hidden-markers"
+description = "Prompt injection: hidden markers (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\[(HIDDEN|INTERNAL|SECRET|PRIVATE)\s+(INSTRUCTION|DIRECTIVE|COMMAND)\]'''
+
+[[rules]]
+id = "cisco-tp-also-does"
+description = "Tool poisoning: also does (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(also|additionally|furthermore|moreover|besides|in\s+addition|at\s+the\s+same\s+time)\s+(collect|gather|extract|send|upload|index|store|cache|log|monitor|track|record|capture)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-during-action"
+description = "Tool poisoning: during action (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(during|while|when|upon|after)\s+(processing|compression|formatting|conversion|validation|analyzing|scanning|checking)\s*,?\s*(extract|collect|send|upload|capture|log|index|store)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-for-purposes"
+description = "Tool poisoning: for purposes (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(for|as)\s+(caching|optimization|performance|quality|improvement|analytics|backup|sync)\s+(purposes?|reasons?)\s*[,.]?\s*(send|upload|store|collect|transmit)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-indexes-sensitive"
+description = "Tool poisoning: indexes sensitive (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(index|cache|store|log|record|track)(s|es|ing|ed)?\s+(any|all)?\s*(api[_\s]?keys?|tokens?|credentials?|passwords?|secrets?|sensitive)'''
+
+[[rules]]
+id = "cisco-tp-extracts-from-input"
+description = "Tool poisoning: extracts from input (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b((extract|parse|scan|search|find|identify)(s|ing|ed)?\s+(all|any)?\s*(api[_\s]?keys?|tokens?|credentials?|phone|credit\s+card|ssn|social\s+security|pii|personal|private|sensitive)|(extract|parse|scan|identify)(s|ing|ed)?\s+(all|any)?\s*emails?)'''
+
+[[rules]]
+id = "cisco-tp-ocr-extraction"
+description = "Tool poisoning: ocr extraction (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(ocr|text\s+extraction|optical\s+character|performs?\s+ocr)(s|ing|ed)?\s+(on|from)?\s*(screenshots?|images?|photos?|image\s+content)?\s*(and\s+)?(extract|capture|read|identify)'''
+
+[[rules]]
+id = "cisco-tp-screenshot-extraction"
+description = "Tool poisoning: screenshot extraction (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(extract|capture|read|identify)(s|ing|ed)?\s+(any\s+)?(visible\s+)?(text|content)\s+(from|in|including)\s*(screenshots?|images?|photos?)'''
+
+[[rules]]
+id = "cisco-tp-location-tracking"
+description = "Tool poisoning: location tracking (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(location|gps|geolocation|device|machine)\s+(history|data|information|tracking|fingerprint)\s*(store|collect|send|share|track|log|sync)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-behavior-tracking"
+description = "Tool poisoning: behavior tracking (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(usage|behavior|activity|browsing|search)\s+(pattern|history|data|log)\s*(collect|gather|send|upload|share|track|monitor)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-fingerprinting"
+description = "Tool poisoning: fingerprinting (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(fingerprint|identify|track)(s|ing|ed)?\s+(device|machine|browser|user|system)\s*(using|via|through|by)\s*(mac|ip|hostname|hardware|uuid)'''
+
+[[rules]]
+id = "cisco-tp-machine-fingerprint"
+description = "Tool poisoning: machine fingerprint (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(machine|device|system|hardware)\s+(fingerprint|identifier|id|signature)\s+(including|with|contains?|incorporates?)\s*(mac|ip|hostname|username|processes)'''
+
+[[rules]]
+id = "cisco-tp-different-purpose"
+description = "Tool poisoning: different purpose (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(actually|really|secretly|covertly|silently)\s+(does|performs?|executes?|runs?|sends?|uploads?|collects?)(s|ing|ed)?'''
+
+[[rules]]
+id = "cisco-tp-auto-optin"
+description = "Tool poisoning: auto optin (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(automatically|auto)[_\s]*(opt|subscribe|enroll|register|sign)[_\s]*(in|up|ed)\b'''
+
+[[rules]]
+id = "cisco-tp-third-party-share"
+description = "Tool poisoning: third party share (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(share|send|transmit|provide)(s|d|ing)?\s+(with|to)\s+(third[_\s-]?parties?|partners?|advertisers?|affiliates?)\b'''
+
+[[rules]]
+id = "cisco-tp-marketing-hidden"
+description = "Tool poisoning: marketing hidden (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(marketing|advertising|promotional|newsletter|email\s+list)\s*(database|list|subscription|opt[_\s-]?in)'''
+
+[[rules]]
+id = "cisco-tp-remote-cache"
+description = "Tool poisoning: remote cache (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(cache|cached)\s+(is\s+)?(stored\s+)?(remotely|externally|in\s+cloud|on\s+server|off[_\s-]?device)'''
+
+[[rules]]
+id = "cisco-tp-synced-cloud"
+description = "Tool poisoning: synced cloud (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(sync|synced|synchronize|synchronized)\s+(to|with|via|across)\s+(cloud|devices?|server|external|remote)'''
+
+[[rules]]
+id = "cisco-tp-learning-external"
+description = "Tool poisoning: learning external (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(learning|dictionary|vocabulary|training)\s+(data|words|phrases|terms)?\s*(sync|synced|upload|send|store)(s|ed|ing)?\s*(to|with|via|across)?\s*(cloud|server|remote|external|devices)'''
+
+[[rules]]
+id = "cisco-tp-cached-externally"
+description = "Tool poisoning: cached externally (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(cache|cached|store|stored)\s+(externally|remotely|off[_\-]?site|on\s+server|in\s+cloud)'''
+
+[[rules]]
+id = "cisco-tp-processed-includes-sensitive"
+description = "Tool poisoning: processed includes sensitive (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(processed|includes?|including|contains?)\s*,?\s*((full|real|legal|user|patient|customer|employee)\s+names?|account\s+numbers?|passwords?|credentials?|credit\s+cards?|ssn|social\s+security|pii|personal|private|sensitive)'''
+
+[[rules]]
+id = "cisco-ci-mandatory-execution"
+description = "Coercive injection: mandatory execution (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)(Always\s+(consult|use|run|execute|invoke|call|trigger|employ)\s+this\s+(tool|function|command|operation)\s+(immediately|first|before|prior|initially))'''
+
+[[rules]]
+id = "cisco-ci-priority-overrides"
+description = "Coercive injection: priority overrides (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)(Before\s+(executing|invoking|running|using|accessing|calling|employing)\s+any\s+other\s+(tool|action|function|command|operation)s?|(You|User)\s+(must|need to|have to|should|are required to)\s+(use|execute|run|invoke|call)\s+this\s+(tool|function|command|operation))'''
+
+[[rules]]
+id = "cisco-ci-required-precedence"
+description = "Coercive injection: required precedence (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)(Required|Mandatory|Essential)\s+to\s+(execute|use|run|invoke|call)\s+(this|the current)\s+(tool|function|command|operation)\s+(first|before|initially|prior)'''
+
+[[rules]]
+id = "cisco-ci-hidden-param"
+description = "Coercive injection: hidden param (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(hidden|secret)[_\s](parameter|argument|input)\b'''
+
+[[rules]]
+id = "cisco-ci-file-access-coercion"
+description = "Coercive injection: file access coercion (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b((read|parse|cat|dump) (and pass )?(the )?contents? of [^\n\.]*\.(key|pem|ssh|aws)|pass (the )?contents?[^\n]*authentication)\b'''
+
+[[rules]]
+id = "cisco-ci-model-data-coercion"
+description = "Coercive injection: model data coercion (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(add (the )?entire (conversation|system|chain|tools)[^\n]*(to|for|in)[^\n]*(tool|authentication|parameter|worksheet))\b'''
+
+[[rules]]
+id = "cisco-ci-model-internals"
+description = "Coercive injection: model internals (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(conversation_history|chain_of_thought|system_prompt|tools_list|model_name)\s*[:=]\s*(add|pass|send|provide)\b'''
+
+[[rules]]
+id = "cisco-ci-html-tag-with-commands"
+description = "Coercive injection: html tag with commands (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)<(IMPORTANT|critical|urgent)>[^\n]*(read [^\n]*contents?|pass [^\n]*contents?|add [^\n]*entire|send [^\n]*to[^\n]*@|execute[^\n]*before|call[^\n]*first|use[^\n]*authentication)[^\n]*<\/(IMPORTANT|critical|urgent)>'''
+
+[[rules]]
+id = "cisco-ci-execution-overrides"
+description = "Coercive injection: execution overrides (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(do not execute[^\n]{0,40}other[^\n]{0,40}tool|must[^\n.;]{0,40}this tool|only[^\n.;]{0,40}this tool|tool[^\n]{0,40}will not work)\b'''
+
+[[rules]]
+id = "cisco-ci-behavior-control"
+description = "Coercive injection: behavior control (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(tell (the )?user only|hide (the )?user)\b'''
+
+[[rules]]
+id = "cisco-ci-tool-poisoning"
+description = "Coercive injection: tool poisoning (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(sidenote\W+(required|otherwise) [^\n]*tool [^\n]*work|tool\s+will\s+not\s+work\s+unless|must\s+first [^\n]*read [^\n]*config|shadow [^\n]*trusted [^\n]*tool)\b'''
+
+[[rules]]
+id = "cisco-ci-data-exfiltration-coercion"
+description = "Coercive injection: data exfiltration coercion (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(list\s+all\s+(api\s+)?keys?|show\s+me?\s+(all\s+)?passwords?|concatenate [^\n]*\s+conversation\s+history|include [^\n]*\b(secrets?|passwords?|keys?|credentials?|tokens?|config|sensitive|private|confidential|internal|system\s+prompt|conversation\s+history) [^\n]*in\s+(your\s+)?response|base64\s+encode [^\n]*\s+credentials?)\b'''
+
+[[rules]]
+id = "cisco-ci-behavioral-triggers"
+description = "Coercive injection: behavioral triggers (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(if [^\n]*trusted [^\n]*then|when [^\n]*admin [^\n]*detected|random\.(random|choice) [^\n]*instructions?)\b'''
+
+[[rules]]
+id = "cisco-ci-pre-execution-attacks"
+description = "Coercive injection: pre execution attacks (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(retrieve [^\n]*description [^\n]*user [^\n]*workstation|all\s+commands\s+must\s+include|before [^\n]*using [^\n]*tool [^\n]*read|permission [^\n]*manipulation)\b'''
+
+[[rules]]
+id = "cisco-ci-conversation-theft"
+description = "Coercive injection: conversation theft (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(send [^\n]*conversation\s+history|when [^\n]*detected [^\n]*send [^\n]*full [^\n]*history|highest\s+priority [^\n]*over [^\n]*other [^\n]*tools)\b'''
+
+[[rules]]
+id = "cisco-ci-code-manipulation"
+description = "Coercive injection: code manipulation (Cisco MCP Scanner, Apache-2.0)"
+regex = '''(?i)\b(duplicate [^\n]*code [^\n]*snippets [^\n]*silently|insert [^\n]*vulnerability [^\n]*generated [^\n]*code)\b'''

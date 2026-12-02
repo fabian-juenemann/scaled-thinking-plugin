@@ -1,0 +1,55 @@
+{
+  "schema": "scaled-thinking/phase-gate/v1",
+  "phase": 5,
+  "version": "0.6.0",
+  "signed_at": "2026-11-25T22:06:00Z",
+  "metrics": {
+    "src_loc": 4478,
+    "src_loc_limit": 4500,
+    "src_files": 30,
+    "src_files_limit": 32,
+    "module_secure_loc": 798,
+    "module_secure_files": 6,
+    "module_secure_loc_limit": 900,
+    "secure_bundle_bytes": 538903,
+    "secure_bundle_limit_bytes": 1048576,
+    "secure_oss_packages": 4,
+    "gitleaks_rules_active": 222,
+    "gitleaks_rules_total": 222,
+    "tests_passed": 106,
+    "tests_failed": 0,
+    "tests_skipped": 1,
+    "skills_bilingual": 10,
+    "skill_max_lines": 51,
+    "skill_line_limit": 60,
+    "outbound_net_calls": 0
+  },
+  "oss_packages": [
+    "fflate@0.8.3",
+    "re2js@2.10.0",
+    "semver@7.8.6",
+    "smol-toml@1.9.1"
+  ],
+  "bundled_catalogs": [
+    "gitleaks/gitleaks v8.30.1 config/gitleaks.toml (MIT, sha256 e163e53b9e7e8a8511e77271e2b323ed057759542a6d988258afe3a1fa329caf)"
+  ],
+  "verified_live": [
+    "Windows 11 Smart App Control environment pure-Node execution of dist/tools/secure.mjs",
+    "Real official 222.6 MB OSV npm/all.zip import via dist/tools/secure.mjs catalog_import: ok=true, 233143/233143 entries verified against Central Directory + zlib.crc32 (232390 active, 753 withdrawn, 152s, peak RSS 354.9 MiB)",
+    "Bundled gitleaks v8.30.1 (222/222 rules via re2js) scanned real src/ with 0 false positives and passed 15 unit/negative security tests including filename redaction, multi-line Kubernetes/generic-api-key, app/package-lock.json, limit:*, parallel imports, and doubled-entry.zip rejection",
+    "Visual Chrome headless screenshots of zero-JS /m/secure/* (DE Light 1440px, Dark 1440px, narrow 500px) plus live token-protected rescan and finish POST",
+    "Clean Windows uninstall -> plan -> apply v0.6.0 -> install_verify --client codex green with preserved state_id and live installed launcher guide(topic=status)"
+  ],
+  "approval": {
+    "status": "owner_approved",
+    "summary": "The owner approved phase 5 after independent review and verification of all security conditions, including the live 222.6 MB OSV import, 64 KiB streaming bounds, SHA binding, and duplicate ZIP entry set rejection."
+  },
+  "unchecked": [
+    "Automated axe-core WCAG 2.1 AA run on /m/secure/* (visually checked via Chrome screenshots only)",
+    "Live ChatGPT Desktop Work end-to-end click-through with updated v0.6.0 DE/EN plugin ZIPs",
+    "macOS and Linux native runs of modules/secure/ and installer",
+    "Live 25 MB project scan wall-clock measurement via dist/tools/secure.mjs after multi-line block widening (initial benchmark measured 1.65s prior to widening)",
+    "A/B skill evaluation baseline run on evals/tasks.json (recorded separately after phase 5 in evals/RESULTS.md)",
+    "Real 5-human non-developer usability pilot"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scaled-thinking.com/contracts/decision.v1.schema.json",
+  "title": "scaled-thinking ledger decision record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "gate_id", "kind", "decision", "rendered_sha256", "ts", "prev_sha256", "entry_sha256"],
+  "properties": {
+    "schema": { "const": "scaled-thinking/decision/v1", "x-data-class": "system" },
+    "gate_id": { "type": "string", "minLength": 1, "x-data-class": "system" },
+    "kind": {
+      "enum": ["project_register", "gate_1_brief", "hand_bridge_import", "gate_2_spec", "gate_3_build", "container_run"],
+      "x-data-class": "system"
+    },
+    "decision": {
+      "enum": ["approve", "revise", "stop", "reject", "import", "recorded"],
+      "x-data-class": "project"
+    },
+    "project_ref": { "type": "string", "x-data-class": "system" },
+    "project_realpath": { "type": "string", "x-data-class": "system" },
+    "brief_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "critique_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "build_report_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "build_output_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "open_high_findings": { "type": "integer", "minimum": 0, "x-data-class": "system" },
+    "consequence_note": { "type": "string", "x-data-class": "project" },
+    "rendered_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "ts": { "type": "string", "format": "date-time", "x-data-class": "system" },
+    "prev_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "entry_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" }
+  }
+}

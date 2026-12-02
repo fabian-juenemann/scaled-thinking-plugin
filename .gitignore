@@ -1,0 +1,18 @@
+node_modules/
+dist/
+.tmp/
+*.mcpb
+*.zip
+*.log
+
+# Private internal planning, audits & Stage-0 idea notes (never ship in public repo)
+ADVISOR-REVIEW-*.md
+ARCHITEKTUR-SCHLANK.md
+EINIGUNG-Q1-Q8.md
+GOAL-24H.md
+GREENFIELD-*.md
+PLAN-NEUUMSETZUNG.md
+PLAN-REVIEW-*.md
+VISION-AUDIT-*.md
+ops/
+docs/lab-48h/

@@ -1,0 +1,34 @@
+﻿{
+  "schema": "scaled-thinking/phase-gate/v1",
+  "phase": 1,
+  "version": "0.2.0",
+  "signed_at": "2026-11-25T16:04:59Z",
+  "metrics": {
+    "src_loc": 4367,
+    "src_loc_limit": 4500,
+    "src_files": 29,
+    "src_files_limit": 32,
+    "mcp_tools": 8,
+    "runtime_deps": 0,
+    "tests_passed": 49,
+    "tests_failed": 0,
+    "skills_bilingual": 7
+  },
+  "verified_live": [
+    "Windows 11 Smart App Control environment local install v0.1.0 -> v0.2.0",
+    "Byte-exact Codex client configuration preservation across apply, idempotent reinstall, uninstall --purge-state=false and re-apply",
+    "ChatGPT Desktop live upload & install of dist/scaled-thinking-skills-de.zip (7 German skills, 3-ring logo, 0 mcp.json, 0 jargon)",
+    "Chrome CDP 320px and 1280px DE/EN layout check (0 horizontal overflow)",
+    ".mcpb unpack and cold boot check (8 tools, bilingual guide)"
+  ],
+  "approval": {
+    "status": "owner_approved",
+    "summary": "The owner approved phase 1 after automated gate checks, independent code review and regression verification of quoted bracket TOML headers and the v0.2.0 version bump."
+  },
+  "unchecked": [
+    "macOS native coldstart and install lifecycle",
+    "Linux native coldstart and install lifecycle",
+    "Claude Desktop GUI .mcpb import",
+    "External 5-human non-developer pilot"
+  ]
+}

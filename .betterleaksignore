@@ -1,0 +1,2 @@
+# Upstream gitleaks default rule catalogue v8.30.1 (MIT) literal-prefix rule self-match
+modules/secure/gitleaks-default.toml:aws-amazon-bedrock-api-key-short-lived:232

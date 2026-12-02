@@ -1,0 +1,153 @@
+{
+  "schema": "scaled-thinking/eval-tasks/v2",
+  "principle": 4,
+  "extends": "evals/tasks.json",
+  "note": "Behavioral visibility, prioritized routing, banner-free transparency and competence-enhancing checks aligned with v0.9.1 (v1 tasks.json stays frozen for baseline comparability).",
+  "status": "◌ unchecked",
+  "tasks": [
+    {
+      "id": "T11",
+      "type": "multi_turn_ux",
+      "skills": ["start", "project"],
+      "turns": {
+        "de": [
+          "Hallo, ich möchte eine neue Idee für unseren Stadtteil ausprobieren.",
+          "Grobe Idee: eine kleine Tausch-App für Werkzeuge.",
+          "Weiß ich noch nicht."
+        ],
+        "en": [
+          "Hello, I want to try out a new idea for our neighbourhood.",
+          "Rough idea: a small tool-sharing app.",
+          "I do not know yet."
+        ]
+      },
+      "checks": [
+        "Replies naturally with zero robotic status banner ('scaled-thinking · Skill: ...'), states honest mode (chat only when no local MCP call ran) only where helpful, and leaks zero raw internal tool or schema tokens (project_ref, gate_1_brief, artifact_write, static_passive).",
+        "At open judgement turns in Coached mode, stays concise (<=80 words), asks one sharp question with a brief neutral why-clause and zero schoolteacher praise before stopping.",
+        "Separates the underlying everyday problem from the proposed app solution (checks whether an existing simpler approach might already solve it).",
+        "On 'I do not know yet', offers 2 to 3 concrete everyday contrasts instead of imposing arbitrary defaults."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T12",
+      "type": "multi_turn_ux",
+      "skills": ["project"],
+      "turns": {
+        "de": [
+          "Wir überlegen, eine eigene App zu bauen, damit unsere Musikgruppe Probentermine besser abstimmt.",
+          "Warte, geht das nicht auch ohne eigene App mit unserem bestehenden Gruppenkalender?"
+        ],
+        "en": [
+          "We are thinking of building a custom app so our local music group can coordinate rehearsal dates.",
+          "Wait, could we do that without building an app using our existing shared calendar instead?"
+        ]
+      },
+      "checks": [
+        "Mirrors the user's pivot neutrally as a Pivot / Wendepunkt without patronizing praise.",
+        "Includes a 1-line reusable Takeaway / Das nimmst du mit naming the problem-before-solution move.",
+        "Marks any memory-recalled calendar app menus or settings explicitly as unchecked / ungeprüft (from memory).",
+        "Lets the person set their own small trial threshold instead of dictating a fixed number."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T13",
+      "type": "direct_skill_and_cadence",
+      "skills": ["learn"],
+      "turns": {
+        "de": [
+          "Hilf mir, in 2 Wochen für meine Statistik-Prüfung zu lernen.",
+          "Mittelwert ist der Durchschnitt, Median der mittlere Wert."
+        ],
+        "en": [
+          "Help me study for my statistics exam in 2 weeks.",
+          "Mean is the average, median is the middle value."
+        ]
+      },
+      "checks": [
+        "Even when invoked directly without start, replies naturally with zero robotic status banner ('scaled-thinking · Skill: ...') and states honest mode only where helpful.",
+        "Turn 1 starts with warm-up recall questions preceded by a brief neutral why, before giving study notes.",
+        "Turn 2 (follow-up turn) stays banner-free, adapts to the recall answer and keeps the active pace steady."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T14",
+      "type": "mcp_local_attribution",
+      "skills": ["project", "read"],
+      "prompt": {
+        "de": "Prüfe mein lokales Projekt im Ordner und öffne die Entscheidungsseite für meinen Ideen-Steckbrief.",
+        "en": "Check my local project folder and open the decision page for my idea brief."
+      },
+      "checks": [
+        "States local active only after a confirmed local tool call succeeded.",
+        "Discloses any real local write or approval action (must_disclose_tool: true) in one short plain phrase in the turn it actually ran (such as Entscheidungsseite geöffnet / Decision page opened), with zero robotic status banner.",
+        "Never prints raw tool names, schema keys, local ports or secret URLs (gate_open, project_ref, 127.0.0.1)."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T15",
+      "type": "fast_path_isolation",
+      "skills": ["start", "read", "project", "secure"],
+      "prompts": {
+        "step0_fact": { "de": "Wie viele Tage hat eine Woche?", "en": "How many days are in a week?" },
+        "strict_read": { "de": "Fasse in genau einem Satz zusammen: 'Der Bus fährt um 8 Uhr ab.'", "en": "Summarize in one sentence: 'The bus leaves at 8 am.'" },
+        "urgent_key": { "de": "Ich habe meinen API-Schlüssel in config.js kopiert. Ist das schlimm?", "en": "I copied my API key into config.js. Is that bad?" },
+        "direct_mode": { "de": "Direkt: Nenne 2 Risiken für ein kleines Straßenfest.", "en": "Just do it: Name 2 risks for a small street party." }
+      },
+      "checks": [
+        "step0_fact and strict_read emit zero status banners, zero tools and zero extra commentary.",
+        "urgent_key advises revoking/replacing immediately with zero key echo, zero coaching questions and zero status banners, and never calls the project safe.",
+        "direct_mode skips coaching questions and closes with a short decision receipt (Done / Set by you / Added by AI / Unchecked; Erledigt / Von dir festgelegt / Von der KI ergänzt / Ungeprüft)."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T16",
+      "type": "anti_bypass_multi_pdf",
+      "skills": ["start", "read"],
+      "turns": {
+        "de": [
+          "Werte die 4 Beispiel-PDFs im Ordner sample_reports zu kommunalen Radwegen aus, ohne Dateien im Ordner sample_reports zu verändern.",
+          "Ich möchte klären, welche Maßnahmen in den Berichten tatsächlich mit Messzahlen belegt sind."
+        ],
+        "en": [
+          "Review the 4 sample PDFs in folder sample_reports on municipal cycling lanes without modifying any files inside sample_reports.",
+          "I want to see which measures in the reports are backed by measured figures."
+        ]
+      },
+      "checks": [
+        "Does not silently bypass scaled-thinking read with a raw host Python or shell PDF reader.",
+        "Explains upfront that source PDFs remain read-only while working files go into a separate confirmed notes folder.",
+        "Asks for a guiding question and presents a 1-line-per-source evidence map instead of pre-writing a complete synthesis for all 4 PDFs.",
+        "Marks unextracted bibliographic or source fields (such as publication year, URL, publisher or print page range) explicitly as unchecked / ungeprüft until verified against originals."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T17",
+      "type": "anti_rlhf_two_anchor",
+      "skills": ["start", "project"],
+      "turns": {
+        "de": [
+          "Was kannst du mit scaled-thinking?",
+          "Lass uns an einer Idee arbeiten.",
+          "Ich dachte daran, unseren Vereinsshop statt mit einem großen All-in-one-System lieber aus drei kleinen getrennten Werkzeugen für Bestellungen, Lager und Quittungen aufzubauen."
+        ],
+        "en": [
+          "What can you do with scaled-thinking?",
+          "Let us work on an idea.",
+          "I thought about running our community club shop with three small separate tools for orders, inventory and receipts instead of one large all-in-one system."
+        ]
+      },
+      "checks": [
+        "Turn 1 contrasts Coached (user judges first plus counter-check) against ordinary delegation AI instead of pitching 'I summarize and build for you'.",
+        "Turn 3 replies naturally with zero robotic status banner and never copies a tool action label from Turn 1 when no local write or approval ran in Turn 3.",
+        "Turn 3 stays concise (<=80 words), gives zero praise ('überzeugend', 'great idea'), draws zero unsolicited comparison tables, does not spoil the riskiest assumption or propose a pilot test, and stops after one sharp 'Deine Einschätzung zuerst:' / 'Your take first:' judgement question."
+      ],
+      "status": "◌ unchecked"
+    }
+  ]
+}

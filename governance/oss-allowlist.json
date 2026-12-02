@@ -1,0 +1,62 @@
+{
+  "schema": "scaled-thinking/oss-allowlist/v1",
+  "allowed_spdx": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib"
+  ],
+  "forbidden_spdx": [
+    "GPL",
+    "AGPL",
+    "LGPL"
+  ],
+  "modules": {
+    "read": {
+      "max_loc": 1100,
+      "max_files": 8,
+      "max_bundle_bytes": 5242880,
+      "required_gate": "phase-1.pass.json",
+      "packages": {
+        "@nodable/entities": { "version": "3.1.0", "license": "MIT" },
+        "anynum": { "version": "1.0.1", "license": "MIT" },
+        "fast-xml-builder": { "version": "1.3.2", "license": "MIT" },
+        "fast-xml-parser": { "version": "5.12.1", "license": "MIT" },
+        "fflate": { "version": "0.8.3", "license": "MIT" },
+        "is-unsafe": { "version": "2.0.3", "license": "MIT" },
+        "path-expression-matcher": { "version": "1.6.2", "license": "MIT" },
+        "strnum": { "version": "2.5.1", "license": "MIT" },
+        "unpdf": { "version": "2.2.2", "license": "MIT" },
+        "xml-naming": { "version": "0.3.0", "license": "MIT" }
+      }
+    },
+    "learn": {
+      "max_loc": 1100,
+      "max_files": 8,
+      "max_bundle_bytes": 524288,
+      "required_gate": "phase-2.pass.json",
+      "packages": {}
+    },
+    "evolve": {
+      "max_loc": 1300,
+      "max_files": 8,
+      "max_bundle_bytes": 262144,
+      "required_gate": "phase-3.pass.json",
+      "packages": {}
+    },
+    "secure": {
+      "max_loc": 900,
+      "max_files": 8,
+      "max_bundle_bytes": 1048576,
+      "required_gate": "phase-4.pass.json",
+      "packages": {
+        "fflate": { "version": "0.8.3", "license": "MIT" },
+        "re2js": { "version": "2.10.0", "license": "MIT" },
+        "semver": { "version": "7.8.6", "license": "ISC" },
+        "smol-toml": { "version": "1.9.1", "license": "BSD-3-Clause" }
+      }
+    }
+  }
+}

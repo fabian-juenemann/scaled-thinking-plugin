@@ -1,0 +1,40 @@
+{
+  "schema": "scaled-thinking/phase-gate/v1",
+  "phase": 4,
+  "version": "0.5.0",
+  "signed_at": "2026-11-25T19:19:41Z",
+  "metrics": {
+    "src_loc": 4478,
+    "src_loc_limit": 4500,
+    "src_files": 30,
+    "src_files_limit": 32,
+    "module_evolve_loc": 556,
+    "module_evolve_files": 5,
+    "evolve_bundle_bytes": 88705,
+    "evolve_oss_packages": 0,
+    "tests_passed": 87,
+    "tests_failed": 0,
+    "skills_bilingual": 10,
+    "axe_core_violations": 0,
+    "horizontal_overflow_px": 0,
+    "git_jargon_layer1_layer2": 0
+  },
+  "oss_packages": [],
+  "verified_live": [
+    "Windows 11 Smart App Control environment isolated tools/evolve.mjs child-process execution",
+    "Live local container isolation test: UID 10001:10001, read-only sanitized /workspace copy outside getStateRoot(), .ENV/.envrc excluded, --pull=never rejects uncached digest as container_not_started, sleep 60 timeout kills and forced container removal leaves zero orphan container",
+    "Real axe-core WCAG 2.1 AA + Chrome CDP audit across 9 views (320px/1440px, Light/Dark, DE/EN, timeline + diff): 0 violations, 0 horizontal overflow, 0 Git jargon",
+    "Clean Windows uninstall -> plan -> apply v0.5.0 -> install_verify green (state_id and existing Codex TOML preserved)"
+  ],
+  "approval": {
+    "status": "owner_approved",
+    "summary": "The owner approved phase 4 using a zero-dependency content-addressed store and a zero-dependency pure-TypeScript unified diff helper (replacing the earlier third-party diff package in v0.9.1) after independent review and regression tests covering container timeout cleanup, idempotent undo_restore with rescue snapshots, .envrc and nested .git exclusions, and 0700 parent / 0755 work-child mount permissions."
+  },
+  "unchecked": [
+    "macOS native container and evolve timeline run",
+    "Linux native container and evolve timeline run (0700 parent / 0755 child mount verified by code inspection)",
+    "Windows 11 cold start on a machine without a container runtime or Git installed (host_execution_forbidden tested via mocked runtime probe)",
+    "Real 5-human non-developer usability study (4/5 completing 3 edits and 1 rollback unaided)",
+    "Claude Desktop GUI .mcpb import"
+  ]
+}

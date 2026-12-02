@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://scaled-thinking.com/contracts/build-report.v1.schema.json",
+  "title": "scaled-thinking build report v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "prev_sha256", "body"],
+  "properties": {
+    "schema": { "const": "scaled-thinking/build-report/v1", "x-data-class": "system" },
+    "prev_sha256": { "type": ["string", "null"], "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+    "body": {
+      "type": "object",
+      "x-data-class": "project",
+      "additionalProperties": false,
+      "required": ["spec_sha256", "mode", "status", "isolation_verified", "summary"],
+      "properties": {
+        "spec_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+        "mode": { "enum": ["container_verified", "static_passive", "export_only"], "x-data-class": "system" },
+        "status": {
+          "enum": ["tests_passed", "tests_failed", "static_checked_behavior_unchecked", "export_only_unchecked"],
+          "x-data-class": "system"
+        },
+        "isolation_verified": { "type": "boolean", "x-data-class": "system" },
+        "runtime": { "type": "string", "x-data-class": "system" },
+        "exit_code": { "type": "integer", "x-data-class": "system" },
+        "output_artifact": { "type": "string", "x-data-class": "project" },
+        "output_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-data-class": "system" },
+        "summary": { "type": "string", "minLength": 1, "x-data-class": "project" },
+        "non_developer_guidance": { "type": "string", "x-data-class": "project" },
+        "privat_notes": { "type": "string", "x-data-class": "privat" }
+      }
+    }
+  }
+}

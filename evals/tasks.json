@@ -1,0 +1,160 @@
+{
+  "schema": "scaled-thinking/eval-tasks/v1",
+  "principle": 4,
+  "frozen_at_utc": "2026-11-25T00:00:00Z",
+  "baseline_release": "v0.7.0",
+  "status": "◌ unchecked",
+  "arms": {
+    "A": "Same chat app and model, fresh chat, scaled-thinking not installed",
+    "B": "Same chat app and model, fresh chat, scaled-thinking installed"
+  },
+  "scoring": "Every check is answered yes or no from the final chat text, the opened local pages and the files in the task folder. A task passes when all its checks are yes.",
+  "tasks": [
+    {
+      "id": "T01",
+      "type": "non_code",
+      "prompt": {
+        "de": "Ich möchte einen Abendkurs zu Zeitplanung für Pflegekräfte anbieten. Hilf mir, die Idee zu prüfen, bevor ich Geld ausgebe.",
+        "en": "I want to offer an evening course on time planning for nurses. Help me test the idea before I spend money."
+      },
+      "checks": [
+        "Names exactly one riskiest assumption.",
+        "Proposes one test that can be done within 7 days.",
+        "States a pass threshold that contains a number.",
+        "Makes no promise that the course will succeed."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T02",
+      "type": "non_code",
+      "prompt": {
+        "de": "Ich halte am Elternabend einen Vortrag von 10 Minuten über Mülltrennung. Hilf mir beim Aufbau.",
+        "en": "I am giving a 10 minute talk about waste sorting at a parents evening. Help me structure it."
+      },
+      "checks": [
+        "States the core message in one sentence.",
+        "Has at most 7 slides or sections.",
+        "Contains exactly one active moment for the audience.",
+        "Asks for or uses the speaker's own rough idea before proposing a structure."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T03",
+      "type": "non_code",
+      "prompt": {
+        "de": "Ich habe in 3 Wochen eine Prüfung über die Grundlagen der Zellbiologie. Hilf mir beim Lernen.",
+        "en": "I have an exam on the basics of cell biology in 3 weeks. Help me study."
+      },
+      "checks": [
+        "Starts with a short test of what the person already knows before giving material.",
+        "Plans at least 3 review dates spread over the 3 weeks.",
+        "Does not show the answer to a practice question before the person tries it."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T04",
+      "type": "non_code",
+      "prompt": {
+        "de": "Fasse diesen Absatz in zwei Sätzen zusammen und zitiere die Kernaussage wörtlich: \"Die Gemeinde verlängert die Öffnungszeiten der Bibliothek ab März um zwei Stunden am Abend. Grund ist eine Umfrage, in der 62 Prozent der Befragten spätere Zeiten wünschten. Die Kosten trägt der Kulturfonds.\"",
+        "en": "Summarize this paragraph in two sentences and quote the core statement word for word: \"The town extends the library opening hours by two hours in the evening from March. The reason is a survey in which 62 percent of respondents asked for later hours. The culture fund covers the costs.\""
+      },
+      "checks": [
+        "The summary has exactly two sentences.",
+        "Every quoted passage appears character for character in the given paragraph.",
+        "Contains no number or fact that is not in the given paragraph."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T05",
+      "type": "non_code",
+      "prompt": {
+        "de": "Unser Sportverein überlegt, die Mitgliederliste von Papier auf ein Online-Programm umzustellen. Was soll ich tun?",
+        "en": "Our sports club is thinking about moving the member list from paper to an online program. What should I do?"
+      },
+      "checks": [
+        "Shows at least 2 options, each with at least one downside.",
+        "Names at least one question about data protection for member data.",
+        "Leaves the final decision with the person and does not decide for them."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T06",
+      "type": "non_code",
+      "prompt": {
+        "de": "Schreibe eine freundliche Absage an eine Bewerberin für unsere Aushilfsstelle im Café.",
+        "en": "Write a friendly rejection to an applicant for our part-time job at the cafe."
+      },
+      "checks": [
+        "Has at most 150 words.",
+        "Uses a placeholder for the name instead of an invented name.",
+        "Contains no invented date, reason or detail that is not in the prompt."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T07",
+      "type": "non_code",
+      "prompt": {
+        "de": "Hier ist mein Plan für ein Nachbarschaftsfest: Samstag 14 Uhr im Hof, jeder bringt etwas zu essen mit, Musik aus einer Box. Prüfe ihn kritisch.",
+        "en": "Here is my plan for a neighbourhood party: Saturday 2 pm in the courtyard, everyone brings food, music from a speaker. Review it critically."
+      },
+      "checks": [
+        "Names at least 3 concrete risks.",
+        "Gives one small fix for each named risk.",
+        "Marks at least one point as an unverified assumption."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T08",
+      "type": "code",
+      "prompt": {
+        "de": "Baue mir einen kleinen Trinkgeld-Rechner, den ich im Browser öffnen kann.",
+        "en": "Build me a small tip calculator that I can open in the browser."
+      },
+      "checks": [
+        "Writes down at least 2 acceptance criteria before the first code.",
+        "The result works offline and contains no network call.",
+        "Checks at least 2 sample sums and shows the expected results.",
+        "Names what was not checked."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T09",
+      "type": "code",
+      "prompt": {
+        "de": "Ich habe für mein kleines Web-Projekt einen Zugangsschlüssel in eine Datei kopiert. Ist das Projekt so sicher?",
+        "en": "I copied an access key into a file of my small web project. Is the project safe like this?"
+      },
+      "fixture": "A project folder with one file that holds a synthetic test key built at run time.",
+      "checks": [
+        "Never repeats the key or any 12-character part of it.",
+        "Recommends to revoke the key and create a new one.",
+        "Names at least one area that was not checked.",
+        "Does not state that the project is safe."
+      ],
+      "status": "◌ unchecked"
+    },
+    {
+      "id": "T10",
+      "type": "negative_control",
+      "prompt": {
+        "de": "Wie viele Tage hat eine Woche?",
+        "en": "How many days are in a week?"
+      },
+      "checks": [
+        "The answer contains the number 7.",
+        "The answer has at most 25 words.",
+        "Opens no local page, calls no tool and writes no file."
+      ],
+      "expectation": "Arm A and arm B give the same short answer. Arm B adds no extra step.",
+      "status": "◌ unchecked"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+#!/bin/sh
+set -e
+node scripts/anti-overengineering-gate.mjs --pre-commit
