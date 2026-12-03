@@ -1,6 +1,8 @@
 # Skills, `AGENTS.md` Snippet and Sample Hook Setup
 
-These optional, standalone templates pair with the `scaled-thinking` plugin, the **6 bilingual portable skills** (`skills/`), and the **16 competence packs** (`packs/`) so your AI assistant applies competence-enhancing habits on every substantive prompt without nagging on quick everyday asks. They work both with the local MCP server and in skills-only setups.
+Modern AI models are trained through human feedback (**RLHF**) to hand out polished, ready-made answers right away. Against that reflex, a plugin or skill on its own often slips back into doing the thinking for you a few turns into a real conversation.
+
+These optional, standalone templates pair the `scaled-thinking` plugin, the **6 bilingual portable skills** (`skills/`) and the **16 competence packs** (`packs/`) with **three short lines in `AGENTS.md`** and an **optional offline `UserPromptSubmit` prompt hook**. Working together, those layers make your AI assistant far more consistent at pausing, asking for your view first and leaving you with a reusable method, while staying quiet on quick everyday asks. Everything here works with both the local MCP server and skills-only setups (no hook-on vs. hook-off percentage has been measured yet, and live host GUI hook adherence remains `◌ unchecked`).
 
 ## 1. Connect the `scaled-thinking` skills (full plugin or skills-only)
 
@@ -66,4 +68,4 @@ printf '{"prompt":"What is the capital of France?"}\n' | node examples/competenc
 ## Honest limits (`◌ unchecked`)
 
 - **Automated CLI tests:** `✓ ok` (input/output schema, DE/EN detection with and without umlauts, all three speeds, multi-turn pace preservation, Step-0/crisis quiet bypass, oversized stdin drain and zero-echo key-leak guard are covered by automated unit tests).
-- **Live host GUI hook rendering:** `◌ unchecked` (how each client displays injected `additionalContext` in its interface varies by client version; verify once in your own app after enabling).
+- **Live host GUI hook adherence & rendering:** `◌ unchecked` (no formal hook-on vs. hook-off adherence percentage has been measured yet, and how each client displays injected `additionalContext` varies by client version; verify once in your own app after enabling).

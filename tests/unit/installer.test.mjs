@@ -562,9 +562,11 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
       assert.ok(existsSync(join(extractDir, rel)), `release zip missing ${rel}`);
     }
     assert.equal(existsSync(join(extractDir, "assets", "social-preview.jpg")), false, "release zip must exclude assets/social-preview.jpg");
+    assert.equal(existsSync(join(extractDir, "docs")), false, "release zip must exclude docs/");
     assert.equal(existsSync(join(extractDir, "docs", "assets", "social-preview.jpg")), false, "release zip must exclude docs/assets/social-preview.jpg");
-    assert.equal(existsSync(join(extractDir, "docs", "assets", "scaled-thinking-plugin-riso-light.webp")), false, "release zip must exclude README Riso light WebP");
-    assert.equal(existsSync(join(extractDir, "docs", "assets", "scaled-thinking-plugin-riso-dark.webp")), false, "release zip must exclude README Riso dark WebP");
+    assert.equal(existsSync(join(extractDir, "docs", "assets", "scaled-thinking-plugin-header-light.webp")), false, "release zip must exclude README header light WebP");
+    assert.equal(existsSync(join(extractDir, "docs", "assets", "scaled-thinking-plugin-header-dark.webp")), false, "release zip must exclude README header dark WebP");
+    assert.deepEqual(readdirSync(extractDir, { recursive: true }).filter((f) => String(f).toLowerCase().endsWith(".webp")), [], "release zip must contain zero WebP files");
 
     // Verify exact 6 B1 skills (zero extra non-skill dirs under skills/) and 16 packs inside unpacked ZIP
     const zipSkills = readdirSync(join(extractDir, "skills")).sort();
@@ -627,9 +629,11 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
       assert.ok(existsSync(join(mcpbExtract, rel)), `.mcpb missing ${rel}`);
     }
     assert.equal(existsSync(join(mcpbExtract, "assets", "social-preview.jpg")), false, ".mcpb must exclude assets/social-preview.jpg");
+    assert.equal(existsSync(join(mcpbExtract, "docs")), false, ".mcpb must exclude docs/");
     assert.equal(existsSync(join(mcpbExtract, "docs", "assets", "social-preview.jpg")), false, ".mcpb must exclude docs/assets/social-preview.jpg");
-    assert.equal(existsSync(join(mcpbExtract, "docs", "assets", "scaled-thinking-plugin-riso-light.webp")), false, ".mcpb must exclude README Riso light WebP");
-    assert.equal(existsSync(join(mcpbExtract, "docs", "assets", "scaled-thinking-plugin-riso-dark.webp")), false, ".mcpb must exclude README Riso dark WebP");
+    assert.equal(existsSync(join(mcpbExtract, "docs", "assets", "scaled-thinking-plugin-header-light.webp")), false, ".mcpb must exclude README header light WebP");
+    assert.equal(existsSync(join(mcpbExtract, "docs", "assets", "scaled-thinking-plugin-header-dark.webp")), false, ".mcpb must exclude README header dark WebP");
+    assert.deepEqual(readdirSync(mcpbExtract, { recursive: true }).filter((f) => String(f).toLowerCase().endsWith(".webp")), [], ".mcpb must contain zero WebP files");
   } finally {
     rmSync(base, { recursive: true, force: true });
   }

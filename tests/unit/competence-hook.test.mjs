@@ -39,6 +39,49 @@ function parseJpegDimensions(buf) {
   return null;
 }
 
+function inspectWebp(buf) {
+  assert.equal(buf.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(buf.readUInt32LE(4) + 8, buf.length, "WebP RIFF size must match file length");
+  assert.equal(buf.subarray(8, 12).toString("ascii"), "WEBP");
+  const chunks = [];
+  let dims = null;
+  let codec = null;
+  let vp8xFlags = 0;
+  let offset = 12;
+  while (offset + 8 <= buf.length) {
+    const id = buf.subarray(offset, offset + 4).toString("ascii");
+    const size = buf.readUInt32LE(offset + 4);
+    const payload = offset + 8;
+    assert.ok(payload + size <= buf.length, `WebP chunk ${id} exceeds file bounds`);
+    chunks.push(id);
+    if (id === "VP8 " && !dims) {
+      assert.equal(buf[payload + 3], 0x9d);
+      assert.equal(buf[payload + 4], 0x01);
+      assert.equal(buf[payload + 5], 0x2a);
+      codec = "VP8 ";
+      dims = { width: buf.readUInt16LE(payload + 6) & 0x3fff, height: buf.readUInt16LE(payload + 8) & 0x3fff };
+    } else if (id === "VP8L" && !dims) {
+      assert.equal(buf[payload], 0x2f);
+      const bits = buf.readUInt32LE(payload + 1);
+      codec = "VP8L";
+      dims = { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    } else if (id === "VP8X") {
+      vp8xFlags = buf[payload];
+      dims = {
+        width: 1 + (buf[payload + 4] | (buf[payload + 5] << 8) | (buf[payload + 6] << 16)),
+        height: 1 + (buf[payload + 7] | (buf[payload + 8] << 8) | (buf[payload + 9] << 16)),
+      };
+    }
+    offset = payload + size + (size & 1);
+  }
+  assert.equal(offset, buf.length, "WebP RIFF chunks must terminate cleanly at EOF");
+  return { dims, codec, chunks, vp8xFlags };
+}
+
+function listWebpFiles(dir) {
+  return readdirSync(dir, { recursive: true }).filter((rel) => String(rel).toLowerCase().endsWith(".webp"));
+}
+
 test("sample UserPromptSubmit hook CLI: coached EN/DE, Explain more, Direct switch, tempo persistence, Step-0/crisis bypasses and invalid stdin", () => {
   // 1. Substantive EN prompt -> Coached cue with tempo-persistence & Step-0 guard
   const en = runHookCli(JSON.stringify({ hook_event_name: "UserPromptSubmit", prompt: "Help me compare two pricing tiers for my workshop." }));
@@ -286,19 +329,17 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
   assert.ok(readmeMdBlocks.length >= 1, "README.md must include the 3-line markdown block");
   assert.equal(readmeMdBlocks[0], blocks[0], "README.md Option 2 block must match examples/AGENTS-SNIPPET.md EN verbatim");
 
-  // 2b. All 6 canon SVGs follow the scaled-thinking-plugin slug prefix and header/route explicitly name skills
+  // 2b. Canon proof/route SVGs follow the scaled-thinking-plugin slug prefix and zero removed header SVGs remain
   const assetSvgs = readdirSync(join(ROOT, "docs", "assets")).filter((f) => f.endsWith(".svg")).sort();
   assert.deepEqual(
     assetSvgs,
     [
-      "scaled-thinking-plugin-header-dark.svg",
-      "scaled-thinking-plugin-header-light.svg",
       "scaled-thinking-plugin-proof-dark.svg",
       "scaled-thinking-plugin-proof-light.svg",
       "scaled-thinking-plugin-route-dark.svg",
       "scaled-thinking-plugin-route-light.svg",
     ],
-    "docs/assets SVGs must use the scaled-thinking-plugin slug prefix with zero stale files"
+    "docs/assets SVGs must keep only proof and route pairs with zero stale header SVGs"
   );
   for (const name of assetSvgs) {
     const svgRel = `docs/assets/${name}`;
@@ -306,10 +347,6 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
     const svgText = readFileSync(join(ROOT, svgRel), "utf8");
     if (name.includes("-route-")) {
       assert.match(svgText, /skills/i, `${svgRel} must explicitly name skills`);
-    }
-    if (name.includes("-header-")) {
-      assert.match(svgText, /Guided checks, reusable methods/i, `${svgRel} must use plain-reader subtitle`);
-      assert.match(svgText, />scaled-thinking-plugin<\/text>/, `${svgRel} must display the scaled-thinking-plugin slug`);
     }
   }
 
@@ -361,15 +398,41 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
   assert.equal(jpg.includes(Buffer.from("http://ns.adobe." + "com/xap")), false, "docs/assets/social-preview.jpg must carry zero XMP");
   assert.ok(readme.includes("docs/assets/social-preview.jpg"), "README.md must reference docs/assets/social-preview.jpg");
 
-  // 4. Concept A Light/Dark WebP pair exists, has zero EXIF/XMP metadata and is embedded in README.md
-  for (const name of ["scaled-thinking-plugin-riso-light.webp", "scaled-thinking-plugin-riso-dark.webp"]) {
+  // 4. Wide 2:1 (1280x640) Concept A header Light/Dark WebP pair exists, uses lossless VP8L with zero EXIF/XMP/ICCP, sits at Line 1 of README.md with width="100%", and zero removed assets or references remain
+  const assetWebps = readdirSync(join(ROOT, "docs", "assets")).filter((f) => f.endsWith(".webp")).sort();
+  assert.deepEqual(
+    assetWebps,
+    ["scaled-thinking-plugin-header-dark.webp", "scaled-thinking-plugin-header-light.webp"],
+    "docs/assets WebPs must contain only the wide 2:1 header Light/Dark pair"
+  );
+  for (const removed of [
+    "scaled-thinking-plugin-header-light.svg",
+    "scaled-thinking-plugin-header-dark.svg",
+    "scaled-thinking-plugin-riso-light.webp",
+    "scaled-thinking-plugin-riso-dark.webp",
+  ]) {
+    assert.equal(existsSync(join(ROOT, "docs", "assets", removed)), false, `removed asset must not exist: ${removed}`);
+    assert.equal(readme.includes(removed), false, `README.md must not reference removed asset: ${removed}`);
+    const leftoverFiles = trackedNonTests.filter((rel) => readFileSync(join(ROOT, rel), "utf8").includes(removed));
+    assert.deepEqual(leftoverFiles, [], `leftover references to removed asset ${removed} in: ${leftoverFiles.join(", ")}`);
+  }
+  assert.match(
+    readme,
+    /^<picture>\r?\n\s*<source media="\(prefers-color-scheme: dark\)" srcset="docs\/assets\/scaled-thinking-plugin-header-dark\.webp">\r?\n\s*<img src="docs\/assets\/scaled-thinking-plugin-header-light\.webp" width="100%" alt="[^"]{40,}">\r?\n<\/picture>/,
+    "README.md must open at Line 1 with full-width (width=\"100%\") wide 2:1 header Light/Dark WebP <picture>"
+  );
+  for (const name of ["scaled-thinking-plugin-header-light.webp", "scaled-thinking-plugin-header-dark.webp"]) {
     const rel = `docs/assets/${name}`;
-    assert.ok(readme.includes(rel), `README.md must embed ${rel}`);
     const webp = readFileSync(join(ROOT, rel));
-    assert.equal(webp.subarray(0, 4).toString("ascii"), "RIFF", `${rel} must have RIFF header`);
-    assert.equal(webp.subarray(8, 12).toString("ascii"), "WEBP", `${rel} must have WEBP header`);
-    assert.equal(webp.includes(Buffer.from("EXIF")), false, `${rel} must carry zero EXIF`);
-    assert.equal(webp.includes(Buffer.from("XMP ")), false, `${rel} must carry zero XMP`);
+    assert.ok(webp.length < 1_000_000, `${rel} must stay under 1 MB`);
+    const info = inspectWebp(webp);
+    assert.deepEqual(info.dims, { width: 1280, height: 640 }, `${rel} must be exact 1280x640 (wide 2:1)`);
+    assert.equal(info.codec, "VP8L", `${rel} must use lossless VP8L so 1 px frame/border has zero chroma bleed`);
+    assert.equal(info.chunks.includes("EXIF"), false, `${rel} must carry zero EXIF chunk`);
+    assert.equal(info.chunks.includes("XMP "), false, `${rel} must carry zero XMP chunk`);
+    assert.equal(info.chunks.includes("ICCP"), false, `${rel} must carry zero ICCP chunk`);
+    assert.equal(info.vp8xFlags & (0x08 | 0x04 | 0x20), 0, `${rel} must carry zero VP8X EXIF/XMP/ICCP flags`);
+    assert.equal(webp.includes(Buffer.from("Exif\0\0")), false, `${rel} must carry zero Exif header`);
     assert.equal(webp.includes(Buffer.from("http://ns.adobe." + "com/xap")), false, `${rel} must carry zero XMP URI`);
   }
 
@@ -412,9 +475,11 @@ test("installer apply, update and rollback sync stable app/competence-hook.mjs a
     assert.ok(existsSync(join(stateDir, "app", "v0.9.1", "examples", "AGENTS-SNIPPET.md")));
     assert.ok(existsSync(stableHook), "apply must write stable app/competence-hook.mjs");
     assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "assets", "social-preview.jpg")), false, "apply must exclude assets/social-preview.jpg");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs")), false, "apply must exclude docs/");
     assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs", "assets", "social-preview.jpg")), false, "apply must exclude docs/assets/social-preview.jpg");
-    assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs", "assets", "scaled-thinking-plugin-riso-light.webp")), false, "apply must exclude README Riso light WebP");
-    assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs", "assets", "scaled-thinking-plugin-riso-dark.webp")), false, "apply must exclude README Riso dark WebP");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs", "assets", "scaled-thinking-plugin-header-light.webp")), false, "apply must exclude README header light WebP");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.1", "docs", "assets", "scaled-thinking-plugin-header-dark.webp")), false, "apply must exclude README header dark WebP");
+    assert.deepEqual(listWebpFiles(join(stateDir, "app", "v0.9.1")), [], "apply must install zero WebP files");
 
     // Stable hook runs cleanly from an unrelated customer workspace cwd
     const fromCustomerDir = runHookCli(JSON.stringify({ prompt: "Help me test my pricing plan" }), {}, otherCwd, stableHook);
@@ -435,7 +500,11 @@ test("installer apply, update and rollback sync stable app/competence-hook.mjs a
     assert.equal(updRes.status, 0, updRes.stderr);
     assert.ok(readFileSync(stableHook, "utf8").includes(v2Marker), "update must refresh stable app/competence-hook.mjs");
     assert.equal(existsSync(join(stateDir, "app", "v0.9.2", "assets", "social-preview.jpg")), false, "update must exclude assets/social-preview.jpg");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.2", "docs")), false, "update must exclude docs/");
     assert.equal(existsSync(join(stateDir, "app", "v0.9.2", "docs", "assets", "social-preview.jpg")), false, "update must exclude docs/assets/social-preview.jpg");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.2", "docs", "assets", "scaled-thinking-plugin-header-light.webp")), false, "update must exclude README header light WebP");
+    assert.equal(existsSync(join(stateDir, "app", "v0.9.2", "docs", "assets", "scaled-thinking-plugin-header-dark.webp")), false, "update must exclude README header dark WebP");
+    assert.deepEqual(listWebpFiles(join(stateDir, "app", "v0.9.2")), [], "update must install zero WebP files");
 
     // 3. Rollback to v0.9.1 -> stable app/competence-hook.mjs rolls back too
     const rbRes = runInst(["rollback", "--json"]);
@@ -493,9 +562,11 @@ test("packed skills-only plugin ZIPs include localised skills, packs, examples a
         assert.ok(existsSync(join(outDir, rel)), `skills-${lang}.zip missing ${rel}`);
       }
       assert.equal(existsSync(join(outDir, "assets", "social-preview.jpg")), false);
+      assert.equal(existsSync(join(outDir, "docs")), false, `skills-${lang}.zip must exclude docs/`);
       assert.equal(existsSync(join(outDir, "docs", "assets", "social-preview.jpg")), false);
-      assert.equal(existsSync(join(outDir, "docs", "assets", "scaled-thinking-plugin-riso-light.webp")), false);
-      assert.equal(existsSync(join(outDir, "docs", "assets", "scaled-thinking-plugin-riso-dark.webp")), false);
+      assert.equal(existsSync(join(outDir, "docs", "assets", "scaled-thinking-plugin-header-light.webp")), false);
+      assert.equal(existsSync(join(outDir, "docs", "assets", "scaled-thinking-plugin-header-dark.webp")), false);
+      assert.deepEqual(listWebpFiles(outDir), [], `skills-${lang}.zip must contain zero WebP files`);
     }
   } finally {
     rmSync(base, { recursive: true, force: true });
