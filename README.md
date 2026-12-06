@@ -5,73 +5,66 @@
 
 **AI for your daily work that leaves you more capable, not more dependent.**
 
-Windows tested, macOS & Linux unchecked · RAM: `◌ unchecked` · Browser chat or local AI · Apache-2.0 & CC BY 4.0
+Windows tested, macOS & Linux unchecked · RAM: `◌ unchecked` · Browser chat or local AI · Apache-2.0 & CC BY 4.0
 
 [Start](#start-in-two-minutes) · [Example](#what-a-result-looks-like) · [How it works](#how-it-works) · [Limits](#honest-limits-and-unchecked-items) · [For teams and developers](#for-teams-and-developers)
 
 > [!NOTE]
-> **Not ready to install yet (`◌ unchecked` for public release).** This page shows how the module works, where its limits sit and what stays open. For modules ready today, see the [scaled-thinking profile](https://github.com/scaled-thinking/scaled-thinking).
+> **Test version, still in development (`v0.9.1`).** You can try it today. It is tested on Windows only, open checks stay marked `◌ unchecked`, and things may change; please tell us what breaks on the [Issues page](https://github.com/scaled-thinking/scaled-thinking-plugin/issues), a public list of problem reports.
 
 ---
 
 ## Start in two minutes
 
-Most AI tools are trained to hand out fast, smooth answers right away. That feels convenient at first, until you notice the AI quietly doing the thinking for you and leaving you with little you could repeat on your own next week.
+**scaled-thinking-plugin** is a free set of guides your AI follows, plus optional checks that run on your own computer, for students, teams, founders and anyone who wants AI to sharpen their judgement instead of replacing it. You decide the goal, the pace and the final call; your agent (an AI assistant that works on your computer: it opens files, runs programs and checks results) checks sources and does the technical legwork. You keep plain files on your own computer and a short method you can reuse without AI.
 
-**scaled-thinking-plugin** is a free set of guides and optional local checks for students, teams, founders and anyone who wants AI to sharpen their judgement instead of replacing it. You set the goal, trade-offs, pace and final call; your agent (an AI assistant that works on your computer, opens files, runs programs and checks results) checks your sources, compares options and handles the technical legwork. You walk away with plain files on your own computer and a short method you can reuse without AI.
-
-One honest heads-up before you start: because AI tools are built to jump straight to finished answers, a prompt or plugin on its own has a hard time holding that habit back over a longer chat. You can try the coaching style right now by pasting the prompt below into any AI chat; when you want it to hold steady across full sessions, adding the three short rule lines and optional automatic reminder in [For teams and developers](#for-teams-and-developers) makes it far more reliable.
-
-Copy this into your **AI chat or AI assistant** and fill in the last line (German version in [`PROMPT.md`](PROMPT.md)):
+**First, find out whether it is worth it for you.** Copy this into the AI assistant you use most. It reads this page and its guides, compares them with what you and your assistant have done together so far and tells you whether it would help you. This works best with an assistant that remembers your earlier chats; otherwise it asks you a few questions first.
 
 ```text
-Guide me through my task using scaled-thinking in my language without robotic status banners.
-Skip coaching on acute crisis (respond safely right away), exposed keys (advise revoke/replace immediately, zero echo, never call safe), quick factual trivia or short everyday greetings.
-Default speed is Coached: at open judgement turns write <=80 words before "**Your take first:**" (1 sharp question), then stop.
-Give zero praise, unsolicited tables, plans or spoiled assumptions before I judge; put "**Your take vs. mine:**" only on the next turn.
-Before every substantive reply, apply a silent competence check (never print as a list): (1) own thinking first (on active learning topics briefly offer a try first), (2) name the reusable method so it works without AI, (3) separate what I set, what AI added and what stays unchecked, and (4) name one concrete next step without AI.
-If I say "I do not know", offer 2 to 3 everyday contrasts instead of imposing defaults.
-Mark any recalled app menus or shortcuts "unchecked (from memory)". Mirror pivots neutrally with a 1-line Takeaway.
-If I write "Just do it" (or say I am in a rush), keep that speed across topic switches, skip coaching questions and close with a short decision receipt (Done / Set by you / Added by AI (adjustable) / Unchecked / Undo).
-At the end give me the result plus a short Method Card I can reuse next week without you.
-
-My task: ...
+Read https://github.com/scaled-thinking/scaled-thinking-plugin: the README, the six skills in skills/, the list of packs in packs/ and the test results in evals/RESULTS.md.
+If you cannot open these pages, tell me and do not guess what they say.
+Then compare it with what you know about me from our earlier chats and the files I share with you.
+Name up to three recurring tasks of mine where this plugin would change how I work, and one where it would get in my way.
+If you know too little about me, ask me up to three short questions instead of guessing.
+Keep apart what you read in the repository, what you know about me and what you are guessing.
+End with a plain verdict (worth trying, maybe later, or not for me) and one sentence why; the decision stays mine.
+Do not install anything, save files or change settings. If I want to try it, point me to PROMPT.md (no install) or INSTALL.md and wait for my OK.
+Reply in my language.
 ```
 
-Want local document checks, private study pages, reusable written guides and one-step undo on your own computer? Head to [For teams and developers](#for-teams-and-developers) or follow the guided setup in [`INSTALL.md`](INSTALL.md).
+If the answer is "worth trying", the coaching text in [`PROMPT.md`](PROMPT.md), which you paste into any AI chat, works without installing anything, and [`INSTALL.md`](INSTALL.md) sets up the checks on your computer. German versions of all prompts are in [`PROMPT.md`](PROMPT.md).
 
 **Set your own pace in plain words at any time:**
-- **`Coached`** *(default)* - asks for your take first (at most 80 words, zero flattery and no upfront plan), briefly explains *why*, and matches your experience level per topic (`Beginner`, `Practised`, `Pro`).
-- **`Explain more`** - unpacks the assumptions behind an answer, lays out serious alternatives and counter-examples, and checks that the reasoning holds up for you.
-- **`Just do it`** - skips the coaching questions when you are in a hurry, while still closing with a short decision receipt (what ran, what you set, what AI added, what stays unchecked and how to undo) and keeping every safety limit, stop control and local approval (when installed) active.
+- **`Coached`** *(default)*: asks for your take first, briefly explains *why* and adapts to your experience per topic.
+- **`Explain more`**: lays out the assumptions, alternatives and counter-examples behind an answer.
+- **`Just do it`**: skips the coaching questions and closes with a short decision receipt (what ran, what you set, what AI added, what stays unchecked, how to undo); every safety limit, the stop control and your OK on your computer stay active.
 
-- **What you need:** Chat coaching works in almost any browser AI chat. Local file checks, private study pages, save points and folder checks run through your web browser after a one-time setup (see [For teams and developers](#for-teams-and-developers)). Platforms: **Windows tested; macOS and Linux `◌ unchecked`** *(target: Windows, macOS, Linux)*. Memory tier: **`◌ unchecked`** *(Windows peaks measured so far: around 100 MB on a 300-page PDF check, and around 372 MB on an optional large security-list import, above the 350 MB working target; formal 8, 16 and 32 GB checks across all three platforms remain open)*. It runs only when you call it and leaves nothing running in the background.
-- **Cost:** The module is free and runs on the AI you already have. Your own AI app or subscription may have provider costs; nothing goes to scaled-thinking.
-- **Your data:** What you share goes only to the AI and services you choose. scaled-thinking has no server, so it never sees it. When you use local checks, a small server on your own machine saves your work in plain text files you can open anywhere, and private study answers stay strictly on your device.
+- **What you need:** Any AI chat for the coaching; the checks on your computer need a one-time setup ([`INSTALL.md`](INSTALL.md)). Platforms: **Windows tested; macOS and Linux `◌ unchecked`** *(target: Windows, macOS, Linux)*. How much computer memory it needs: **`◌ unchecked`** (first measurements under [Limits](#honest-limits-and-unchecked-items)). It runs only when you call it; nothing stays running in the background.
+- **Cost:** The module is free and runs on the AI you already have. Your own AI app or subscription may cost money; nothing goes to scaled-thinking.
+- **Your data:** What you share goes only to the AI and services you choose. scaled-thinking has no server, so it never sees it. Local checks save your work as plain text files on your computer, and private study answers never leave it.
 
 > [!IMPORTANT]
-> **Honest security boundary:** Other programs on your computer can still access files in your personal folders. When local setup is active, the browser approval page proves that a confirmation came directly from you rather than from the AI chat; it does not seal your files off from other software running on the same machine.
+> **Honest security boundary:** With the setup on your computer, you confirm some steps on a page in your browser. That page proves the confirmation came from you and not from the AI chat. It does not seal your files off from other programs on the same computer.
 
 ---
 
 ## What a result looks like
 
-**Measured blind A/B test (`2026-11-25`, frozen German 10-task set):** Instead of cherry-picking one flattering chat transcript, [`evals/RESULTS.md`](evals/RESULTS.md) pits plain chat without skills against the earlier 10-skill layout across 10 everyday tasks (`34` pass/fail checks), graded blind by a second model family. Gains, misses and open gaps all sit side by side below. A fresh blind A/B run on the updated `v0.9.1` bundle (6 skills and 16 packs) has not run yet (`◌ unchecked`).
+**Measured, not cherry-picked:** in a blind A/B test on `2026-11-25`, a second model family graded plain chat against the earlier 10-skill layout on 10 everyday German tasks (`34` pass/fail checks). Gains and misses sit side by side; the current `v0.9.1` bundle (6 skills, 16 packs) has not been re-tested yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-proof-dark.svg">
   <img src="docs/assets/scaled-thinking-plugin-proof-light.svg" width="100%" alt="Blind A/B evaluation from 2026-11-25 on the earlier 10-skill layout over a frozen 10-task German set graded by a cross-family model. Arm A baseline chat passed 4 of 10 tasks (40.0 percent) and 23 of 34 individual checks (67.6 percent). Arm B earlier 10-skill bundle passed 7 of 10 tasks (70.0 percent, plus 30 percentage points) and 30 of 34 individual checks (88.2 percent). Unchecked: refactored v0.9.1 bundle with 6 skills and 16 packs, English evaluation set and human cold-start trials. Honest notes: negative control T10 passed with zero tools; bypass task T06 missed at 1 of 3 checks.">
 </picture>
 
-| Arm / Check | Measured result | Honest note |
+| Arm | Measured result | Honest note |
 |---|---|---|
-| **Arm A: Baseline chat (no skills)** | `4 / 10` tasks (`23 / 34` checks, `67.6%`) | Skipped warm-up recall (`T03`), clear success checks before coding (`T08`) and picking one riskiest assumption to test first (`T01`). |
-| **Arm B: Earlier 10-skill layout (`2026-11-25`)** | `7 / 10` tasks (`30 / 34` checks, `88.2%`, `+30 pp`) | Passed `T01`, `T03`, `T04`, `T05`, `T07`, `T09`, `T10`, with zero tool overhead on the `T10` control. |
-| **Updated `v0.9.1` bundle (6 skills + 16 packs)** | `◌ unchecked` | Blind A/B re-run after consolidating from 10 skills to 6 skills and 16 packs is still open. |
-| **Honest negative (`T06` bypass)** | `1 / 3` checks in Arm B (`2 / 3` in Arm A) | Skills stayed cleanly out of the way (0 loads), while the base model added unrequested preamble text. |
-| **Automated test suite (`v0.9.1`)** | `132` offline tests passing on Windows (`133` with Docker) | Covers local tools, approval gate, quote verification, undo rollback, secret/prompt-guard checks, installer sync and sample hook. |
+| **A: Plain chat (no skills)** | `4 / 10` tasks, `23 / 34` checks (`67.6%`) | Skipped warm-up recall (`T03`), success checks before coding (`T08`) and testing the riskiest assumption first (`T01`). |
+| **B: Earlier 10-skill layout** | `7 / 10` tasks, `30 / 34` checks (`88.2%`, `+30 pp`) | Zero tool calls on the control task `T10`. |
+| **Negative result (`T06`)** | `1 / 3` checks in B, `2 / 3` in A | The skills stayed out of the way, but the answer added an unrequested preamble. |
+| **Current `v0.9.1` bundle** | `◌ unchecked` | The blind re-run after the move to 6 skills and 16 packs is still open. |
 
-Read the full per-task transcript breakdown and open limits in [`evals/RESULTS.md`](evals/RESULTS.md).
+Per-task transcripts and open limits: [`evals/RESULTS.md`](evals/RESULTS.md).
 
 ---
 
@@ -79,25 +72,17 @@ Read the full per-task transcript breakdown and open limits in [`evals/RESULTS.m
 
 > Competence-enhancing AI makes you more capable, not more dependent: it explains, you decide, and you keep what you learn.
 
-**scaled-thinking-plugin** is a coached work module (**Class A**). Instead of handing over finished answers and hoping something sticks, it builds five research-backed learning habits into 6 bilingual skills (written guides your agent follows for one kind of task), 16 competence packs, local verification tools and reusable method cards you keep in your own words:
+**scaled-thinking-plugin** is a coached work module (**Class A**). It builds five research-backed learning methods into 6 bilingual skills (written guides your agent follows for one kind of task) and 16 competence packs:
 
-- **It asks before it tells** *(Socratic dialogue)* - at open decision points, your agent writes at most 80 words and asks for your take first before laying its own view beside yours.
-- **You guess first** *(predict, then reveal)* - when checking claims, numbers or audience reactions, you commit to your own estimate before seeing the full comparison.
-- **It challenges you** *(constructive critique)* - ideas and drafts can go through a structured three-lens critique (quality, proportion, premise), including a local hand-bridge page to bring in a second AI model family.
-- **You say it in your own words** *(active recall)* - sessions finish with a short method card or action card in plain language so the approach stays yours without AI.
-- **You practise, and it checks later** *(spaced repetition)* - local study packs run private recall sessions and optional delayed retention checks on your own computer.
+- **It asks before it tells** *(Socratic dialogue)*: at open decision points your agent asks for your take first, in at most 80 words.
+- **You guess first** *(predict, then reveal)*: on claims, numbers or audience reactions you commit to an estimate before the comparison.
+- **It challenges you** *(constructive critique)*: ideas and drafts can go through three lenses (quality, proportion, premise), with an optional second opinion from another AI model family.
+- **You say it in your own words** *(active recall)*: sessions end with a short method card in plain language.
+- **You practise, and it checks later** *(spaced repetition)*: local study packs run private recall sessions on your own computer.
 
-See [what competence-enhancing means](https://github.com/scaled-thinking/scaled-thinking#what-competence-enhancing-means) for the full family contract.
+See [what competence-enhancing means](https://github.com/scaled-thinking/scaled-thinking#what-competence-enhancing-means) for the family contract.
 
-### Why a plugin alone struggles against RLHF
-
-Modern AI models are heavily shaped by human-feedback training (**RLHF**, Reinforcement Learning from Human Feedback) to feel quick and obliging: hand over a polished answer right away, solve the whole thing in one go, move on. That reflex runs deep.
-
-A plugin or skill on its own struggles against that RLHF pull. It may hold for the first turn, then quietly slip back into writing the whole plan, making the trade-offs for you and skipping your judgement a few turns into a real conversation.
-
-Pairing the **plugin and skills** with **three short lines in `AGENTS.md`** and the **optional offline prompt hook** makes the coaching habit hold up far more reliably. The three workspace lines keep the ground rules in view across your project, while the small hook slips in a quiet cue right before each substantive turn (and stays silent on quick trivia or everyday greetings). Together, those three layers make it noticeably more consistent that your assistant pauses, asks for your view first and leaves you with a reusable method. How large that gain is in numbers has not been measured yet: a side-by-side hook-on vs. hook-off test has not run, and live desktop GUI hook adherence remains `◌ unchecked`.
-
-When those pieces work together, each session moves through four clear stages:
+**Why three layers:** AI assistants are trained to hand over a polished answer straight away, and a plugin on its own tends to slip back into that habit a few turns into a long chat. Three short lines in your `AGENTS.md` and an optional offline reminder hook keep the coaching steady ([setup](#for-teams-and-developers)). How much they help has not been measured yet.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-route-dark.svg">
@@ -106,43 +91,42 @@ When those pieces work together, each session moves through four clear stages:
 
 | Stage | You decide | Your agent does | You keep |
 |---|---|---|---|
-| **1. Entry, skills & hook** | Your task, language and preferred pace | Loads `AGENTS.md` rules, sample hook cue and the matching skill or pack (`guide` or installed `skills/` and `packs/`) | Calm start with zero robotic status banners |
-| **2. Your take first** | Your initial view, numbers and boundaries | Writes `<= 80` words and asks one sharp question (zero flattery) | Active judgement instead of passive copy-paste |
-| **3. Contrast & check** | Folder access, milestone approvals and final call | Contrasts views, verifies verbatim quotes and runs offline checks | Evidence-backed decisions with open checks visible |
-| **4. Keep the method** | What to save, adjust or undo | Applies the silent competence check and splits person / AI / unchecked | Reusable method card, open local files and 1-click undo |
+| **1. Entry, skills & hook** | Your task, language and pace | Loads the `AGENTS.md` rules, the hook cue and the matching skill or pack | A calm start without status banners |
+| **2. Your take first** | Your first view, numbers and limits | Asks one sharp question in `<= 80` words, without flattery | Your own judgement instead of copy-paste |
+| **3. Contrast & check** | Folder access, approvals and the final call | Contrasts views, verifies quotes word for word, runs offline checks | Decisions backed by evidence, open checks visible |
+| **4. Keep the method** | What to save, change or undo | Splits what you set, what AI added and what stays unchecked | A reusable method card, plain local files, one-step undo |
 
-### Six bilingual skills (with local tools) and 16 competence packs (EN / DE)
-
-- **Six portable skills & local tool pillars (`skills/*/SKILL.md` and `SKILL.de.md`):** `start` (orient and switch pace), `project` (`shape`, `challenge`, `spec` and `build` with local approvals and isolated or passive prototypes), `evolve` (save points, diffs and 1-click undo), `read` (verbatim quote and claim checks against local PDF, DOCX and PPTX files), `learn` (active recall, local study page and flashcard export), and `secure` (offline folder scan for exposed keys, prompt-guard patterns and package risks). All six work both directly as portable skills and through the local server.
-- **Sixteen competence packs in five families (`packs/`, also ready to paste straight into chat without installing anything):** Verify & Write (`ai-check`, `numbers-sanity`, `clear-article`), Strategy, Marketing & Sales (`strategy-check`, `marketing-strategy`, `sales-and-discovery`), Money & Pricing (`money-and-quotes`, `break-even`, `pricing-and-monetization`), Letters & Rules (`letters-and-notices`, `team-ai-rules`), and Talks, Team & Learning (`rehearse`, `present`, `team-retro`, `teach-and-handover`, `start-prompt`).
+**What is inside:**
+- **6 skills** (`skills/`): `start` (orient and switch pace), `project` (shape, challenge, specify and build a prototype with local approvals), `evolve` (save points and one-step undo), `read` (quote and claim checks against your PDF, DOCX and PPTX files), `learn` (recall and a private study page) and `secure` (offline scan for exposed keys and risky packages).
+- **16 packs** (`packs/`), each also ready to paste into a chat: Verify & Write (`ai-check`, `numbers-sanity`, `clear-article`), Strategy, Marketing & Sales (`strategy-check`, `marketing-strategy`, `sales-and-discovery`), Money & Pricing (`money-and-quotes`, `break-even`, `pricing-and-monetization`), Letters & Rules (`letters-and-notices`, `team-ai-rules`), Talks, Team & Learning (`rehearse`, `present`, `team-retro`, `teach-and-handover`, `start-prompt`).
 
 ---
 
 ## How you stay in charge
 
-**People decide, agents do the work.** When local setup is installed, every session follows five visible safeguards (plain browser chat using the starter prompt runs without local approval pages or automatic file snapshots):
+**People decide, agents do the work.** With the local setup, every session follows five visible safeguards (the chat prompt alone has no approval pages or snapshots):
 
-1. **Fixed decision points:** You approve project folders, idea briefs, technical plans and prototypes on a calm local page in your browser, never buried inside a chat reply.
-2. **No self-approval:** Claims, quotes, packages, secrets and file integrity chains are checked by deterministic local tools or an independent second model family through the local hand-bridge page.
-3. **Cost, limits and stop control:** Before any download, setup edit or paid external action, you see the exact scope and approve it explicitly, with a clear stop control at every step.
-4. **Plain-language undo:** Local snapshots let you roll owned `scaled-thinking` files back to the last good state in one step without touching unrelated files.
-5. **Unchecked stays visible:** Anything not verified by you, an automated test or an independent check stays clearly marked `◌ unchecked`.
+1. **Fixed decision points:** You approve project folders, idea briefs, plans and prototypes on a calm local page in your browser, never inside a chat reply.
+2. **No self-approval:** Claims, quotes, packages, secrets and file integrity are checked by local tools or by a second AI model family.
+3. **Cost, limits and stop control:** Before any download, setup change or paid step, you see the scope and approve it, with a stop control at every step.
+4. **Plain-language undo:** Local snapshots roll scaled-thinking files back to the last good state in one step, without touching your other files.
+5. **Unchecked stays visible:** Anything not verified by you, a test or an independent check stays marked `◌ unchecked`.
 
 ---
 
 ## Honest limits and unchecked items
 
-**What scaled-thinking-plugin is not for:** Unattended autopilot workflows without human approval, cloud multi-user hosting over public tunnels, graded coursework where AI coaching is prohibited, or legal and medical advice without qualified human verification.
+**What scaled-thinking-plugin is not for:** Autopilot work without human approval, hosting for many users over the internet, graded coursework where AI coaching is not allowed, or legal and medical advice without a qualified person checking it.
 
 | Area | Status | What is known today |
 |---|---|---|
-| Core & module automated tests (Windows) | `✓ ok` | `132` deterministic unit and negative security tests pass offline with zero runtime core dependencies and zero outbound network calls (`133` when the optional live Docker container test runs with Docker active). |
-| Blind A/B skills eval (earlier 10-skill layout) | `✓ ok` | `7 / 10` tasks passed vs. `4 / 10` baseline (`+30 pp`) on `2026-11-25` (frozen German 10-task set); honest miss recorded on `T06` (`1 / 3`). |
-| Blind A/B skills eval (`v0.9.1` 6-skill + 16-pack bundle) | `◌ unchecked` | Fresh blind A/B run after consolidating from 10 skills to 6 skills and 16 packs has not run yet. |
-| Formal memory tier (RAM) | `◌ unchecked` | Measured Windows peaks: `~100 MB` peak RSS on a 300-page PDF check (under the `350 MB` working cap) and `354.9 MiB (~372 MB)` peak RSS on the optional `222.6 MB` OSV npm vulnerability catalogue import (above the `350 MB` working cap); formal cross-OS `8 / 16 / 32 GB` tier certification across all pillars is open. |
-| macOS, Linux & first-time user trials | `◌ unchecked` | Automated suite ran on Windows; live macOS, Linux and 5-person non-developer usability trials remain open. |
-| Live host GUI hook adherence & `.mcpb` UI import | `◌ unchecked` | Sample hook JSON protocol and `.mcpb` archive structure pass automated tests; live desktop GUI hook adherence, rendering and UI import vary per client version and have not been formally measured across hosts. |
-| Cross-agent instruction drift | `▲ problem` | Because RLHF trains models to jump straight to polished answers, a plugin or skill on its own often drifts back into doing everything for you across longer chats. Pairing it with the three short `AGENTS.md` lines and the optional offline prompt hook holds the coaching habit much better (no hook-on vs. hook-off percentage has been measured yet), though final decisions always stay with you. |
+| Automated tests (Windows) | `✓ ok` | `132` offline unit and negative security tests pass, with zero runtime dependencies and zero outbound network calls (`133` with the optional Docker test). |
+| Blind A/B test (earlier 10-skill layout) | `✓ ok` | `7 / 10` tasks vs. `4 / 10` without skills (`2026-11-25`); honest miss on `T06`. |
+| Blind A/B test (`v0.9.1`, 6 skills + 16 packs) | `◌ unchecked` | Not re-run yet. |
+| Memory tier (RAM) | `◌ unchecked` | Windows peaks: `~100 MB` on a 300-page PDF check; `~372 MB` on the optional security-catalogue import, above the `350 MB` working limit. Formal `8 / 16 / 32 GB` checks are open. |
+| macOS, Linux and first-time users | `◌ unchecked` | No live runs on macOS or Linux yet; trials with 5 non-developers are open. |
+| Hook and `.mcpb` import in desktop apps | `◌ unchecked` | The hook protocol and archive structure pass automated tests; behaviour inside each desktop app has not been measured. |
+| Coaching drift in long chats | `▲ problem` | A plugin on its own often drifts back into doing everything for you. The `AGENTS.md` lines and the hook hold the habit better, but no hook-on vs. hook-off number exists yet. |
 
 ---
 
@@ -152,10 +136,10 @@ When those pieces work together, each session moves through four clear stages:
 <summary>For teams and organisations: licence, privacy, vendor neutrality and oversight</summary>
 
 - **Commercial and institutional use allowed:** Code, skills, packs, hook scripts and prompt files are licensed under **Apache-2.0**; own texts, method cards and images under **CC BY 4.0**. Individuals, schools, universities, teams and companies may use, adapt and share this module freely.
-- **Zero telemetry and zero accounts:** Zero usage tracking, zero cookies, zero outbound network calls in the core server or modules, and zero scaled-thinking accounts.
+- **Zero telemetry and zero accounts:** No usage tracking, no cookies, no outbound network calls in the core server or modules, and no scaled-thinking account.
 - **Vendor-agnostic:** Works over standard local `STDIO` MCP, portable `SKILL.md` files, `AGENTS.md` and `UserPromptSubmit` hooks with any capable AI client you approve.
 - **Open local file formats:** Briefs, specs, critiques, decision ledgers, concept notes and method cards stay on your computer in plain Markdown and RFC-8785 canonical JSON.
-- **Auditability:** `chain_verify` checks SHA-256 hashes, ledger chains and Markdown parity offline; `install.mjs self-test` runs a disposable local canary check with zero leaks.
+- **Auditability:** `chain_verify` checks SHA-256 hashes, ledger chains and Markdown parity offline; `install.mjs self-test` runs a disposable local canary check.
 
 </details>
 
@@ -164,7 +148,7 @@ When those pieces work together, each session moves through four clear stages:
 
 ### Local setup: skills, three `AGENTS.md` lines and optional sample hook
 
-Local file verification, private study pages, save points and folder security checks run locally with **Node.js 22.2+** and a local browser on `127.0.0.1`. Because a plugin or skill alone struggles against RLHF drift over multi-turn sessions, the most reliable local setup pairs three pieces: the **plugin and 6 bilingual skills** (`skills/`, plus **16 competence packs** under `packs/`), these **three lines in `AGENTS.md`** (German version in [`examples/AGENTS-SNIPPET.md`](examples/AGENTS-SNIPPET.md)), and the **optional offline sample hook**:
+The local checks run with **Node.js 22.2+** and a browser page on `127.0.0.1`. The most reliable setup pairs the **plugin with its 6 skills and 16 packs**, these **three lines in `AGENTS.md`** (German version in [`examples/AGENTS-SNIPPET.md`](examples/AGENTS-SNIPPET.md)) and the **optional offline sample hook**:
 
 ```markdown
 - **Competence-enhancing default (`scaled-thinking`):** For substantive tasks (decisions, checks, learning, plans, drafts, documents, prototypes), load the matching `scaled-thinking` skill or pack via `guide` or installed `skills/` and `packs/` before answering (skip on acute crisis, quick trivia or short everyday greetings/letters; on exposed keys advise revoke/replace immediately with zero echo and zero coaching) and in `Coached` at open decision turns ask for my own take first (`<= 80` words, zero praise or upfront plan, then stop) before contrasting your view next turn.
@@ -172,9 +156,9 @@ Local file verification, private study pages, save points and folder security ch
 - **Respect pace and control:** Switch calmly to `Explain more` or `Just do it` on request or rush and keep the chosen pace across turns (in `Just do it`, skip coaching questions and keep the method plus a short decision receipt of person-set, AI-added, unchecked and undo); keep `scaled-thinking` tools, local approvals, safety checks and undo active without silent bypasses, and mention real local writes or approvals in one plain phrase.
 ```
 
-- **Full local plugin + skills (`INSTALL.md`):** Installs the local MCP server (`scaled-thinking-v<version>.zip` or `.mcpb`), which serves all 6 bilingual skills and 16 packs through `guide` and the MCP Skills Extension alongside local file checks, private study pages, approval gates and 1-click undo.
-- **Skills-only plugin or portable `skills/` folders:** Prefer skills and packs without local MCP (or want native Codex skills alongside an existing local MCP entry without duplicating servers)? Import `scaled-thinking-skills-en.zip` or `scaled-thinking-skills-de.zip` (built via `npm run pack:plugin`, zero `mcp.json`, bundling all 6 localised skills, 16 localised packs, `examples/` and licence files), or copy the 6 skill subfolders (`start`, `project`, `evolve`, `read`, `learn`, `secure`) from an unpacked language ZIP into your assistant's skills directory (German `SKILL.md` and `references/*.md` files are pre-localised inside `scaled-thinking-skills-de.zip`).
-- **Optional sample hook (`examples/README.md`):** Wire the offline `UserPromptSubmit` hook [`examples/competence-hook.mjs`](examples/competence-hook.mjs) with [`examples/claude-code.settings.json`](examples/claude-code.settings.json) or [`examples/codex.hooks.json`](examples/codex.hooks.json) so both full-MCP and skills-only setups receive the three-speed competence cue automatically on substantive prompts while staying quiet on quick trivia. Guided installation lives in [`INSTALL.md`](INSTALL.md) (start prompts in [`PROMPT.md`](PROMPT.md)).
+- **Full local plugin + skills ([`INSTALL.md`](INSTALL.md)):** Installs the local MCP server (`scaled-thinking-v<version>.zip` or `.mcpb`), which serves all skills and packs through `guide` and the MCP Skills Extension, alongside local file checks, study pages, approval gates and undo.
+- **Skills only:** Import `scaled-thinking-skills-en.zip` or `scaled-thinking-skills-de.zip` (built with `npm run pack:plugin`, no `mcp.json`, with all 6 skills, 16 packs, `examples/` and licence files), or copy the six skill folders into your assistant's skills directory.
+- **Optional sample hook ([`examples/README.md`](examples/README.md)):** Wire the offline `UserPromptSubmit` hook [`examples/competence-hook.mjs`](examples/competence-hook.mjs) with [`examples/claude-code.settings.json`](examples/claude-code.settings.json) or [`examples/codex.hooks.json`](examples/codex.hooks.json). It adds the competence cue to substantive prompts and stays quiet on quick trivia.
 
 ### Local build, checks and release packaging
 
@@ -191,14 +175,14 @@ npm run pack:release
 
 ### Architecture and repository layout
 
-- **Standalone guarantee:** `scaled-thinking-plugin` runs completely on its own with zero runtime dependencies in the root `package.json`, max 8 MCP tools and 1 local loopback listener (`127.0.0.1`).
-- **Key directories:** `src/` (core MCP server, loopback gate, installer), `modules/` (`read`, `learn`, `evolve`, `secure` isolated bundles), `skills/` (6 bilingual portable `SKILL.md` skills with references), `packs/` (16 declarative bilingual competence packs), `examples/` (3-line `AGENTS.md` snippet and sample `UserPromptSubmit` hook), `packaging/` (`.mcpb` and skills-only `scaled-thinking-skills-{en,de}.zip` plugin manifests), `evals/` (frozen tasks and A/B results).
-- **Social preview image:** `docs/assets/social-preview.jpg` (`1280x640`, metadata-free) is reserved for GitHub repository settings (*Settings -> General -> Social preview*).
+- **Standalone guarantee:** `scaled-thinking-plugin` runs on its own with zero runtime dependencies in the root `package.json`, at most 8 MCP tools and 1 local listener on `127.0.0.1`.
+- **Key directories:** `src/` (core MCP server, local gate, installer), `modules/` (`read`, `learn`, `evolve`, `secure`), `skills/` (6 bilingual skills), `packs/` (16 bilingual packs), `examples/` (`AGENTS.md` snippet and sample hook), `packaging/` (`.mcpb` and skills-only manifests), `evals/` (frozen tasks and A/B results).
+- **Social preview image:** `docs/assets/social-preview.jpg` (`1280x640`, metadata-free) for *Settings -> General -> Social preview*.
 - **Documentation:** [`INSTALL.md`](INSTALL.md), [`PROMPT.md`](PROMPT.md), [`examples/README.md`](examples/README.md), [`evals/RESULTS.md`](evals/RESULTS.md), [`docs/CARD.md`](docs/CARD.md).
 
 ### Contributing
 
-Bug reports, platform verification on macOS and Linux, competence pack improvements and tests are welcome under the repository's open licences. Every change must pass `npm run check` (`typecheck`, anti-overengineering gate and all unit and negative tests).
+Bug reports, macOS and Linux checks, pack improvements and tests are welcome under the repository's open licences. Every change must pass `npm run check` (typecheck, anti-overengineering gate and all unit and negative tests).
 
 </details>
 

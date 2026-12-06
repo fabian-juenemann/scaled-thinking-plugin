@@ -1,7 +1,36 @@
 # Canonical Start Prompts (EN / DE)
 
+- **Start with the fit check** to let your own AI assistant read this repository and tell you whether it would help you, based on your work together so far.
 - **Use Prompt B today** if you want to start right away without placeholders or local installation.
 - **Use Prompt A once a release is published:** the [release page](https://github.com/scaled-thinking/scaled-thinking-plugin/releases) fills in `<COMMIT_SHA>`, `vX.Y.Z` and `<MANIFEST_SHA256>` automatically (technical verification details live in [INSTALL.md](INSTALL.md)).
+
+## Fit check · Is it worth it for me? (English)
+
+```text
+Read https://github.com/scaled-thinking/scaled-thinking-plugin: the README, the six skills in skills/, the list of packs in packs/ and the test results in evals/RESULTS.md.
+If you cannot open these pages, tell me and do not guess what they say.
+Then compare it with what you know about me from our earlier chats and the files I share with you.
+Name up to three recurring tasks of mine where this plugin would change how I work, and one where it would get in my way.
+If you know too little about me, ask me up to three short questions instead of guessing.
+Keep apart what you read in the repository, what you know about me and what you are guessing.
+End with a plain verdict (worth trying, maybe later, or not for me) and one sentence why; the decision stays mine.
+Do not install anything, save files or change settings. If I want to try it, point me to PROMPT.md (no install) or INSTALL.md and wait for my OK.
+Reply in my language.
+```
+
+## Passt-das-Check · Lohnt es sich für mich? (Deutsch)
+
+```text
+Lies https://github.com/scaled-thinking/scaled-thinking-plugin: die README, die sechs Skills in skills/, die Liste der Packs in packs/ und die Testergebnisse in evals/RESULTS.md.
+Wenn du diese Seiten nicht öffnen kannst, sag es mir und rate nicht, was dort steht.
+Vergleiche das dann mit dem, was du aus unseren bisherigen Chats und den Dateien, die ich dir gebe, über mich weißt.
+Nenne bis zu drei wiederkehrende Aufgaben von mir, bei denen dieses Plugin meine Arbeitsweise verändern würde, und eine, bei der es mir im Weg stünde.
+Wenn du zu wenig über mich weißt, stelle mir bis zu drei kurze Fragen, statt zu raten.
+Trenne, was du im Repository gelesen hast, was du über mich weißt und was du vermutest.
+Schließe mit einem klaren Urteil (lohnt sich zum Ausprobieren, vielleicht später, oder nichts für mich) und einem Satz Begründung; die Entscheidung bleibt bei mir.
+Installiere nichts, speichere keine Dateien und ändere keine Einstellungen. Wenn ich es ausprobieren will, verweise mich auf PROMPT.md (ohne Installation) oder INSTALL.md und warte auf mein Ja.
+Antworte in meiner Sprache.
+```
 
 ## Prompt A · Standard Start (English, populated on release)
 
