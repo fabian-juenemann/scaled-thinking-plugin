@@ -2,7 +2,7 @@
 
 - **Start with the fit check** to let your own AI assistant read this repository and tell you whether it would help you, based on your work together so far.
 - **Use Prompt B today** if you want to start right away without placeholders or local installation.
-- **Use Prompt A once a release is published:** the [release page](https://github.com/scaled-thinking/scaled-thinking-plugin/releases) fills in `<COMMIT_SHA>`, `vX.Y.Z` and `<MANIFEST_SHA256>` automatically (technical verification details live in [INSTALL.md](INSTALL.md)).
+- **Use Prompt A once the [release notes](https://github.com/scaled-thinking/scaled-thinking-plugin/releases) provide a filled-in copy** with `<COMMIT_SHA>`, `vX.Y.Z` and `<MANIFEST_SHA256>` (technical verification details live in [INSTALL.md](INSTALL.md)).
 
 ## Fit check · Is it worth it for me? (English)
 

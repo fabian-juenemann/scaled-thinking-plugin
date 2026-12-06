@@ -10,7 +10,7 @@ Windows tested, macOS & Linux unchecked · RAM: `◌ unchecked` · Browser chat 
 [Start](#start-in-two-minutes) · [Example](#what-a-result-looks-like) · [How it works](#how-it-works) · [Limits](#honest-limits-and-unchecked-items) · [For teams and developers](#for-teams-and-developers)
 
 > [!NOTE]
-> **Test version, still in development (`v0.9.1`, `◌ unchecked` for a stable public release).** The coaching prompt ([Prompt B](PROMPT.md#prompt-b--direct-chat-coaching-ready-today-english-no-placeholders)) can be pasted into an AI chat today without installing anything. The setup on your computer is tested on Windows only, open checks stay marked `◌ unchecked`, and things may change; report what breaks on the [Issues page](https://github.com/scaled-thinking/scaled-thinking-plugin/issues), the list of problem reports for this repository.
+> **Test version, still in development (`v0.9.1`, `◌ unchecked` for a stable public release).** The coaching prompt ([Prompt B](PROMPT.md#prompt-b--direct-chat-coaching-ready-today-english-no-placeholders)) can be pasted into an AI chat today without installing anything. The setup on your computer uses the files of the `v0.9.1` [pre-release](https://github.com/scaled-thinking/scaled-thinking-plugin/releases) and is tested on Windows only, open checks stay marked `◌ unchecked`, and things may change; report what breaks on the [Issues page](https://github.com/scaled-thinking/scaled-thinking-plugin/issues), the list of problem reports for this repository.
 
 ---
 
@@ -107,7 +107,7 @@ See [what competence-enhancing means](https://github.com/scaled-thinking/scaled-
 
 1. **Fixed decision points:** You approve project folders, idea briefs, plans and prototypes on a calm local page in your browser, never inside a chat reply.
 2. **No self-approval:** Claims, quotes, packages, secrets and file integrity are checked by local tools or by a second AI model family.
-3. **Cost, limits and stop control:** Before any download, setup change or paid step, your agent shows you the scope and waits for your explicit OK ([`INSTALL.md`](INSTALL.md)). On the approval pages you can approve, stop or return work for revision.
+3. **Cost, limits and stop control:** Before any download, setup change or paid step, your agent shows you the scope and waits for your explicit OK ([`INSTALL.md`](INSTALL.md)). On the brief, plan and prototype approval pages you can approve, stop or return work for revision; folder registration offers approve, cancel or stop.
 4. **Plain-language undo:** Local snapshots roll scaled-thinking files back to the last good state in one step, without touching your other files.
 5. **Unchecked stays visible:** Anything not verified by you, a test or an independent check stays marked `◌ unchecked`.
 
@@ -119,10 +119,11 @@ See [what competence-enhancing means](https://github.com/scaled-thinking/scaled-
 
 | Area | Status | What is known today |
 |---|---|---|
-| Automated tests (Windows) | `✓ ok` | `132` offline unit and negative security tests pass, with zero runtime dependencies in the core and zero outbound network calls (`133` with the optional Docker test). |
+| Automated tests (Windows) | `✓ ok` | Run on `2026-12-06`: `132` of `134` offline unit and negative security tests pass, with zero runtime dependencies in the core and zero outbound network calls; `1` is skipped by design. |
+| Live Docker container test | `◌ unchecked` | Failed on `2026-12-06` because the container did not start on the test machine; the isolated build runner is not verified live. |
 | Blind A/B test (earlier 10-skill layout) | `✓ ok` | `7 / 10` tasks vs. `4 / 10` without skills (`2026-11-25`); honest miss on `T06`. |
 | Blind A/B test (`v0.9.1`, 6 skills + 16 packs), English task set and run with the local server attached | `◌ unchecked` | None of these has run yet. |
-| Memory tier (RAM) | `◌ unchecked` | A 300-page PDF check stays under the `350 MB` working limit in the automated test (the exact peak of `~100 MB` has no tracked record). The optional security-catalogue import peaked at `354.9 MiB` (`~372 MB`), above that limit ([gate record](governance/gates/phase-5.pass.json)). Formal `8 / 16 / 32 GB` checks are open. |
+| Memory tier (RAM) | `◌ unchecked` | A 300-page PDF check peaked at `87.29 MB` on Windows in `v0.3.0` ([gate record](governance/gates/phase-2.pass.json)); the current automated test only checks that it stays under the `350 MB` working limit. The optional security-catalogue import peaked at `354.9 MiB` (`~372 MB`), above that limit ([gate record](governance/gates/phase-5.pass.json)). Formal `8 / 16 / 32 GB` checks are open. |
 | macOS, Linux and first-time users | `◌ unchecked` | No live runs on macOS or Linux yet; trials with 5 non-developers are open. |
 | Hook and `.mcpb` import in desktop apps | `◌ unchecked` | The hook protocol and archive structure pass automated tests; behaviour inside each desktop app has not been measured. |
 | Coaching drift in long chats | `▲ problem` | Seen in development, not measured: a plugin on its own can drift back into doing everything for you. The `AGENTS.md` lines and the hook are designed to counter that; how well they hold is `◌ unchecked` (no hook-on vs. hook-off test yet). |
