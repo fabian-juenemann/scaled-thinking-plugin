@@ -28,4 +28,4 @@ in progress
 Apache-2.0 for code, skills, packs, hook scripts and prompt files; CC BY 4.0 for own texts, method cards and images. Third-party notices are listed in NOTICE.
 
 ## Link
-https://github.com/scaled-thinking/scaled-thinking-plugin
+https://github.com/fabian-juenemann/scaled-thinking-plugin

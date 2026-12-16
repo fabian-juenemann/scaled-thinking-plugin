@@ -76,7 +76,7 @@ function buildReleaseManifest(flags: Record<string, string | boolean>): Record<s
   const asset = (p: string, name: string) => {
     if (!p || !existsSync(p)) throw new Error(`missing_asset: ${name} (${p})`);
     return {
-      url: `https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v${version}/${name}`,
+      url: `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v${version}/${name}`,
       sha256: sha256Hex(readFileSync(p)),
       size_bytes: statSync(p).size,
     };

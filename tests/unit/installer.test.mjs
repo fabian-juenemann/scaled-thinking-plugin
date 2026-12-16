@@ -198,8 +198,8 @@ test("installer manifest subcommand emits valid manifest.v1 JSON", () => {
     assert.equal(res.status, 0, res.stderr);
     const mf = JSON.parse(res.stdout);
     assert.equal(mf.schema, "scaled-thinking/manifest/v1");
-    assert.equal(mf.artifacts.release_zip.url, "https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v0.1.0/scaled-thinking-v0.1.0.zip");
-    assert.equal(mf.artifacts.mcpb.url, "https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v0.1.0/scaled-thinking-v0.1.0.mcpb");
+    assert.equal(mf.artifacts.release_zip.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v0.1.0/scaled-thinking-v0.1.0.zip");
+    assert.equal(mf.artifacts.mcpb.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v0.1.0/scaled-thinking-v0.1.0.mcpb");
     assert.match(mf.artifacts.mcpb.sha256, /^[0-9a-f]{64}$/);
     assert.match(mf.install_md_sha256, /^[0-9a-f]{64}$/);
   } finally {
@@ -510,8 +510,8 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
     const mf = JSON.parse(readFileSync(mfFile, "utf8"));
     assert.equal(mf.schema, "scaled-thinking/manifest/v1");
     assert.equal(mf.version, version);
-    assert.equal(mf.artifacts.release_zip.url, `https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.zip`);
-    assert.equal(mf.artifacts.mcpb.url, `https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.mcpb`);
+    assert.equal(mf.artifacts.release_zip.url, `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.zip`);
+    assert.equal(mf.artifacts.mcpb.url, `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.mcpb`);
     assert.equal(mf.artifacts.release_zip.sha256, createHash("sha256").update(readFileSync(zipFile)).digest("hex"));
     assert.equal(mf.artifacts.mcpb.sha256, createHash("sha256").update(readFileSync(mcpbFile)).digest("hex"));
     assert.equal(mf.install_md_sha256, createHash("sha256").update(readFileSync(join(ROOT, "INSTALL.md"))).digest("hex"));

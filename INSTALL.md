@@ -26,7 +26,7 @@ A local decision page on `127.0.0.1` cannot open on the person's computer. Switc
 
 ### Branch 3 · 1-file `.mcpb` desktop apps (Claude Desktop / Cowork, Cherry Studio)
 Guide the person through three plain steps:
-1. Download `scaled-thinking-v<version>.mcpb` and `manifest.json` from the verified GitHub Release page (`https://github.com/scaled-thinking/scaled-thinking-plugin/releases`), verify `manifest.json` against the verification code from the start prompt (when provided), and check that the `.mcpb` SHA-256 matches `manifest.json`.
+1. Download `scaled-thinking-v<version>.mcpb` and `manifest.json` from the verified GitHub Release page (`https://github.com/fabian-juenemann/scaled-thinking-plugin/releases`), verify `manifest.json` against the verification code from the start prompt (when provided), and check that the `.mcpb` SHA-256 matches `manifest.json`.
 2. Import the `.mcpb` file:
    - **Claude Desktop:** Settings -> Extensions -> Import `.mcpb` file.
    - **Cherry Studio (`v2.2.0+`):** Settings -> MCP -> Add -> Import MCPB Bundle.
@@ -41,8 +41,8 @@ Works with **ChatGPT Desktop / Codex**, **Google Antigravity**, **Claude Code**,
    - Linux: `${XDG_STATE_HOME:-~/.local/state}/scaled-thinking/`
    Wait for one clear "Yes".
 2. **Download and OS hash check (stop on any mismatch):**
-   - Download `manifest.json` from `https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v<version>/manifest.json` and verify its SHA-256 against the verification code from the start prompt (stop on any mismatch), then download `scaled-thinking-v<version>.zip` and (unless Node 22+ is already available) the official signed OpenJS Node.js LTS archive for this OS/architecture from the verified `manifest.json`.
-   - **Sandboxed desktop Download Bridge (for example ChatGPT Desktop on Windows):** If the local shell blocks outbound requests to `github.com`, ask the person to download `scaled-thinking-v<version>.zip` and `manifest.json` from `https://github.com/scaled-thinking/scaled-thinking-plugin/releases` (plus the matching Node.js LTS archive if needed) in their regular browser into `Downloads`. Then inspect the downloaded files locally and still run the exact OS SHA-256 check below before unpacking.
+   - Download `manifest.json` from `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v<version>/manifest.json` and verify its SHA-256 against the verification code from the start prompt (stop on any mismatch), then download `scaled-thinking-v<version>.zip` and (unless Node 22+ is already available) the official signed OpenJS Node.js LTS archive for this OS/architecture from the verified `manifest.json`.
+   - **Sandboxed desktop Download Bridge (for example ChatGPT Desktop on Windows):** If the local shell blocks outbound requests to `github.com`, ask the person to download `scaled-thinking-v<version>.zip` and `manifest.json` from `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases` (plus the matching Node.js LTS archive if needed) in their regular browser into `Downloads`. Then inspect the downloaded files locally and still run the exact OS SHA-256 check below before unpacking.
    - Verify SHA-256 strictly via OS exit code (stop immediately on non-zero exit):
      - Windows (`cmd.exe`): `curl.exe -fsSL -o "<file>" "<url>"`, then `certutil -hashfile "<file>" SHA256 | findstr /i /x /c:"<EXPECTED_SHA256>" >nul` (exits `0` only on exact match, `1` on mismatch or missing file), then `%SystemRoot%\System32\tar.exe -xf "<file>" -C "<dir>"`
      - macOS: `curl -fsSL -o "<file>" "<url>"`, `printf '%s  %s\n' "<EXPECTED_SHA256>" "<file>" | shasum -a 256 -c -`, `tar -xf "<file>" -C "<dir>"`

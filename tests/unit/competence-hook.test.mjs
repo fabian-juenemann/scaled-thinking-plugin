@@ -353,7 +353,7 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
   // 2c. Public repository slug alignment (scaled-thinking-plugin), preserving org-profile link
   const card = readFileSync(join(ROOT, "docs", "CARD.md"), "utf8");
   assert.match(card, /^# scaled-thinking-plugin\r?\n/);
-  assert.match(card, /^https:\/\/github\.com\/scaled-thinking\/scaled-thinking-plugin\s*$/m);
+  assert.match(card, /^https:\/\/github\.com\/fabian-juenemann\/scaled-thinking-plugin\s*$/m);
   const cardHero = card.split(/\r?\n\r?\n/)[1]?.trim();
   const readmeTagline = readme.match(/^\*\*([^*\r\n]+)\*\*$/m)?.[1]?.trim();
   assert.ok(cardHero && readmeTagline, "both docs/CARD.md hero sentence and README.md bold tagline must exist");
@@ -361,24 +361,24 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
 
   const promptMd = readFileSync(join(ROOT, "PROMPT.md"), "utf8");
   assert.equal(
-    (promptMd.match(/https:\/\/github\.com\/scaled-thinking\/scaled-thinking-plugin\/blob\/<COMMIT_SHA>\/INSTALL\.md/g) || []).length,
+    (promptMd.match(/https:\/\/github\.com\/fabian-juenemann\/scaled-thinking-plugin\/blob\/<COMMIT_SHA>\/INSTALL\.md/g) || []).length,
     2,
     "PROMPT.md must point both EN and DE Prompt A to scaled-thinking-plugin"
   );
-  assert.ok(promptMd.includes("https://github.com/scaled-thinking/scaled-thinking-plugin/releases"));
+  assert.ok(promptMd.includes("https://github.com/fabian-juenemann/scaled-thinking-plugin/releases"));
   assert.equal(promptMd.includes("https://github.com/scaled-thinking/scaled-thinking/blob/"), false);
 
   const installMd = readFileSync(join(ROOT, "INSTALL.md"), "utf8");
-  assert.ok(installMd.includes("https://github.com/scaled-thinking/scaled-thinking-plugin/releases"));
-  assert.ok(installMd.includes("https://github.com/scaled-thinking/scaled-thinking-plugin/releases/download/v<version>/manifest.json"));
+  assert.ok(installMd.includes("https://github.com/fabian-juenemann/scaled-thinking-plugin/releases"));
+  assert.ok(installMd.includes("https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v<version>/manifest.json"));
   assert.equal(installMd.includes("scaled-thinking/scaled-thinking/releases"), false);
 
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   assert.equal(pkg.homepage, "https://scaled-thinking.com");
-  assert.equal(pkg.repository?.url, "https://github.com/scaled-thinking/scaled-thinking-plugin.git");
-  assert.equal(pkg.bugs?.url, "https://github.com/scaled-thinking/scaled-thinking-plugin/issues");
+  assert.equal(pkg.repository?.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin.git");
+  assert.equal(pkg.bugs?.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin/issues");
 
-  assert.ok(readme.includes("https://github.com/scaled-thinking/scaled-thinking#what-competence-enhancing-means"));
+  assert.ok(readme.includes("https://github.com/fabian-juenemann/fabian-juenemann#what-competence-enhancing-means"));
   const trackedNonTests = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", windowsHide: true })
     .stdout.trim()
     .split(/\r?\n/)

@@ -6,10 +6,10 @@
   "homepage": "https://scaled-thinking.com",
   "repository": {
     "type": "git",
-    "url": "https://github.com/scaled-thinking/scaled-thinking-plugin.git"
+    "url": "https://github.com/fabian-juenemann/scaled-thinking-plugin.git"
   },
   "bugs": {
-    "url": "https://github.com/scaled-thinking/scaled-thinking-plugin/issues"
+    "url": "https://github.com/fabian-juenemann/scaled-thinking-plugin/issues"
   },
   "engines": {
     "node": ">=22.2.0"
