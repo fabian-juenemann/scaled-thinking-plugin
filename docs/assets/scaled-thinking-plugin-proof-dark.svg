@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 296" width="880" height="296" role="img" aria-labelledby="title desc">
   <title id="title">Blind A/B evaluation on earlier 10-skill layout (2026-11-25)</title>
-  <desc id="desc">Side-by-side comparison from evals/RESULTS.md comparing baseline chat without skills against the earlier 10-skill layout on 10 frozen German tasks (34 checks), graded blind by a second model family on 2026-11-25. Baseline passed 4 of 10 tasks (23 of 34 checks, 67.6 percent). Earlier 10-skill bundle passed 7 of 10 tasks (30 of 34 checks, 88.2 percent, plus 30 percentage points). Unchecked: refactored v0.9.1 bundle (6 skills and 16 packs), English eval set and human cold-start trials. Honest notes: negative control T10 passed with zero tools; T06 bypass missed at 1 of 3 checks.</desc>
+  <desc id="desc">Side-by-side comparison from evals/RESULTS.md comparing baseline chat without skills against the earlier 10-skill layout on 10 frozen German tasks (34 checks), graded blind by a second model family on 2026-11-25. Baseline passed 4 of 10 tasks (25 of 34 checks, 73.5 percent). Earlier 10-skill bundle passed 7 of 10 tasks (30 of 34 checks, 88.2 percent, plus 30 percentage points). Unchecked: refactored v0.9.1 bundle (6 skills and 16 packs), English eval set and human cold-start trials. Honest notes: negative control T10 passed with zero tools; T06 bypass missed at 1 of 3 checks.</desc>
   <rect x="0" y="0" width="880" height="296" fill="#0d1117"/>
   <line x1="0" y1="2" x2="880" y2="2" stroke="#3d444d" stroke-width="1"/>
   <text x="0.0" y="28.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="14" fill="#9198a1" font-weight="700" letter-spacing="0.4">BLIND A/B EVAL (2026-11-25 · EARLIER 10-SKILL LAYOUT · 10 TASKS)</text>
@@ -10,9 +10,9 @@
   <text x="18.0" y="108.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" fill="#f0f6fc" font-weight="600">Tasks passed: 4 / 10 (40.0%)</text>
   <rect x="18" y="118" width="330" height="16" rx="2" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
   <rect x="18" y="118" width="132.0" height="16" rx="2" fill="#7c9cff"/>
-  <text x="18.0" y="164.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" fill="#f0f6fc" font-weight="600">Individual checks: 23 / 34 (67.6%)</text>
+  <text x="18.0" y="164.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="15" fill="#f0f6fc" font-weight="600">Individual checks: 25 / 34 (73.5%)</text>
   <rect x="18" y="174" width="330" height="16" rx="2" fill="#0d1117" stroke="#3d444d" stroke-width="1"/>
-  <rect x="18" y="174" width="223.1" height="16" rx="2" fill="#7c9cff"/>
+  <rect x="18" y="174" width="242.6" height="16" rx="2" fill="#7c9cff"/>
   <rect x="456" y="44" width="424" height="172" rx="2" fill="#161b22" stroke="#2fb8b0" stroke-width="1.5"/>
   <path d="M476.2,68.5 l3.6,3.6 l8.0,-8.2" fill="none" stroke="#2fb8b0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="498.0" y="74.0" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" font-size="16" fill="#f0f6fc" font-weight="700">Arm B: 10-skill bundle (+30 pp)</text>

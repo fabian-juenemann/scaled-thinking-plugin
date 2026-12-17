@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-header-dark.webp">
-  <img src="docs/assets/scaled-thinking-plugin-header-light.webp" width="100%" alt="Wide three-ink risograph banner for scaled-thinking-plugin. Left side in cobalt and teal type: scaled-thinking-plugin, subtitle Skills, local tools, hook and AGENTS.md: you decide, you keep., footer github.com/scaled-thinking/scaled-thinking-plugin. Right side illustration: from below, a carmine human hand in a zigzag cuff holds a carmine hook that catches a cobalt thread held from above by a smooth cobalt humanoid robot hand; from the hook, the thread turns into a teal cord tied with three overhand knots leading past three fanned teal cards, showing your hook and decisions guiding the AI into reusable skills, paces and method cards you keep.">
+  <img src="docs/assets/scaled-thinking-plugin-header-light.webp" width="100%" alt="Wide three-ink risograph banner for scaled-thinking-plugin. Left side in cobalt and teal type: scaled-thinking-plugin, subtitle Skills, local tools, hook and AGENTS.md: you decide, you keep., footer github.com/fabian-juenemann/scaled-thinking-plugin. Right side illustration: from below, a carmine human hand in a zigzag cuff holds a carmine hook that catches a cobalt thread held from above by a smooth cobalt humanoid robot hand; from the hook, the thread turns into a teal cord tied with three overhand knots leading past three fanned teal cards, showing your hook and decisions guiding the AI into reusable skills, paces and method cards you keep.">
 </picture>
 
 **AI for your daily work that leaves you more capable, not more dependent.**
@@ -78,11 +78,11 @@ Reply in my language.
 ## Tested in practice
 
 - **Automated verification:** Built and verified on Windows with over 130 automated offline unit, integrity and security tests, TypeScript checks, a strict anti-overengineering gate (zero runtime dependencies in the core, max 8 local tools, zero outbound network calls) and SHA-256 checksum verification for every release file.
-- **Blind A/B evaluation:** On `2026-11-25`, a second AI model family graded plain chat against the initial 10-skill layout (skills only, no local server) across 10 everyday German tasks: **7 / 10 tasks passed vs. 4 / 10 with plain chat (`+30` percentage points)** and **30 / 34 individual checks** (full per-task notes, including the `T06` miss and planned re-run on the consolidated 6-skill + 16-pack layout, are in [`evals/RESULTS.md`](evals/RESULTS.md)).
+- **Blind A/B evaluation:** On `2026-11-25`, a second AI model family graded plain chat against the initial 10-skill layout (skills only, no local server) across 10 everyday German tasks: **7 / 10 tasks passed vs. 4 / 10 with plain chat (`+30` percentage points)** and **30 / 34 individual checks vs. 25 / 34 with plain chat** (full per-task notes, including the `T06` miss and planned re-run on the consolidated 6-skill + 16-pack layout, are in [`evals/RESULTS.md`](evals/RESULTS.md)).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-proof-dark.svg">
-  <img src="docs/assets/scaled-thinking-plugin-proof-light.svg" width="100%" alt="Blind A/B evaluation from 2026-11-25 on the earlier 10-skill layout over a frozen 10-task German set graded by a cross-family model. Arm A baseline chat passed 4 of 10 tasks (40.0 percent) and 23 of 34 individual checks (67.6 percent). Arm B earlier 10-skill bundle passed 7 of 10 tasks (70.0 percent, plus 30 percentage points) and 30 of 34 individual checks (88.2 percent).">
+  <img src="docs/assets/scaled-thinking-plugin-proof-light.svg" width="100%" alt="Blind A/B evaluation from 2026-11-25 on the earlier 10-skill layout over a frozen 10-task German set graded by a cross-family model. Arm A baseline chat passed 4 of 10 tasks (40.0 percent) and 25 of 34 individual checks (73.5 percent). Arm B earlier 10-skill bundle passed 7 of 10 tasks (70.0 percent, plus 30 percentage points) and 30 of 34 individual checks (88.2 percent).">
 </picture>
 
 ---
@@ -98,7 +98,7 @@ Five proven learning methods are woven directly into everyday workflows, without
 - **Say it in your own words** *(active recall)*: wrap up with a compact method card you can reuse offline.
 - **Practise, then check later** *(spaced repetition)*: private local study cards with an optional delayed check whose answers stay strictly on your machine.
 
-See [what competence-enhancing means](https://github.com/fabian-juenemann/fabian-juenemann#what-competence-enhancing-means) for the underlying principles.
+See [how people stay in charge](https://github.com/fabian-juenemann/fabian-juenemann/blob/main/docs/how-people-stay-in-charge.md) for the underlying principles.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-route-dark.svg">
@@ -189,7 +189,7 @@ Bug reports, macOS and Linux test feedback, pack improvements and tests are welc
 | Automated tests (Windows) | Verified | Full suite runs typecheck, anti-overengineering gate, unit tests and negative security/hygiene tests offline (`npm run check`). |
 | macOS and Linux | Community testing welcome | Uses the same Node.js 22.2+ package and standard MCP/skills format; live OS runs have not been recorded yet. |
 | Optional Docker container runner | Not yet verified live | Isolated container builds require Docker; an earlier `2026-12-06` live test returned `container_not_started`. Static preview and export modes work without Docker. |
-| Blind A/B evaluation | Baseline recorded | `7 / 10` tasks vs. `4 / 10` without skills on the `2026-11-25` 10-skill layout (`evals/RESULTS.md`; note the Arm A per-task rows sum to `25 / 34` while the summary line reads `23 / 34`). A fresh blind re-run on the 6-skill + 16-pack bundle and the English set is planned next. |
+| Blind A/B evaluation | Baseline recorded | `7 / 10` tasks vs. `4 / 10` without skills on the `2026-11-25` 10-skill layout (`evals/RESULTS.md`; `30 / 34` vs. `25 / 34` individual checks; summary line and chart aligned to the unchanged per-task row sum after an earlier `23 / 34` discrepancy). A fresh blind re-run on the 6-skill + 16-pack bundle and the English set is planned next. |
 | Memory footprint | Baseline recorded | A 300-page PDF check peaked at `87.29 MB` on Windows ([`phase-2.pass.json`](governance/gates/phase-2.pass.json)); optional security-catalogue import peaked at `354.9 MiB` ([`phase-5.pass.json`](governance/gates/phase-5.pass.json)). Formal `8 / 16 / 32 GB` tier checks remain open. |
 | Desktop `.mcpb` & hook rendering | Protocol tested | Archive layout and hook protocol pass automated tests; side-by-side hook-on vs. hook-off tests in each desktop GUI remain open. |
 

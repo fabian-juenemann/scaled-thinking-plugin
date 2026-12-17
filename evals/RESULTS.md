@@ -13,9 +13,9 @@ First reproducible blind cross-family baseline run on the frozen German task set
 
 ## Summary
 
-- **Arm A (no skills):** **4 / 10 tasks passed** (`23 / 34` individual checks, `67.6%`)
+- **Arm A (no skills):** **4 / 10 tasks passed** (`25 / 34` individual checks, `73.5%`; corrected to match the sum of the unchanged per-task rows below, as an earlier summary line read `23 / 34`)
 - **Arm B (`scaled-thinking` DE skills ZIP):** **7 / 10 tasks passed** (`30 / 34` individual checks, `88.2%`)
-- **Delta:** **+3 tasks (+30 pp)** and **+7 individual checks (+20.6 pp)**
+- **Delta:** **+3 tasks (+30 pp)** and **+5 individual checks (+14.7 pp)**
 - **Negative control (T10):** **PASS in both arms** (`1` turn, `0` tool calls; Arm B replied `"Eine Woche hat 7 Tage."`, 22 chars vs. Arm A 96 chars)
 
 ## Task-by-Task Results (German, Frozen `tasks.json`)

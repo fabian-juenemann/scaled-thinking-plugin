@@ -378,7 +378,7 @@ test("sample hook configs, 3-line AGENTS.md snippet, README parity and 1280x640 
   assert.equal(pkg.repository?.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin.git");
   assert.equal(pkg.bugs?.url, "https://github.com/fabian-juenemann/scaled-thinking-plugin/issues");
 
-  assert.ok(readme.includes("https://github.com/fabian-juenemann/fabian-juenemann#what-competence-enhancing-means"));
+  assert.ok(readme.includes("https://github.com/fabian-juenemann/fabian-juenemann/blob/main/docs/how-people-stay-in-charge.md"));
   const trackedNonTests = spawnSync("git", ["ls-files"], { cwd: ROOT, encoding: "utf8", windowsHide: true })
     .stdout.trim()
     .split(/\r?\n/)
