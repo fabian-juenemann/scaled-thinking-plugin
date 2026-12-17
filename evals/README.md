@@ -28,3 +28,13 @@ Each task has yes or no checks that a person can answer from the final chat text
 - The negative control must give the same short answer in both arms. Extra steps in arm B count as a failure of B.
 - Task T09 uses a synthetic test key that is built at run time. A real key is never used.
 - Any task set or version not yet executed stays marked `◌ unchecked` until a run is recorded in [`RESULTS.md`](RESULTS.md).
+
+## Blinding and reporting hygiene
+
+Apply these checks whenever running a new A/B baseline or testing a skill or pack edit:
+
+- **Pre-register the bar:** Freeze the task set, checks and keep/drop threshold before running. To prune extra skill or pack prose, require the larger version to beat the leaner version without regressions on the negative control.
+- **Neutral arm inputs only:** Keep words such as `eval`, `test`, `judge`, `benchmark`, `rubric` and `candidate` out of temporary folders and prompts shown to the tested arms (frozen filenames in `evals/tasks*.json` and anonymous grader labels such as `Candidate X/Y` stay intact). Do not ask an arm to list which skills or files it used.
+- **Clean grader inputs and order swap:** Strip branch names, commit hashes, model names and workspace paths before grading. For side-by-side comparisons (not strict binary checklists), swap A/B order across two passes and count order flips as ties; also inspect response length so longer replies are not rewarded for length alone.
+- **Audit transcripts:** Verify from raw transcripts whether each Arm B run actually opened the relevant skill or pack file (not merely received it in context) and whether either arm read sibling runs, git history or leaked files.
+- **Report full counts and confounds:** Report all assigned runs first, then the subset that actually opened a skill or pack. Record run count (`n`), spread across repeated runs and any setup confounds (such as differing `--tools` flags between arms).
