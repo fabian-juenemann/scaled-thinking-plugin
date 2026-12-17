@@ -79,7 +79,7 @@ function walkFiles(dir, out = []) {
   return out;
 }
 
-const PKG_VERSION = String(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version || "0.9.1");
+const PKG_VERSION = String(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version || "1.0.0");
 
 function packLang(lang) {
   const manifestPath = join(ROOT, "packaging", "chat-plugin", `codex-plugin.${lang}.json`);

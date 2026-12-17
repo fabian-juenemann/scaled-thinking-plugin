@@ -480,7 +480,7 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
     assert.ok(guideSchemaText.includes("trust-and-dataflow"), "guide tool schema missing trust-and-dataflow");
 
     const statusDe = await srv.call("guide", { topic: "status", lang: "de" });
-    assert.match(String(statusDe.this_turn_tool || ""), /^Status geprüft \(v0\.9\.1/);
+    assert.match(String(statusDe.this_turn_tool || ""), /^Status geprüft \(v1\.0\.0/);
     assert.equal(statusDe.next_turn_default_tool, "keins");
     assert.equal(statusDe.active_mode, "lokal aktiv");
     assert.match(String(statusDe.mode_rule || ""), /lokal aktiv/);

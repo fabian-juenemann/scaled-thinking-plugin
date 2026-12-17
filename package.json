@@ -1,6 +1,10 @@
 {
   "name": "scaled-thinking",
-  "version": "0.9.1",
+  "version": "1.0.0",
+  "author": {
+    "name": "Fabian Jünemann",
+    "url": "https://fabian-juenemann.com"
+  },
   "type": "module",
   "private": true,
   "homepage": "https://scaled-thinking.com",

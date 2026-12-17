@@ -1,6 +1,6 @@
 # Was bleibt auf meinem Rechner? Vertrauen und Datenfluss
 
-Sachliche Referenz für Stand `v0.9.1` (Code, Skills und Kompetenz-Pakete unter Apache-2.0; eigene Texte, Methodenkarten und Illustrationen unter CC BY 4.0). Laden, wenn eine Person, Datenschutzbeauftragte, Betriebsrat oder IT-Leitung genau wissen will, was lokal bleibt, was das KI-Modell sieht und was ungeprüft bleibt.
+Sachliche Referenz für Stand `v1.0.0` (Code, Skills und Kompetenz-Pakete unter Apache-2.0; eigene Texte, Methodenkarten und Illustrationen unter CC BY 4.0). Laden, wenn eine Person, Datenschutzbeauftragte, Betriebsrat oder IT-Leitung genau wissen will, was lokal bleibt, was das KI-Modell sieht und was ungeprüft bleibt.
 
 ## 1. Lokal auf deinem Rechner vs. externer KI-Anbieter
 - **Was strikt auf deinem Rechner bleibt:** Alle lokalen Entscheidungs- und Lernseiten (nur `127.0.0.1` Loopback, nie im Netz), private Lernantworten und Einzelpunkte (`state/privat/`), vollständige lokale Sicherheitsberichte (`secure/BERICHT.md`), Sicherungs-Verläufe und das hash-verkettete Entscheidungsprotokoll (`decisions.jsonl`).

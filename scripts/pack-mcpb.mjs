@@ -83,7 +83,7 @@ function walkFiles(dir, out = []) {
 }
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-const version = String(pkg.version || "0.9.1");
+const version = String(pkg.version || "1.0.0");
 const manifestPath = join(ROOT, "packaging", "mcpb", "manifest.json");
 const serverPath = join(DIST, "server.mjs");
 if (!existsSync(manifestPath) || !existsSync(serverPath)) {

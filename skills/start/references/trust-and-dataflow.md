@@ -1,6 +1,6 @@
 # Where does my data go? Trust and data flow
 
-Factual reference for release `v0.9.1` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
+Factual reference for release `v1.0.0` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
 
 ## 1. Local on your computer vs. sent to your AI provider
 - **What stays strictly on your computer:** All local approval and study pages (`127.0.0.1` loopback only, never exposed on the network), private learner answers and test scores (`state/privat/`), full local security reports (`secure/BERICHT.md`), snapshot timelines, and the hash-chained local decision log (`decisions.jsonl`).

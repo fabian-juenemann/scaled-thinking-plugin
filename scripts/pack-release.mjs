@@ -96,7 +96,7 @@ function resolveCommit(argv) {
 }
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
-const version = String(pkg.version || "0.9.1");
+const version = String(pkg.version || "1.0.0");
 const commit = resolveCommit(process.argv.slice(2));
 
 for (const req of ["launcher.mjs", "server.mjs", "install.mjs"]) {
@@ -124,7 +124,7 @@ if (!existsSync(mcpbPath)) {
 
 // 2. Artifact 2: Full release ZIP with collision-free thin plugin manifests
 const jsonBuf = (obj) => Buffer.from(JSON.stringify(obj, null, 2) + "\n", "utf8");
-const author = { name: "scaled-thinking.com", url: "https://scaled-thinking.com" };
+const author = { name: "Fabian Jünemann", url: "https://fabian-juenemann.com" };
 const description = "Local competence-enhancing toolkit for study, learning, business and entrepreneurship: verify AI advice and numbers, build sandboxed or clearly marked prototypes, check exact quotes and study locally.";
 
 const agentPluginManifest = {
@@ -142,7 +142,7 @@ const agentPluginManifest = {
         displayName: "scaled-thinking",
         shortDescription: "Verify AI, study & test ideas",
         longDescription: "Local competence-enhancing toolkit for study, learning, business and entrepreneurship. Check AI recommendations and numbers yourself, build ideas into sandboxed or clearly marked prototypes, verify exact quotes, and retain what you learn. File checks and private tests run locally on your device; chat messages are processed by your AI app.",
-        developerName: "scaled-thinking.com",
+        developerName: "Fabian Jünemann",
         category: "Productivity",
         capabilities: ["Read", "Write"],
         websiteURL: "https://scaled-thinking.com",

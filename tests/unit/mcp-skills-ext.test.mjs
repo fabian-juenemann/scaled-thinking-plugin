@@ -77,7 +77,7 @@ test("v0.9.1 MCP Skills Extension (io.modelcontextprotocol/skills): capabilities
         clientInfo: { name: "skills-ext-test", version: "1.0.0" },
       });
       assert.equal(init.result.protocolVersion, "2026-07-28");
-      assert.equal(init.result.serverInfo.version, "0.9.1");
+      assert.equal(init.result.serverInfo.version, "1.0.0");
       assert.deepEqual(init.result.capabilities.resources, {});
       assert.deepEqual(init.result.capabilities.tools, {});
       assert.deepEqual(init.result.capabilities.extensions["io.modelcontextprotocol/skills"], { directoryRead: true });
@@ -170,7 +170,7 @@ test("v0.9.1 MCP Skills Extension (io.modelcontextprotocol/skills): capabilities
       const statusRes = await srv.rpc("tools/call", { name: "guide", arguments: { topic: "status", lang } });
       const statusPayload = JSON.parse(statusRes.result.content[0].text);
       assert.equal(statusPayload.ok, true);
-      assert.equal(statusPayload.version, "0.9.1");
+      assert.equal(statusPayload.version, "1.0.0");
     } finally {
       srv.close();
       rmSync(base, { recursive: true, force: true });
@@ -191,7 +191,7 @@ test("v0.9.1 MCP initialize remains backward-compatible with 2024-11-05 clients"
       clientInfo: { name: "legacy-client", version: "1.0" },
     });
     assert.equal(init.result.protocolVersion, "2024-11-05");
-    assert.equal(init.result.serverInfo.version, "0.9.1");
+    assert.equal(init.result.serverInfo.version, "1.0.0");
     assert.deepEqual(init.result.capabilities.tools, {});
   } finally {
     srv.close();

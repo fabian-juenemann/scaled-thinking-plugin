@@ -1,10 +1,10 @@
 {
   "name": "scaled-thinking",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Local competence-enhancing toolkit for study, learning, business and entrepreneurship: verify AI advice and numbers, build sandboxed or clearly marked prototypes, check exact quotes and study locally.",
   "author": {
-    "name": "scaled-thinking.com",
-    "url": "https://scaled-thinking.com"
+    "name": "Fabian Jünemann",
+    "url": "https://fabian-juenemann.com"
   },
   "homepage": "https://scaled-thinking.com",
   "license": "Apache-2.0",
@@ -21,7 +21,7 @@
     "displayName": "scaled-thinking",
     "shortDescription": "Verify AI, study & test ideas",
     "longDescription": "Local competence-enhancing toolkit for study, learning, business and entrepreneurship. Check AI recommendations and numbers yourself, build ideas into sandboxed or clearly marked prototypes, verify exact quotes, and retain what you learn. File checks and private tests run locally on your device; chat messages are processed by your AI app.",
-    "developerName": "scaled-thinking.com",
+    "developerName": "Fabian Jünemann",
     "category": "Productivity",
     "capabilities": [
       "Read",
