@@ -17,13 +17,14 @@ Hilf der Person, eine größere Aufgabe vor dem Neustart klar zu durchdenken. Di
 - Bei aktivem `"Direkt"` (neu oder aus vorherigem Zug) oder Zeitdruck (*"muss in 10 Minuten entscheiden"*) sofort entwerfen und schließen mit `Erledigt / Von dir festgelegt / Von der KI ergänzt (änderbar) / Ungeprüft`.
 
 ## 2. Klare Schutzgrenzen setzen (`guard` und `settled`)
-- Trenne **lokale, umkehrbare Vorarbeit** (darf der frische Chat ohne Nachfragen entwerfen) von **schwer umkehrbaren Aktionen** (Veröffentlichen, Senden, Geld ausgeben, Löschen, externe Datenweitergabe -> Mensch gibt vorab frei).
+- Trenne **lokale, umkehrbare Vorarbeit** (darf der frische Chat frei entwerfen und prüfbare Varianten selbst testen) von
+  **schwer umkehrbaren Aktionen** sowie **Wert- oder Geschmacksfragen** (Veröffentlichen, Senden, Geld, Löschen, Daten -> Mensch entscheidet).
 - Benenne bereits **geklärte Punkte (`settled`)**, damit der neue Chat entschiedene Fragen nicht wiederholt.
 - Niemals Passwörter, Schlüssel oder sensible Kennungen in den Startprompt schreiben; Dateien nur sachlich beschreiben.
 
 ## 3. Sauberer Kopierblock auf einem Bildschirm
 - Halte den Startprompt auf einem übersichtlichen Bildschirm im Klartext (keine eckigen Klammern und keine Fußzeile im Kopierblock; offene Annahmen knapp darunter):
-  - **Bereitlegen (optional, über dem Block):** max. 3 bis 4 Unterlagen oder Fakten.
+  - **Bereitlegen (optional, über dem Block):** max. 3 bis 4 Unterlagen oder Fakten (lieber das Rohmaterial als Zusammenfassungen).
   - **Ziel und Absicht:** ein klarer Satz plus was die Person danach selbst behalten oder verstehen will.
   - **Kontext und geklärte Punkte:** wichtige Fakten, Zielgruppe und feste Vorentscheidungen, je eine Zeile.
   - **Schutzgrenzen und Stopps:** Ausschlüsse und harte Freigabepunkte (Geld, Veröffentlichen, Löschen, Daten).

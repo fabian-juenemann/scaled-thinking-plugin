@@ -17,13 +17,14 @@ Help the person think through a larger task clearly before starting a fresh chat
 - While `"Just do it"` is active (carried over or newly chosen) or on explicit rush (*"in a rush"*), draft right away and close with `Done / Set by you / Added by AI (adjustable) / Unchecked`.
 
 ## 2. Set clear hard-to-undo boundaries (`guard` and `settled`)
-- Separate **local, reversible prep** (what the fresh AI may draft freely without nagging) from **hard-to-undo actions** (publishing, sending messages, spending money, deleting data, sharing personal details externally -> human approves upfront).
+- Separate **local, reversible prep** (what the fresh AI may draft freely, testing checkable choices first) from
+  **hard-to-undo actions** and **value or taste choices** (publishing, sending, spending, deleting, sharing data -> human decides).
 - Note explicitly what is already **settled** so the fresh chat does not re-ask decided points.
 - Never paste passwords, access keys or private IDs into a start prompt; use plain descriptions of where local files sit.
 
 ## 3. Clean one-screen copyable block
 - Keep the final start prompt to one scannable screen of plain text (zero square-bracket tags and zero brand footer inside the copy block; put open assumptions right below):
-  - **Have ready (optional, above block):** max 3 to 4 documents or facts.
+  - **Have ready (optional, above block):** max 3 to 4 documents or facts (prefer the rawest source over summaries).
   - **Goal & intent:** one clear sentence plus what the person wants to keep or understand afterwards.
   - **Context & settled choices:** key facts, audience and already-decided choices, one line each.
   - **Guard & limits:** scope exclusions and hard stops (money, publishing, deletion, external data sharing).

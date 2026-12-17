@@ -22,7 +22,8 @@ Methoden: **sichtbare Änderung vorab benennen**, **eine Ursache vor der Reparat
 1. **Vorher sichern:** Einen benannten lokalen Stand außerhalb des Projektordners sichern, damit eigene Änderungen nie verloren gehen.
 2. **Nur eine kleine Änderung (einmal versuchen, 1-Zug-Rückfall bei Schreibschutz):** Ändere nur das Ziel in `<project>/app/`. Versuche lokale Änderung oder Werkzeug immer **einmal zuerst** (nie ohne Versuch Schreibschutz behaupten);
    erst wenn das Bearbeiten wirklich blockiert ist, wechsle ruhig in **1 Zug** auf einen kopierfertigen Patch plus manuelle Sicherungsnotiz statt in Berechtigungen zu kreisen. Nie `.env*`, Schlüsseldateien, Symlinks oder fremde Ablagen anfassen.
-3. **Wenn etwas kaputtgeht (Ursache + Variantenprüfung):** Vor dem nächsten Eingriff **eine** prüfbare wahrscheinliche Ursache in Alltagsworten nennen, einmal prüfen, ob derselbe Fehler an einer Schwesterstelle steckt, und gezielt beheben oder zum vorigen Stand zurückkehren.
+3. **Wenn etwas kaputtgeht:** Vor dem Eingriff **eine** prüfbare Ursache in Alltagsworten nennen, einmal auf Schwesterstellen prüfen, dann gezielt beheben oder zurückkehren.
+   Nach 2 gescheiterten Versuchen mit derselben Vermutung zuerst diese Vermutung prüfen oder zurückkehren.
 4. **Danach sichern, prüfen und vergleichen:** Neuen Stand speichern, das Verhalten frisch prüfen, nach Schlüssel- oder Paketänderungen einen Sicherheits-Check laufen lassen und die Zeitleiste anbieten.
    Nach 3 gleichen Korrekturen eine persönliche Regel über `pack:start-prompt` vorschlagen.
 

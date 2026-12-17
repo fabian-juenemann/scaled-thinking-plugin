@@ -22,7 +22,8 @@ Built-in methods: **predict visible change first**, **one root cause before fixi
 1. **Save before editing:** Record a named local save point outside the project folder so manual edits are never lost.
 2. **One small edit only (try once, 1-turn read-only fallback):** Change only what serves the stated visible behaviour inside `<project>/app/`. Always attempt the local edit or tool call **once first** (never claim read-only without trying);
    only if host editing is genuinely blocked/read-only, switch calmly in **1 turn** to a copy-ready patch plus manual save-point note instead of looping on client permission settings. Never touch `.env*`, key files, symlinks or foreign code repositories.
-3. **If something breaks (root cause + variant check):** State **one** testable likely cause in plain words before editing again, check once whether the same mistake hides in a sibling part, and apply one targeted fix or restore.
+3. **If something breaks:** State **one** testable cause in plain words, check once for a sibling copy, then apply one fix or restore.
+   After 2 failed fixes on one guess, test that guess first or restore.
 4. **Save after, verify and review:** Record the new save point, check affected behaviour fresh, run a security scan after touching keys or packages and offer the timeline page.
    After 3 recurring fixes of the same kind, suggest adding one short rule via `pack:start-prompt`.
 
