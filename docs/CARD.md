@@ -11,18 +11,18 @@ It combines six bilingual skills and local tool pillars (`start`, `project`, `ev
 - CLI: `dist/install.mjs` for dry-run plan, apply, verify, self-test, update, rollback and clean removal.
 
 ## Works best with
-Any local AI assistant that can open project files, run local tools and read workspace instructions alongside your web browser (tested on Windows; macOS and Linux `◌ unchecked`), or almost any browser AI chat with zero local setup for pure chat coaching.
+Any local AI assistant that can open project files, run local tools and read workspace instructions alongside your web browser (tested on Windows; macOS and Linux use the same Node.js 22.2+ bundle and welcome testing), or almost any browser AI chat with zero local setup for pure chat coaching.
 
 ## Who it suits
 Students, teams, founders and everyday users who want checked work results and lasting competence rather than black-box answers.
 
 ## Status
-in progress
+ready
 
 ## Install
-- Claude Code: follow `INSTALL.md` for local MCP setup, paste the three lines from `examples/AGENTS-SNIPPET.md` into your `CLAUDE.md` or `AGENTS.md`, and optionally enable `examples/claude-code.settings.json` (live GUI hook rendering is `◌ unchecked`).
-- Codex: follow `INSTALL.md` for local MCP setup (or import the skills-only plugin ZIP without duplicating MCP), paste the three lines from `examples/AGENTS-SNIPPET.md` into `AGENTS.md`, and optionally enable `examples/codex.hooks.json` (live GUI hook rendering is `◌ unchecked`).
-- Other apps: import the versioned `.mcpb` desktop bundle (for example `scaled-thinking-v0.9.1.mcpb`; live desktop UI import is `◌ unchecked`) or follow `INSTALL.md` for local MCP clients, or paste Prompt B from `PROMPT.md` directly into any browser chat.
+- Claude Code: follow `INSTALL.md` for local MCP setup, paste the three lines from `examples/AGENTS-SNIPPET.md` into your `CLAUDE.md` or `AGENTS.md`, and optionally enable `examples/claude-code.settings.json`.
+- Codex: follow `INSTALL.md` for local MCP setup (or import the skills-only plugin ZIP without duplicating MCP), paste the three lines from `examples/AGENTS-SNIPPET.md` into `AGENTS.md`, and optionally enable `examples/codex.hooks.json`.
+- Other apps: import the versioned `.mcpb` desktop bundle (`scaled-thinking-v<version>.mcpb`) or follow `INSTALL.md` for local MCP clients, or paste Prompt B from `PROMPT.md` directly into any browser chat.
 
 ## Licence
 Apache-2.0 for code, skills, packs, hook scripts and prompt files; CC BY 4.0 for own texts, method cards and images. Third-party notices are listed in NOTICE.
