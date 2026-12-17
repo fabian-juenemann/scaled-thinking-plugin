@@ -7,7 +7,7 @@
 
 Free and open source · English & German · Browser chat or local app · Zero tracking · Apache-2.0 & CC BY 4.0
 
-[Get started](#get-started-in-two-minutes) · [What is inside](#what-is-inside) · [Tested in practice](#tested-in-practice) · [How it works](#how-it-works) · [For teams and developers](#for-teams-and-developers)
+[Get started](#get-started-in-two-minutes) · [What is inside](#what-is-inside) · [Tested in practice](#tested-in-practice) · [How it works](#how-it-works) · [What is next](#what-is-next) · [For teams and developers](#for-teams-and-developers)
 
 ---
 
@@ -113,6 +113,15 @@ See [what competence-enhancing means](https://github.com/fabian-juenemann/fabian
 | **4. Keep the method** | What to save, change or undo | Splits what you set, what AI added and what stays unchecked | A reusable method card, plain local files, one-step undo |
 
 **Good to know:** `scaled-thinking-plugin` is made for hands-on everyday work, not unattended autopilot. It is not a substitute for qualified legal or medical advice, nor for coursework rules where AI coaching is prohibited, and it does not sandbox your files from other programs running on the same computer.
+
+---
+
+## What is next
+
+`scaled-thinking-plugin` is under active development. Two main directions ahead:
+
+- **More Code Mode (in active development):** Instead of spending context on many separate tool calls and large intermediate payloads, the plugin is evolving toward a code-mode interface where your assistant runs small, bounded code steps against a typed local API (while keeping local approval pages, safety limits and undo intact). The goal is sharper tool use, lower token overhead and steadier results in long sessions.
+- **Open-source fine-tuned model (longer-term exploration):** Today, the plugin uses prompts, skills and an optional hook to counter an AI assistant's habit of handing over finished answers straight away. Looking further ahead, I am exploring a fine-tuned model built on open-source weights, trained specifically to respond in a competence-enhancing way out of the box.
 
 ---
 
