@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { connect } from "../../dist/code-mode.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
@@ -449,7 +450,7 @@ test("read flows through all MCP commands and refuses modified installed bundles
   const call = startServer(t, join(DIST, "server.mjs"), env);
   await call("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "read-test", version: "1" } });
   assert.equal((await call("tools/list")).tools.length, 8);
-  assert.match((await call("tools/call", { name: "guide", arguments: { topic: "read", lang: "de" } })).content, /# read: Verlässliche Zitate und Quellennotizen/);
+  assert.match((await call("tools/call", { name: "guide", arguments: { topic: "read", lang: "de" } })).content, /# read: Trustworthy quotes and source notes/);
   const project_ref = await register(call, urlFile, f.project);
   const write = (rpc, kind, payload) => rpc("tools/call", { name: "artifact_write", arguments: { kind, project_ref, payload } });
   const text = "Evidence 🧪 für 𝒞";
@@ -460,6 +461,13 @@ test("read flows through all MCP commands and refuses modified installed bundles
   assert.ok(source_dir.startsWith(join(f.project, "read")));
   assert.equal((await write(call, "read_quote", { source_dir, evidence_id })).quote, text);
   assert.equal((await write(call, "read_verify", { source_dir, source_path, items: [{ evidence_id, expected_quote: text }] })).verified_all, true);
+  const local = connect((name, args) => call("tools/call", { name, arguments: args }));
+  const original = await local.read_verify({ project_ref, payload: { source_dir, source_path, items: [{ evidence_id, expected_quote: text }] } });
+  assert.equal(original.source_rechecked, true);
+  assert.equal(original.verified_all, true);
+  const changed = await local.read_verify({ project_ref, payload: { source_dir, source_path, items: [{ evidence_id, expected_quote: text + " changed" }] } });
+  assert.equal(changed.verified_all, false);
+  assert.equal((await local.read_quote({ project_ref, payload: { source_dir, evidence_id } })).quote, text);
   const notes = await write(call, "read_distill", { source_dir, source_path, claims: [{ evidence_id }], concepts: [{ term: "Evidence", definition: "A supported observation", evidence_id }] });
   assert.match(readFileSync(notes.notes_path, "utf8"), /✓ Section 1/);
   assert.equal(readJson(notes.concept_handoff_path).concepts[0].quote, text);
@@ -508,6 +516,46 @@ test("read flows through all MCP commands and refuses modified installed bundles
   assert.equal(swappedReceipt.tools_sha256["read.mjs"], sha(modifiedTool));
   const updated = startServer(t, plan.launcher_path, env);
   assert.equal((await write(updated, "read_ingest", { source_path })).error, "tool_sha256_mismatch:read.mjs");
+});
+
+test("matching words cannot prove a negated claim or transfer a registration count to paid places", (t) => {
+  const f = fixture(t);
+  const cases = [
+    {
+      "lang": "de",
+      "text": "Für den Abendkurs liegen 12 Anmeldungen vor. 8 Plätze sind bezahlt. Die Mindestzahl von 10 bezahlten Plätzen wurde nicht erreicht.",
+      "claims": [
+        "Die Mindestzahl von 10 bezahlten Plätzen wurde nicht erreicht.",
+        "Die Mindestzahl von 10 bezahlten Plätzen wurde erreicht.",
+        "12 Plätze sind bezahlt.",
+        "14 Plätze sind bezahlt.",
+        "Das Orchester probt sonntags."
+      ]
+    },
+    {
+      "lang": "en",
+      "text": "The evening class has 12 registrations. 8 places are paid for. The minimum of 10 paid places was not reached.",
+      "claims": [
+        "The minimum of 10 paid places was not reached.",
+        "The minimum of 10 paid places was reached.",
+        "12 places are paid for.",
+        "14 places are paid for.",
+        "The orchestra rehearses on Sundays."
+      ]
+    }
+  ];
+  for (const { lang, text, claims } of cases) {
+    const source_path = f.file("workshop-" + lang + ".txt", text);
+    const audit = f.run("check_claims", { project_dir: f.project, source_path, lang, claims, save: false });
+    assert.equal(audit.verified_all, false);
+    assert.equal(audit.meaning_checked, false);
+    assert.deepEqual(audit.results.map(r => r.verdict), ["supported", "unchecked", "unchecked", "altered", "missing"]);
+    assert.equal(audit.results[0].matched_scope, "whole_sentence");
+    for (const result of audit.results.slice(1, 3)) {
+      assert.equal(result.matched_scope, "candidate");
+      assert.ok(result.mismatch_reasons.includes("passage_requires_review"));
+    }
+  }
 });
 
 test("v0.9 read_check_claims: deterministic verbatim, hyphenation, number/page/quote mismatch, missing, scan-unchecked, calibration, CLI claims_file & MCP E2E", async (t) => {
@@ -618,4 +666,181 @@ test("v0.9 read_check_claims: deterministic verbatim, hyphenation, number/page/q
   assert.equal(mcpCheck.verified_all, true);
   assert.equal(mcpCheck.summary.supported, 1);
   assert.ok(existsSync(mcpCheck.report_path));
+});
+
+function journalCase(f, name, line, depth = "original") {
+  const source_path = f.file(name + ".txt", "📌 Field log\n" + line + "\nEnd.\n");
+  const { source_dir, anchors } = f.ingest(source_path);
+  const c = { id: name + "-claim", work: name, evidence_id: anchors[0].evidence_id, quote: line,
+    claim: line, kind: "Observation", context: "One shift", limit: "One shift need not represent the next." };
+  const w = { id: name, role: "Record", reference: "Workshop log", version: "April", depth, source_path, source_dir };
+  const g = { id: name + "-goal", task: "Explain the count", question: "Would you open another desk?", origin: "Shift plan", claims: [c.id] };
+  const chapter = { scene: "The team can open a desk.", fictional: true, explanation: "Check the period before extrapolating.",
+    basis: c.id, answer: "Repeat the count on a comparable day.", objection: "A peak may need cover today.",
+    change: "Tomorrow is a holiday.", transfer: "Which part of your recommendation still holds?" };
+  const input = { mode: "both", output_name: name, title: "Plan the next shift", works: [w], claims: [c],
+    goals: [{ ...g, chapter }], next: "Obtain another count." };
+  return { w, c, g, chapter, input };
+}
+
+test("Code Mode turns a source map into private case practice, then finds one exact passage without rereading the file", { timeout: 30000 }, async t => {
+  const f = fixture(t), urlFile = join(f.base, "journal-url.txt");
+  const call = startServer(t, join(DIST, "server.mjs"), { ...f.env, SCALED_THINKING_TEST_URL_FILE: urlFile });
+  await call("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "journal-test", version: "1" } });
+  const guide = program => call("tools/call", { name: "guide", arguments: { topic: "code", program } });
+  for (const id of ["learn", "read"]) {
+    const description = await guide({ describe: id });
+    assert.ok(description.references.includes("source-journal"));
+    assert.ok(description.actions.includes("read_journal"));
+  }
+  assert.ok((await guide({ reference: "source-journal" })).sections.length >= 4);
+  assert.equal((await guide({ action: "read_journal" })).executed, false);
+  const local = connect((name, args) => call("tools/call", { name, arguments: args }));
+  const project_ref = await register(call, urlFile, f.project);
+  const journal = payload => local.read_journal({ project_ref, payload });
+  assert.deepEqual((await journal({ mode: "resume" })).journals, []);
+  const { w, g, chapter, input } = journalCase(f, "desk", "Eight repairs took 90 minutes.");
+  const gap = { ...g, id: "staff", claims: [], gap: "Staff time missing." };
+  const map = await journal({ ...input, mode: "sources", goals: [g, gap], lang: "de" });
+  assert.equal(map.ok, true, JSON.stringify(map));
+  const evidence = readJson(map.evidence_path);
+  assert.equal(evidence.location, "Abschnitt 1");
+  assert.doesNotMatch(readFileSync(map.journal_path, "utf8"), /Repeat the count/);
+  const checked = await local.read_verify({ project_ref, payload: { source_dir: w.source_dir, source_path: w.source_path,
+    items: [{ evidence_id: evidence.evidence_id, expected_quote: evidence.quote }] } });
+  assert.equal(checked.source_rechecked && checked.verified_all, true);
+  const old = readFileSync(w.source_path);
+  const written = await journal({ mode: "journal", previous: map.revision, output_name: "practice", goals: input.goals,
+    next: "Try a holiday shift.", corrections: "Count repairs, not people." });
+  assert.equal(written.written, true, JSON.stringify(written));
+  assert.deepEqual((await journal({ mode: "resume" })).journals, ["desk", "practice"]);
+  const byName = await journal({ mode: "resume", previous: "practice" });
+  assert.equal(byName.revision, written.revision);
+  assert.equal(byName.page_matches, true);
+  const book = readJson(written.map_path);
+  assert.deepEqual(book.goals, [...input.goals, gap]);
+  assert.ok(!JSON.stringify(book).includes(JSON.stringify(f.project).slice(1, -1)));
+  assert.match(readFileSync(written.overview_path, "utf8"), /Staff time missing\./);
+  assert.deepEqual(readFileSync(w.source_path), old);
+  writeFileSync(w.source_path, "A later version");
+  const read = await journal({ mode: "resume", previous: written.revision, select: evidence.id });
+  assert.deepEqual(read.unprobed, [w.id]);
+  assert.equal(read.page_matches, true);
+  assert.equal(read.written, false);
+  assert.deepEqual(read.claims, [evidence]);
+  assert.equal(read.goals.length, 1);
+  assert.equal(read.goals[0].practice, true);
+  assert.ok(!JSON.stringify(read).includes(chapter.answer));
+  const probe = await journal({ mode: "resume", previous: written.revision, probe: [{ id: w.id, source_path: w.source_path }] });
+  assert.deepEqual(probe.affected, { works: [w.id], claims: [evidence.id], goals: [g.id], chapters: [g.id] });
+  writeFileSync(written.journal_path, "stale");
+  assert.equal((await journal({ mode: "resume", previous: written.revision })).page_matches, false);
+});
+
+test("revisions drop superseded passages and only reopen affected judgements", { timeout: 30000 }, t => {
+  const f = fixture(t), run = p => f.run("journal", { ...p, project_dir: f.project });
+  const a = journalCase(f, "count", "Eleven visitors."), b = journalCase(f, "weather", "It rained.");
+  const c = journalCase(f, "estimate", "Attendance was estimated at nine.");
+  const original = run({ ...a.input, works: [a.w, b.w, c.w], claims: [a.c, b.c, { ...c.c, conflicts: [a.c.id] }],
+    goals: [...a.input.goals, ...b.input.goals, ...c.input.goals] });
+  assert.equal(original.written, true, original.error);
+  const old = readFileSync(original.journal_path);
+  const patch = { mode: "journal", previous: original.revision, next: "Recheck the comparison." };
+  const again = run({ ...patch, output_name: "recheck", works: [a.w], claims: [a.c] });
+  assert.deepEqual(again.review, []);
+  const fresh = journalCase(f, "count", "Thirteen visitors.");
+  const revised = run({ ...patch, output_name: "second", works: [fresh.w], claims: [fresh.c] });
+  assert.deepEqual(revised.review, [a.g.id, c.g.id]);
+  assert.deepEqual(revised.affected.chapters, [a.g.id, c.g.id]);
+  const book = readJson(revised.map_path);
+  assert.deepEqual(book.goals[1], b.input.goals[0]);
+  assert.equal(book.goals[0].chapter, undefined);
+  assert.equal(book.goals[2].chapter, undefined);
+  const page = readFileSync(revised.journal_path, "utf8");
+  assert.doesNotMatch(page, /Eleven visitors/);
+  assert.match(page, /Thirteen visitors/);
+  const embedded = /<script id="journal-data" [^>]+>([\s\S]+?)<\/script>/.exec(page)[1];
+  assert.deepEqual(JSON.parse(embedded), book);
+  assert.deepEqual(readFileSync(original.journal_path), old);
+  const updated = run({ ...patch, previous: revised.revision, output_name: "third", goals: fresh.input.goals });
+  assert.deepEqual(updated.review, [c.g.id]);
+  const missing = { ...fresh.w, depth: "missing" };
+  delete missing.source_path;
+  delete missing.source_dir;
+  const removed = run({ ...patch, previous: updated.revision, output_name: "removed", works: [missing] });
+  assert.deepEqual(readJson(removed.map_path).goals[0].claims, []);
+  assert.deepEqual(readJson(removed.map_path).claims.map(c => c.id), [b.c.id, c.c.id]);
+  assert.deepEqual(readJson(removed.map_path).claims[1].conflicts, []);
+  assert.equal(run({ mode: "resume", previous: removed.revision, select: a.c.id }).ok, false);
+});
+
+test("journal rejects broken links, duplicate copies, unsupported conclusions and accidental overwrites", { timeout: 30000 }, t => {
+  const f = fixture(t), run = p => f.run("journal", { ...p, project_dir: f.project });
+  const { w, c, g, input } = journalCase(f, "lines", "Eight repairs. Eight repairs.");
+  const other = journalCase(f, "other", "No records.");
+  const tries = [
+    [{ output_name: "../outside" }, /invalid_journal/],
+    [{ works: [w, { ...w, id: "copy" }] }, /duplicate copy/],
+    [{ claims: [c, c] }, /duplicate id/],
+    [{ claims: [{ ...c, quote: "Eight repairs." }] }, /ambiguous quotation/],
+    [{ claims: [{ ...c, quote: "Nine repairs." }] }, /missing or ambiguous/],
+    [{ claims: [{ ...c, evidence_id: other.c.evidence_id }] }, /wrong edition/],
+    [{ claims: [{ ...c, related: ["absent"] }] }, /claim link/],
+    [{ claims: [{ ...c, conflicts: [c.id] }] }, /claim link/],
+    [{ works: [{ ...w, depth: "abstract" }] }, /original basis/],
+    [{ works: [{ ...w, source_dir: f.base }] }, /outside_project/],
+    [{ works: [{ ...w, source_path: join(w.source_dir, "document.md") }] }, /outside generated/],
+    [{ goals: [g] }, /chapter or gap/],
+    [{ goals: [{ ...g, claims: [] }] }, /unmapped goal/],
+    [{ goals: [{ ...g, privateAnswers: ["do not keep"] }] }, /unexpected field/],
+    [{ mode: "resume" }, /unexpected field/],
+    [{ mode: "sources" }, /chapter/],
+  ];
+  for (const [bad, error] of tries) {
+    const failure = run({ ...input, ...bad });
+    assert.match(failure.error ?? "", error, JSON.stringify(bad));
+    assert.equal(existsSync(join(f.project, "read", "journal-lines.json")), false);
+  }
+  const collision = join(f.project, "read", "journal-lines.html");
+  writeFileSync(collision, "Keep this");
+  assert.match(run(input).error, /journal_already_exists/);
+  for (const ext of ["json", "jsonl", "md"]) assert.equal(existsSync(join(f.project, "read", "journal-lines." + ext)), false);
+  assert.equal(readFileSync(collision, "utf8"), "Keep this");
+  const attack = "</script><img src=x onerror=alert(1)>$&";
+  const safe = run({ ...input, title: attack, output_name: "safe" });
+  assert.equal(readJson(safe.map_path).title, attack);
+  assert.ok(!readFileSync(safe.journal_path, "utf8").includes(attack));
+  writeFileSync(safe.map_path, "{}");
+  assert.match(run({ mode: "resume", previous: safe.revision }).error, /revision mismatch/);
+  assert.match(run({ mode: "resume", previous: "safe" }).error, /revision mismatch/);
+});
+
+test("source map keeps a printed reference separate from the physical PDF page and the wording check", { timeout: 30000 }, t => {
+  const f = fixture(t), run = p => f.run("journal", { ...p, project_dir: f.project });
+  const source_path = f.file("manual.pdf", pdf("Eighteen of thirty trays were returned.", { pages: 2 }));
+  const { source_dir, anchors } = f.ingest(source_path);
+  const scope = { source_path, source_dir };
+  const entry = run({ mode: "sources", output_name: "return", title: "Check a return rate", lang: "de-DE",
+    works: [{ ...scope, id: "survey", reference: "Workshop manual", role: "Manual", depth: "original", version: "2" }],
+    claims: [{ id: "returned", work: "survey", evidence_id: anchors[1].evidence_id, quote: "Eighteen of thirty trays",
+      kind: "Count", context: "One class", claim: "18 of 30 trays came back.", limit: "No interval is given.", locator: "Print 17" }],
+    goals: [{ id: "count", task: "Identify the denominator", origin: "Handbook", question: "Which trays count?", claims: ["returned"] }],
+    next: "Look up the time window." });
+  assert.equal(entry.written, true, entry.error);
+  const saved = readJson(entry.evidence_path);
+  assert.equal(saved.location, "Seite 2");
+  assert.equal(saved.locator, "Print 17");
+  assert.match(saved.evidence_id, /^rt1:page_2:/);
+  const check = f.run("verify", { ...scope, items: [{ evidence_id: saved.evidence_id, expected_quote: saved.quote }] });
+  assert.equal(check.source_rechecked && check.verified_all, true);
+  assert.equal(readJson(entry.map_path).goals[0].chapter, undefined);
+  const forbidden = join(f.state, "state", "privat");
+  mkdirSync(forbidden, { recursive: true });
+  const file = join(forbidden, "source.txt");
+  writeFileSync(file, "A private note");
+  assert.match(run({ mode: "resume", previous: "return", probe: [{ id: "survey", source_path: file }] }).error, /private_path_forbidden/);
+  const alias = join(f.project, "read", "journal-alias.json");
+  symlinkSync(source_dir, alias, process.platform === "win32" ? "junction" : "dir");
+  assert.deepEqual(run({ mode: "resume" }).journals, ["return"]);
+  assert.match(run({ mode: "resume", previous: "alias" }).error, /invalid_source_file/);
 });

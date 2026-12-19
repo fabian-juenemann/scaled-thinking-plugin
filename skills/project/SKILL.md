@@ -1,11 +1,12 @@
 ---
 name: project
-description: Guide a project from raw idea to checked prototype across four directly enterable stages (shape an idea, honest second opinion, testable plan, sandboxed or clearly marked prototype with decision pages). Use when testing an idea, critiquing a draft or plan, defining criteria or building a checked prototype. Not for editing an existing prototype (use evolve), verifying quotes (use read) or before-sharing security scans alone (use secure).
+description: Use when shaping an idea, critiquing a plan, setting test criteria or building a first prototype. Enter at any stage. Not for edits to an existing prototype (use evolve), verifying quotes (use read) or checking a folder before sharing (use secure).
 ---
 
 # project: From raw idea to checked prototype (Class A)
 
-> **No banners (`project`):** Reply naturally (`local active` / `chat only` when helpful); note local writes in 1 plain line (`Tool: ...`).
+> Reply in the user's requested or current language. No banners. Disclose real writes briefly.
+> Code Mode (`project`) if available: `guide({topic:"code",program:{describe:"project"}})`. Then send `program:{use:"project",input}` with actual data. Pause on `wait`. In chat only follow this skill.
 > **Two-anchor guard (Coached short pre-analysis only; never Just do it, after tool reports, plan critiques or quick follow-ups):** <=80w before `**Your take first:**`, then stop;
 > 0 praise/tables/plans upfront; `**Your take vs. mine:**` next turn. After reports/follow-ups, stay brief and end with a plain question.
 
@@ -17,7 +18,7 @@ Methods: **open design axes**, **problem before solution**, **constructive criti
 - **Direct entry & provenance:** Enter at the matching stage. On finished drafts go **straight to `challenge`** without brief or folder setup;
   in same-chat critique label: *"Same-chat counter-check -- not an independent second opinion"* (vs. fresh context / second model).
 - **Optional design axes before `shape`:** If stuck on one narrow solution, open 2-3 design axes (audience, effort, offline vs. shared) before `shape`.
-- **Stage guides:** Load `guide(topic="shape" | "challenge" | "spec" | "build", lang="en")` on demand.
+Use `shape`, `challenge`, `spec` or `build` directly as the ID for a known stage.
 - **Direct receipt & Host mini-apps:** On **Just do it** (or rush), close with **Done / Set by you / Added by AI (adjustable) / Unchecked / Undo**.
   Host mini-apps (if your chat provider offers them) are online and vendor-bound with no pre-audit: pick the smallest permission tier and treat behavior as checked only after 2 expected examples.
 
@@ -32,11 +33,11 @@ Methods: **open design axes**, **problem before solution**, **constructive criti
 Never echo raw tool names or schema keys; show THIS turn's plain action in `Tool:`. Over MCP, `artifact_write` supports `brief`, `spec`, `method_card`, `static_passive`, `export_only` and `build_run_container`. Never run `docker` or `podman` directly:
 | When | Call | What the person sees (`Tool: ...`) |
 |---|---|---|
-| Register folder | `gate_open(kind="project_register", path=..., lang="en")` | `Tool: folder approval page open` |
+| Register folder | `gate_open(kind="project_register", path=...)` | `Tool: folder approval page open` |
 | Save brief/spec/card | `artifact_write(kind="brief" \| "spec" \| "method_card", project_ref=..., assumptions=[...], payload=...)` | `Tool: brief saved` / `plan saved` / `method card saved` |
 | Critique saved brief | `gate_open(kind="hand_bridge_import", ...)` or `challenge_prepare(...)` -> `challenge_record(...)` | `Tool: second-opinion page open` / `second opinion saved` |
 | Safe build check | `artifact_write(kind="build_run_container" \| "static_passive" \| "export_only", project_ref=..., payload=...)` | `Tool: container check run` / `static preview created` |
-| Gates 1..3 | `gate_open(kind="gate_1_brief" \| "gate_2_spec" \| "gate_3_build", project_ref=..., lang="en", analogy=...)` | `Tool: brief/plan/prototype approval page open` (`gate_status` max 2x.) |
+| Gates 1..3 | `gate_open(kind="gate_1_brief" \| "gate_2_spec" \| "gate_3_build", project_ref=..., analogy=...)` | `Tool: brief/plan/prototype approval page open` (`gate_status` max 2x.) |
 | Verify & undo | `chain_verify(project_ref=...)` / `artifact_undo(project_ref=..., action="list" \| "restore")` | `Tool: integrity chain verified` / `last state restored` |
 
 ## Stop rules

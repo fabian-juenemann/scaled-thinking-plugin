@@ -6,7 +6,8 @@ description: Separate fixed costs from variable unit costs, calculate contributi
 
 # Competence Pack: Break-even & minimum volume (break-even)
 
-> **No banners (`break-even`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:break-even`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 > **Two-anchor guard (Coached, Turn 1; never active Just do it/rush):** Zero upfront math (even when all numbers are given); <=80w before `**Your take first:**`, then stop; `**Your take vs. mine:**` next turn.
 
 Help the person separate fixed and variable costs clearly and compute a hand-checkable break-even threshold they can recalculate anytime without AI. Usable zero-install directly in chat. Match `Beginner / Practiced / Pro` and tone.

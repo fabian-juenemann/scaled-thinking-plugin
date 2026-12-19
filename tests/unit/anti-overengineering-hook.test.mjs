@@ -114,28 +114,29 @@ test("full gate flags unknown skill refs, unknown kinds, invisible chars and lon
   put("src/modules.ts", "export const KIND_RE = /^(?:secure_(scan|status))$/;\n");
   const skill = (description, heading, body) => `---\nname: demo\ndescription: ${description}\n---\n# Demo\n\n## ${heading}\n\n${body}\n`;
   const EN = "Use when a person wants a short plain summary of one page of notes. Not for writing program code.";
-  const DE = "Nutze wenn jemand eine kurze klare Zusammenfassung einer Notizseite möchte. Nicht für Programmcode.";
   const call = (kind) => `Call \`artifact_write(kind="${kind}")\` and read the result.`;
   const run = () => spawnSync(process.execPath, [join(root, "scripts", "anti-overengineering-gate.mjs"), "--phase", "2a"], { encoding: "utf8" });
 
   put("skills/demo/SKILL.md", skill(EN, "Steps", call("secure_scan")));
-  put("skills/demo/SKILL.de.md", skill(DE, "Schritte", call("secure_scan")));
   const clean = run();
   assert.equal(clean.status, 0, clean.stderr);
   assert.match(clean.stdout, /GATE PASS/);
 
-  put("skills/demo/SKILL.md", skill(EN.replace("notes.", "notes (use missing-skill)."), "Steps", `${call("secure_teleport")}​`));
-  put("skills/demo/SKILL.de.md", skill(DE, "Schritte", [call("secure_scan"), ...Array(70).fill("Zeile")].join("\n")));
+  put("skills/demo/SKILL.md", skill(EN.replace("notes.", "notes (use missing-skill)."), "Steps", `${call("secure_teleport")}${"\n".repeat(65)}​`));
+  put("skills/demo/SKILL.de.md", skill(EN, "Steps", call("secure_scan")));
   const bad = run();
   assert.equal(bad.status, 2, bad.stdout);
+  assert.match(bad.stderr, /LOCALIZED_INSTRUCTION/);
+  rmSync(join(root, "skills/demo/SKILL.de.md"));
   for (const code of ["SKILL_UNKNOWN_SLUG_REF", "SKILL_UNKNOWN_KIND", "SKILL_INVISIBLE_CHAR", "SKILL_TOO_LONG"]) assert.match(bad.stderr, new RegExp(code));
 
   put("skills/demo/SKILL.md", skill(EN, "Steps", `${call("secure_scan")}\nSee [card](references/card.md).\n${"a".repeat(280)}\n${"b".repeat(5500)}`));
-  put("skills/demo/SKILL.de.md", skill(DE, "Schritte", `${call("secure_scan")}\nSiehe [Karte](references/card.md).`));
   put("skills/demo/references/card.md", "# Card\n\n## One\n\nCall `gate_open(kind=\"secure\")`.\n");
+  put("skills/demo/references/card.fr.md", "# Copy");
+  put("cards/example.pt-BR.md", "# Copy");
   const badRef = run();
   assert.equal(badRef.status, 2, badRef.stdout);
-  for (const code of ["SKILL_TOO_BIG", "SKILL_LINE_TOO_WIDE", "SKILL_REF_PARITY", "SKILL_REF_NO_TOOLS"]) assert.match(badRef.stderr, new RegExp(code));
+  for (const code of ["SKILL_TOO_BIG", "SKILL_LINE_TOO_WIDE", "LOCALIZED_INSTRUCTION", "SKILL_ORPHAN_REF", "SKILL_REF_NO_TOOLS"]) assert.match(badRef.stderr, new RegExp(code));
 });
 
 test("allows lean TypeScript code in src/", () => {
@@ -165,21 +166,12 @@ test("deterministic pack/skill integrity gate blocks affiliate, UTM, sponsor, se
     extraLine,
   ].join("\n") + "\n";
 
-  const makePackDe = (extraLine) => [
-    "---",
-    "name: sample-pack",
-    "label: Beispiel-Check",
-    "description: Nutze wenn die Paket-Hygiene an einem Beispiel geprüft wird. Nicht für Produktion.",
-    "---",
-    "# Beispiel-Paket",
-    "## Schritt 1",
-    extraLine,
-  ].join("\n") + "\n";
-
   // Clean pack passes
   put("packs/sample-pack/PACK.md", makePack("Check the claim calmly."));
-  put("packs/sample-pack/PACK.de.md", makePackDe("Prüfe die Aussage ruhig."));
   assert.equal(run().status, 0);
+  put("packs/sample-pack/PACK.de.md", makePack("Copy"));
+  assert.match(run().stderr, /LOCALIZED_INSTRUCTION/);
+  rmSync(join(root, "packs/sample-pack/PACK.de.md"));
 
   // Each of the 5 forbidden patterns MUST fail with its exact code
   const cases = [

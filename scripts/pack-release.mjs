@@ -3,73 +3,13 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { crc32, deflateRawSync } from "node:zlib";
+import { writeZip } from "./zip.mjs";
+import { guideMatcher } from "../packaging/enhanced.mjs";
+import { taskPath, taskSkills } from "./task-skills.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const DIST = join(ROOT, "dist");
 mkdirSync(DIST, { recursive: true });
-
-function writeZip(entries) {
-  const localParts = [];
-  const centralParts = [];
-  let offset = 0;
-
-  for (const { name, data } of entries) {
-    const nameBuf = Buffer.from(name.replace(/\\/g, "/"), "utf8");
-    const raw = Buffer.isBuffer(data) ? data : Buffer.from(data);
-    const compressed = deflateRawSync(raw, { level: 6 });
-    const checksum = crc32(raw) >>> 0;
-
-    const local = Buffer.alloc(30 + nameBuf.length);
-    local.writeUInt32LE(0x04034b50, 0);
-    local.writeUInt16LE(20, 4);
-    local.writeUInt16LE(0x0800, 6);
-    local.writeUInt16LE(8, 8);
-    local.writeUInt16LE(0, 10);
-    local.writeUInt16LE(0x5421, 12);
-    local.writeUInt32LE(checksum, 14);
-    local.writeUInt32LE(compressed.length, 18);
-    local.writeUInt32LE(raw.length, 22);
-    local.writeUInt16LE(nameBuf.length, 26);
-    local.writeUInt16LE(0, 28);
-    nameBuf.copy(local, 30);
-    localParts.push(local, compressed);
-
-    const central = Buffer.alloc(46 + nameBuf.length);
-    central.writeUInt32LE(0x02014b50, 0);
-    central.writeUInt16LE(20, 4);
-    central.writeUInt16LE(20, 6);
-    central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(8, 10);
-    central.writeUInt16LE(0, 12);
-    central.writeUInt16LE(0x5421, 14);
-    central.writeUInt32LE(checksum, 16);
-    central.writeUInt32LE(compressed.length, 20);
-    central.writeUInt32LE(raw.length, 24);
-    central.writeUInt16LE(nameBuf.length, 28);
-    central.writeUInt16LE(0, 30);
-    central.writeUInt16LE(0, 32);
-    central.writeUInt16LE(0, 34);
-    central.writeUInt16LE(0, 36);
-    central.writeUInt32LE(0, 38);
-    central.writeUInt32LE(offset, 42);
-    nameBuf.copy(central, 46);
-    centralParts.push(central);
-    offset += local.length + compressed.length;
-  }
-
-  const centralBuf = Buffer.concat(centralParts);
-  const eocd = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
-  eocd.writeUInt16LE(0, 4);
-  eocd.writeUInt16LE(0, 6);
-  eocd.writeUInt16LE(entries.length, 8);
-  eocd.writeUInt16LE(entries.length, 10);
-  eocd.writeUInt32LE(centralBuf.length, 12);
-  eocd.writeUInt32LE(offset, 16);
-  eocd.writeUInt16LE(0, 20);
-  return Buffer.concat([...localParts, centralBuf, eocd]);
-}
 
 function walkFiles(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -90,6 +30,8 @@ function resolveCommit(argv) {
   if (idx >= 0 && argv[idx + 1] && /^[0-9a-f]{40}$/i.test(argv[idx + 1])) {
     return argv[idx + 1].toLowerCase();
   }
+  const status = spawnSync("git", ["status", "--porcelain", "--untracked-files=normal"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
+  if (status.status !== 0 || status.stdout.trim()) return "0".repeat(40);
   const git = spawnSync("git", ["rev-parse", "HEAD"], { cwd: ROOT, encoding: "utf8", windowsHide: true });
   const head = (git.stdout || "").trim();
   return /^[0-9a-f]{40}$/i.test(head) ? head.toLowerCase() : "0".repeat(40);
@@ -97,9 +39,12 @@ function resolveCommit(argv) {
 
 const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
 const version = String(pkg.version || "1.0.0");
+const contract = JSON.parse(readFileSync(join(ROOT, "contracts/manifest.v1.schema.json"), "utf8"));
+if (!new RegExp(contract.properties.version.pattern).test(version)) throw new Error("Version does not match the release manifest schema");
 const commit = resolveCommit(process.argv.slice(2));
+if (commit === "0".repeat(40)) console.log("Local preview with no release commit. Keep these files local.");
 
-for (const req of ["launcher.mjs", "server.mjs", "install.mjs"]) {
+for (const req of ["launcher.mjs", "server.mjs", "install.mjs", "code-mode.mjs", "code-mode.d.mts", "worksheets.html"]) {
   if (!existsSync(join(DIST, req))) {
     console.error(`pack-release: missing dist/${req}; run \`npm run build\` first.`);
     process.exit(1);
@@ -107,19 +52,14 @@ for (const req of ["launcher.mjs", "server.mjs", "install.mjs"]) {
 }
 
 // 1. Artifact 1: .mcpb (Claude Desktop + Cherry Studio)
-const mcpbRun = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-mcpb.mjs")], {
-  cwd: ROOT,
-  encoding: "utf8",
-  windowsHide: true,
-});
-if (mcpbRun.status !== 0) {
-  console.error(mcpbRun.stderr || mcpbRun.stdout || "pack-release: pack-mcpb failed");
-  process.exit(1);
-}
+const profilesOnly = process.argv.includes("--profiles");
 const mcpbPath = join(DIST, `scaled-thinking-v${version}.mcpb`);
-if (!existsSync(mcpbPath)) {
-  console.error(`pack-release: expected ${mcpbPath} after pack-mcpb`);
-  process.exit(1);
+if (!profilesOnly) {
+  const packed = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-mcpb.mjs")], {
+    cwd: ROOT, encoding: "utf8", windowsHide: true,
+  });
+  if (packed.status !== 0 || !existsSync(mcpbPath))
+    throw new Error(packed.stderr || packed.stdout || "Missing desktop bundle");
 }
 
 // 2. Artifact 2: Full release ZIP with collision-free thin plugin manifests
@@ -207,6 +147,10 @@ const claudePluginManifest = {
 
 const entries = [
   { name: "launcher.mjs", data: readFileSync(join(DIST, "launcher.mjs")) },
+  { name: "CODE-MODE.md", data: readFileSync(join(ROOT, "CODE-MODE.md")) },
+  { name: "code-mode.mjs", data: readFileSync(join(DIST, "code-mode.mjs")) },
+  { name: "worksheets.html", data: readFileSync(join(DIST, "worksheets.html")) },
+  { name: "code-mode.d.mts", data: readFileSync(join(DIST, "code-mode.d.mts")) },
   { name: "server.mjs", data: readFileSync(join(DIST, "server.mjs")) },
   { name: "install.mjs", data: readFileSync(join(DIST, "install.mjs")) },
   { name: "plugin.json", data: jsonBuf(agentPluginManifest) },
@@ -230,11 +174,59 @@ if (existsSync(toolsDir)) {
 }
 
 for (const folder of ["assets", "ui", "skills", "packs", "cards", "contracts", "examples"]) {
+  if (profilesOnly && folder === "examples") continue;
   for (const full of walkFiles(join(ROOT, folder))) {
     const rel = relative(ROOT, full).replace(/\\/g, "/");
-    if (rel.endsWith("social-preview.jpg")) continue;
+    if (rel.endsWith("social-preview.jpg") || /^ui\/(?:worksheet|journal|i18n\/(?:worksheets|journal)\.json)/.test(rel)) continue;
     entries.push({ name: rel, data: readFileSync(full) });
   }
+}
+
+// An installable plugin uses one task catalogue, one server and one identity.
+// Enhanced adds local hooks. Never place those hooks in the Standard archive.
+if (profilesOnly) {
+  const { catalog, describe } = await import("../dist/task-code-mode.mjs");
+  const specs = Object.fromEntries(Object.keys(catalog().directory).map(id => [id, describe(id)]));
+  const plugin = entries.filter(e => !["launcher.mjs", "install.mjs", "INSTALL.md"].includes(e.name)).map(({ name, data }) => ({
+      name: taskPath(name), data: ["server.mjs", "code-mode.mjs"].includes(name)
+        ? readFileSync(join(DIST, "task-" + name)) : data,
+    }));
+  plugin.push(...taskSkills(specs), { name: "README.md", data: readFileSync(join(ROOT, "docs/CONFIGURATIONS.md")) });
+  // The extracted archive is also a self-contained local marketplace. No account or URL is needed.
+  plugin.push({ name: ".agents/plugins/marketplace.json", data: jsonBuf({
+    name: "scaled-thinking-local",
+    plugins: [{ name: agentPluginManifest.name, source: { source: "local", path: "./" },
+      policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" }, category: "Productivity" }],
+  }) });
+  const command = 'node "${CLAUDE_PLUGIN_ROOT}/hooks/enhanced.mjs"';
+  const handler = { type: "command", command, timeout: 5 };
+  const hooks = {
+    UserPromptSubmit: [{ hooks: [handler] }],
+    PostToolUse: [{ matcher: guideMatcher, hooks: [handler] }],
+    Stop: [{ hooks: [handler] }],
+  };
+  const optional = [
+    { name: "hooks/hooks.json", data: jsonBuf({ hooks }) },
+    { name: "hooks/enhanced.mjs", data: readFileSync(join(ROOT, "packaging/enhanced.mjs")) },
+    { name: "AGENTS-SNIPPET.md", data: readFileSync(join(ROOT, "examples/AGENTS-SNIPPET.md")) },
+  ];
+  // Declare the file explicitly so local Codex installations discover all three hooks for review.
+  const enhancedManifest = structuredClone(agentPluginManifest);
+  enhancedManifest.extensions["com.openai"].hooks = "./hooks/hooks.json";
+  const enhanced = plugin.map(file => file.name === "plugin.json" ? { ...file, data: jsonBuf(enhancedManifest) } : file);
+  for (const [mode, files] of [["standard", plugin], ["enhanced", [...enhanced, ...optional]]]) {
+    const names = new Set(files.map(e => e.name));
+    if (files.length !== names.size || files.filter(e => e.name.endsWith("/SKILL.md")).length !== 6)
+      throw new Error("Invalid task plugin layout");
+    for (const id of Object.keys(specs)) {
+      const uri = specs[id].uri;
+      if (uri && !names.has(uri.replace("skill://", "skills/"))) throw new Error("Missing resource " + uri);
+    }
+    const path = join(DIST, "scaled-thinking-" + mode + "-v" + version + ".zip");
+    writeFileSync(path, writeZip(files));
+    console.log("Packed " + path + " sha256=" + sha256File(path));
+  }
+  process.exit(0);
 }
 
 const zipPath = join(DIST, `scaled-thinking-v${version}.zip`);

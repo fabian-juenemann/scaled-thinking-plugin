@@ -1,17 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 
 // Load store helpers directly via a tiny in-memory/temp esbuild bundle so we test the real TS code
 const tmpBundleDir = mkdtempSync(join(tmpdir(), "st-store-unit-"));
 const storeEntry = join(tmpBundleDir, "store-bundle.mjs");
-buildSync({
+await build({
   stdin: {
     contents: `
       export * from ${JSON.stringify(join(ROOT, "src", "store", "canonical.ts"))};
@@ -75,6 +77,50 @@ test("validateProjectPath rejects drive root, home root, UNC paths, and private 
     assert.throws(() => store.validateProjectPath("\\\\server\\share\\folder"), /UNC/);
     assert.throws(() => store.validateProjectPath(stateDir), /private state/);
   } finally {
+    if (prev === undefined) delete process.env.SCALED_THINKING_STATE_DIR;
+    else process.env.SCALED_THINKING_STATE_DIR = prev;
+    rmSync(stateDir, { recursive: true, force: true });
+  }
+});
+
+test("state.lock handles pending Windows deletion without ever bypassing exclusive creation", () => {
+  const stateDir = mkdtempSync(join(tmpdir(), "st-lock-pending-"));
+  const prev = process.env.SCALED_THINKING_STATE_DIR;
+  process.env.SCALED_THINKING_STATE_DIR = stateDir;
+  const open = fs.openSync;
+  const file = join(stateDir, "state", "state.lock");
+  const pending = Object.assign(new Error("pending deletion"), { code: "EPERM", syscall: "open" });
+  let attempts = 0, runs = 0, remaining = 1;
+  try {
+    fs.openSync = (path, flags, ...rest) => {
+      if (path === file && flags === "wx") {
+        attempts++;
+        if (remaining-- > 0) throw pending;
+      }
+      return open(path, flags, ...rest);
+    };
+    syncBuiltinESMExports();
+    const execute = () => { runs++; assert.ok(existsSync(file)); };
+    if (process.platform === "win32") {
+      store.withStateLock(execute);
+      assert.equal(attempts, 2);
+    } else {
+      assert.throws(() => store.withStateLock(execute), e => e === pending);
+      assert.equal(attempts, 1);
+    }
+    assert.ok(!existsSync(file));
+    remaining = 10;
+    attempts = 0;
+    assert.throws(() => store.withStateLock(execute), e => e === pending);
+    assert.ok(attempts > 0 && attempts <= 4);
+    attempts = 0;
+    assert.throws(() => store.withStateLock(execute, { timeoutMs: 0 }), e => e === pending);
+    assert.equal(attempts, 1);
+    assert.equal(runs, process.platform === "win32" ? 1 : 0);
+    assert.ok(!existsSync(file));
+  } finally {
+    fs.openSync = open;
+    syncBuiltinESMExports();
     if (prev === undefined) delete process.env.SCALED_THINKING_STATE_DIR;
     else process.env.SCALED_THINKING_STATE_DIR = prev;
     rmSync(stateDir, { recursive: true, force: true });

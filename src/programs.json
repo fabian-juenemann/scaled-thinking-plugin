@@ -1,0 +1,797 @@
+{
+  "start": {
+    "selfCheck": "Which decision still belongs to you? Name it before resuming.",
+    "keywords": "choose workflow route resume status switch speed continue progress capabilities",
+    "signals": ["left off", "leave off", "where begin", "which tool", "right tool", "find tool", "what offer", "pick up"],
+    "title": "Choose a workflow or resume one by its ID",
+    "fields": {
+      "target": "text"
+    },
+    "question": "",
+    "method": "Return to the latest agreed step. Carry the pace across switches.",
+    "unchecked": "A route is no approval. Do not send secrets, crises, greetings or trivia to tools.",
+    "actions": ["status", "project_register", "gate_status", "chain_verify", "artifact_undo", "method_card"],
+    "references": ["coaching-scale", "trust-and-dataflow"],
+    "example": {
+      "target": "pack:numbers-sanity"
+    },
+    "output": {
+      "next": "string",
+      "fields": "object"
+    },
+    "constraints": "Use a canonical ID from the catalog other than start."
+  },
+  "project": {
+    "selfCheck": "Which stage can answer the immediate question with the least work?",
+    "keywords": "project stage prototype process roadmap",
+    "signals": ["next stage", "next step project", "phase next", "idea prototype"],
+    "title": "Enter a project at shape, challenge, spec or build",
+    "fields": {
+      "stage": "text"
+    },
+    "question": "",
+    "method": "Start at the stage that answers the current question. Critique an existing draft directly.",
+    "unchecked": "A stage selection does not register a folder or approve an artifact.",
+    "actions": ["project_register", "gate_status", "chain_verify", "artifact_undo"],
+    "references": ["shape", "challenge", "spec", "build"],
+    "example": {
+      "stage": "challenge"
+    },
+    "output": {
+      "next": "string",
+      "fields": "object"
+    },
+    "constraints": "Use shape, challenge, spec or build. Go straight to challenge for a draft."
+  },
+  "shape": {
+    "selfCheck": "Write down one result that would make you abandon the idea before running the test.",
+    "keywords": "idea business hypothesis experiment assumption pilot validate trial concept feasibility demand",
+    "signals": ["would anyone", "will anyone", "people want", "customers want", "people use", "test demand", "before spend", "before invest", "before building", "before spending", "worth building", "interest idea"],
+    "title": "Frame one falsifiable test for an idea",
+    "fields": {
+      "audience": "text",
+      "problem": "text",
+      "assumption": "text",
+      "test": "text",
+      "threshold": "text"
+    },
+    "question": "Which assumption would make the idea fail if it were wrong?",
+    "method": "Try the smallest test within seven days. Record the threshold before observing results.",
+    "unchecked": "Demand and feasibility remain untested.",
+    "actions": ["brief", "gate_1_brief"],
+    "references": ["shape-card"],
+    "example": {
+      "audience": "Evening students",
+      "problem": "Late cancellations",
+      "assumption": "A reminder reduces no-shows",
+      "test": "Offer one reminder",
+      "threshold": "Two fewer no-shows"
+    },
+    "output": {
+      "for": "string",
+      "problem": "string",
+      "hypothesis": "string",
+      "experiment": "string",
+      "passIf": "string",
+      "days": "number"
+    },
+    "constraints": "Give a measurable threshold and a test the person can decline."
+  },
+  "challenge": {
+    "selfCheck": "Pick the strongest objection. Would the proposed fix actually remove it?",
+    "keywords": "critique review objection counterargument stress test second opinion criticize weaknesses flaws pushback risks",
+    "signals": ["poke holes", "argue against", "could fail", "tear apart", "challenge assumption", "weakest point", "weak assumption", "weakest assumption"],
+    "title": "Pair up to five draft weaknesses or objections with proposed fixes",
+    "fields": {
+      "draft": "text",
+      "risks": "list",
+      "fixes": "list"
+    },
+    "question": "",
+    "method": "Check quality, proportion and premise. Revisit the weakest claim after one correction.",
+    "unchecked": "Same-context critique, no independent review or approval.",
+    "actions": ["challenge_prepare", "challenge_record", "hand_bridge_import"],
+    "references": ["review-checks"],
+    "example": {
+      "draft": "Run every Friday",
+      "risks": [
+        "Attendance uncertain"
+      ],
+      "fixes": [
+        "Test one evening"
+      ]
+    },
+    "output": {
+      "draft": "string",
+      "concernsAndFixes": "pairs",
+      "lenses": "list",
+      "independent": "boolean"
+    },
+    "constraints": "Zero to five risks, one fix per risk. No quota."
+  },
+  "spec": {
+    "selfCheck": "Try an input just outside the boundary. Decide what should happen.",
+    "keywords": "plan acceptance criteria requirements specification examples scope deliverable",
+    "signals": ["should work", "must do", "count done", "first version", "expected outcome", "write tests"],
+    "title": "Build a test matrix for a narrow first version",
+    "fields": {
+      "scope": "text",
+      "examples": "list",
+      "expected": "list",
+      "excluded": "text"
+    },
+    "question": "Which real example must work for this to be useful?",
+    "method": "Try at least two examples and state the expected behavior before building.",
+    "unchecked": "Unrun checks and excluded work remain open.",
+    "actions": ["spec", "gate_2_spec", "worksheet"],
+    "references": [],
+    "example": {
+      "scope": "Count payments",
+      "examples": [
+        "Eight paid",
+        "Ten paid"
+      ],
+      "expected": [
+        "Wait",
+        "Threshold reached"
+      ],
+      "excluded": "Booking"
+    },
+    "output": {
+      "scope": "string",
+      "tests": "pairs",
+      "excluded": "string"
+    },
+    "constraints": "Two to twenty examples, exactly one expected result each."
+  },
+  "build": {
+    "selfCheck": "Repeat one matched case yourself. Record what you see, including any mismatch.",
+    "keywords": "prototype implementation observed behavior observations mismatch failing passed tested behaviour behave result",
+    "signals": ["wrong result", "wrong output", "calculator wrong", "expected actual", "works correctly", "pass fail", "test cases", "as expected"],
+    "title": "Compare observed behavior to expected examples",
+    "fields": {
+      "expected": "list",
+      "observed": "list"
+    },
+    "question": "",
+    "method": "Run the smallest reproducible check and label everything you did not observe.",
+    "unchecked": "Reported observations do not prove isolation, test execution or approval.",
+    "actions": ["build_run_container", "static_passive", "export_only", "gate_3_build", "worksheet"],
+    "references": [],
+    "example": {
+      "expected": [
+        "Wait",
+        "Threshold reached"
+      ],
+      "observed": [
+        "Wait"
+      ]
+    },
+    "output": {
+      "observations": "list",
+      "outstanding": "list",
+      "verified": "boolean"
+    },
+    "constraints": "Use one or more expectations. Observations must be a prefix of that ordered list of checks."
+  },
+  "evolve": {
+    "selfCheck": "Compare one visible behavior before and after the edit. Keep the original until you can restore it.",
+    "keywords": "undo restore rollback snapshot save version changes edit compare revert recover previous update checkpoint",
+    "signals": ["roll back", "back out", "save copy", "before changing", "restore version"],
+    "title": "Plan a reversible edit with save points and undo",
+    "fields": {
+      "change": "text",
+      "before": "text",
+      "after": "text"
+    },
+    "question": "What visible behavior should change, and what must stay the same?",
+    "method": "Save before editing, change one behavior, save again and check the difference.",
+    "unchecked": "Use actual snapshot IDs or empty strings for missing points. Verify each response before editing.",
+    "actions": ["evolve_snapshot", "evolve_list", "evolve_diff", "evolve_diff_files", "evolve", "evolve_rollback", "chain_verify", "secure_scan"],
+    "references": [],
+    "example": {
+      "change": "Add a total",
+      "before": "",
+      "after": ""
+    },
+    "output": {
+      "change": "string",
+      "next": "string"
+    },
+    "constraints": "Use distinct before and after snapshot IDs. An empty string means no ID yet."
+  },
+  "read": {
+    "selfCheck": "Read the surrounding sentences. Could the number refer to a different group or a negated claim?",
+    "keywords": "find quote quotation verify pdf source citation passage page document evidence locate exact sentence paragraph cited text email excerpt wording map bibliography sources edition conflict",
+    "signals": ["document say", "exact words", "where say", "email promise", "source say", "according text", "map sources", "evidence index", "reports disagree", "compare documents"],
+    "title": "Locate an exact quote in supplied text for a source map",
+    "fields": {
+      "text": "text",
+      "quote": "text"
+    },
+    "question": "",
+    "method": "Read the surrounding passage. Verify number, unit, date and negation independently.",
+    "unchecked": "A location is not proof of meaning. Local document quotes require read_verify against the original.",
+    "actions": ["read_ingest", "read_quote", "read_verify", "read_check_claims", "read_distill", "concept_note", "read_journal"],
+    "references": ["source-journal"],
+    "example": {
+      "text": "12 registered. 8 paid.",
+      "quote": "8 paid."
+    },
+    "output": {
+      "location": "location",
+      "sourceVerified": "boolean"
+    },
+    "constraints": "Pasted text only. Exact case-sensitive UTF-16 offsets, -1 if absent. No truth verdict."
+  },
+  "learn": {
+    "selfCheck": "After a delay, answer a different example unaided before checking the source.",
+    "keywords": "study exam practice quiz recall flashcards retention remember memory revise revision studying exercise journal transfer",
+    "signals": ["test me", "try first", "one question", "flash cards", "without answer", "learning journal", "case practice", "practise a decision"],
+    "title": "Practise one question at a time for recall or a learning journal",
+    "fields": {
+      "questions": "list",
+      "attempts": "count"
+    },
+    "question": "",
+    "method": "Try recalling the answer before looking. Check a fresh example without help after seven days.",
+    "unchecked": "Practice only. Never pass private test answers here or claim independent recall.",
+    "actions": ["learn_import", "learn_status", "learn", "learn_export_anki", "learn_review_draft", "read_journal"],
+    "references": ["study-deck", "source-journal"],
+    "example": {
+      "questions": [
+        "What do we count?",
+        "What would change your mind?"
+      ],
+      "attempts": 0
+    },
+    "output": {
+      "practice": "boolean",
+      "prompt": "nullableText",
+      "next": "string",
+      "independentAfterHours": "number"
+    },
+    "constraints": "One to three practice prompts. Pass only the attempt count, never private answers."
+  },
+  "secure": {
+    "selfCheck": "Review what the scan missed. Check a fresh copy before sharing anything.",
+    "keywords": "security scan local secrets keys dependency risks share safety scanner skipped sensitive private attachment upload sharing leak redact",
+    "signals": ["before upload", "safe send", "safe publish", "check folder", "share files", "scan findings"],
+    "title": "Summarize reported pre-share findings and gaps",
+    "fields": {
+      "hits": "count",
+      "unchecked": "list"
+    },
+    "question": "",
+    "method": "Resolve findings, review uncovered files and rerun the local scan before sharing.",
+    "unchecked": "A count cannot establish safety. No secrets or raw scan data in chat.",
+    "actions": ["secure_status", "secure_scan", "secure", "redact_copy", "secure_catalog_import"],
+    "references": [],
+    "example": {
+      "hits": 1,
+      "unchecked": [
+        "Images"
+      ]
+    },
+    "output": {
+      "hits": "number",
+      "gaps": "list",
+      "review": "string",
+      "approved": "boolean"
+    },
+    "constraints": "Supply counts and scope gaps only. On an exposed key, revoke or replace it first without calling tools or repeating it."
+  },
+  "pack:ai-check": {
+    "selfCheck": "Find one original source that could contradict the recommendation. Would you still use it?",
+    "keywords": "claim fact check AI answer recommendation evidence trust misleading conclusion headline reliable",
+    "signals": ["support claim", "fact check", "data support", "back up", "believe answer", "trust ai", "prove true"],
+    "title": "Test one AI recommendation against a rival explanation",
+    "fields": {
+      "claim": "text",
+      "evidence": "list",
+      "alternative": "text",
+      "test": "text"
+    },
+    "question": "What makes you trust or doubt the recommendation?",
+    "method": "Name the evidence that would change your mind. Check one original source.",
+    "unchecked": "Supplied references have not been independently verified.",
+    "actions": ["read_check_claims"],
+    "references": [],
+    "example": {
+      "claim": "Book now",
+      "evidence": [
+        "Registration list"
+      ],
+      "alternative": "Some participants may not pay",
+      "test": "Compare the payment list"
+    },
+    "output": {
+      "claim": "string",
+      "sourcesToInspect": "number",
+      "needsSource": "boolean",
+      "rival": "string",
+      "test": "string",
+      "verified": "boolean"
+    },
+    "constraints": "Use references rather than private source text. An empty list means no source."
+  },
+  "pack:numbers-sanity": {
+    "selfCheck": "Count only the records that meet the definition. Check the denominator and time window.",
+    "keywords": "numbers sanity check invoice total arithmetic compare actual paid places shortfall target percent percentage maths math bill goal progress budget remaining discrepancy",
+    "signals": ["how far", "on track", "number right", "check calculation", "add up", "how short"],
+    "title": "Compare one observed quantity to a target in the same unit",
+    "fields": {
+      "actual": "number",
+      "target": "number",
+      "unit": "text"
+    },
+    "question": "Which measure should decide this, and why?",
+    "method": "Check the unit, denominator and time window. Recompute the gap by hand.",
+    "unchecked": "The calculation assumes matching units, populations and time windows. Source data is unchecked.",
+    "actions": ["worksheet"],
+    "references": [],
+    "example": {
+      "actual": 8,
+      "target": 10,
+      "unit": "paid places"
+    },
+    "output": {
+      "actual": "number",
+      "target": "number",
+      "unit": "string",
+      "delta": "number",
+      "percentOfTarget": "nullableNumber",
+      "missing": "number",
+      "reached": "boolean"
+    },
+    "constraints": "Compare counts or amounts expressed in one unit. Actual minus target gives the gap."
+  },
+  "pack:clear-article": {
+    "selfCheck": "Ask a reader to explain the main point without seeing your notes.",
+    "keywords": "article draft write post audience reader clarity newsletter outline paragraph rewrite readable blog",
+    "signals": ["plain language", "make clearer", "turn notes", "easier read", "short piece"],
+    "title": "Turn a claim, evidence and next step into a short draft",
+    "fields": {
+      "reader": "text",
+      "claim": "text",
+      "evidence": "text",
+      "next": "text"
+    },
+    "question": "What should your reader understand or do next?",
+    "method": "Ask a less familiar reader to restate the point. Rewrite the first unclear jump.",
+    "unchecked": "Verify quotations, evidence and audience understanding.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "reader": "Parents",
+      "claim": "The trip is optional.",
+      "evidence": "Half the seats are free.",
+      "next": "Reply by Friday."
+    },
+    "output": {
+      "reader": "string",
+      "draft": "string"
+    },
+    "constraints": "Use an explicit claim, one supporting point and one action."
+  },
+  "pack:strategy-check": {
+    "selfCheck": "Cross out one action. Would its absence matter if the rival explanation were true?",
+    "keywords": "strategy diagnosis alternative constraint goal cause reason attendance obstacle decline options priorities decide",
+    "signals": ["figure out why", "why people", "what try", "losing customers", "stopped coming", "choose approach"],
+    "title": "Test a diagnosis against an alternative under a constraint",
+    "fields": {
+      "goal": "text",
+      "constraint": "text",
+      "diagnosis": "text",
+      "rival": "text",
+      "actions": "list",
+      "stop": "text"
+    },
+    "question": "What is actually preventing progress?",
+    "method": "Drop one action that fails to address the constraint. Predict how the rival diagnosis would differ.",
+    "unchecked": "The diagnosis is a hypothesis pending an observed result.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "goal": "Fill the course",
+      "constraint": "One evening",
+      "diagnosis": "Time",
+      "rival": "Price",
+      "actions": [
+        "Try a later start"
+      ],
+      "stop": "Stop after one week"
+    },
+    "output": {
+      "goal": "string",
+      "constraint": "string",
+      "rivals": "list",
+      "checkEach": "list",
+      "stop": "string",
+      "needsAlternative": "boolean"
+    },
+    "constraints": "State a rival diagnosis and what would make you stop."
+  },
+  "pack:marketing-strategy": {
+    "selfCheck": "Count responses from the intended buyers after two weeks. Which response would change your plan?",
+    "keywords": "marketing position buyer campaign audience channel promote reach advertising positioning",
+    "signals": ["reach buyer", "find customers", "attract people", "spread word", "get noticed"],
+    "title": "Plan how to promote an offer through one channel for 14 days",
+    "fields": {
+      "buyer": "text",
+      "trigger": "text",
+      "alternative": "text",
+      "promise": "text",
+      "channel": "text",
+      "target": "count"
+    },
+    "question": "What does the buyer use today when the problem occurs?",
+    "method": "Count observable responses in one channel. Compare against the threshold after 14 days.",
+    "unchecked": "Claims, consent and channel reach still need checking.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "buyer": "Organizers",
+      "trigger": "Late payments",
+      "alternative": "A spreadsheet",
+      "promise": "Spot gaps",
+      "channel": "Newsletter",
+      "target": 4
+    },
+    "output": {
+      "positioning": "list",
+      "test": "object"
+    },
+    "constraints": "Target is an observable response count over 14 days."
+  },
+  "pack:sales-and-discovery": {
+    "selfCheck": "Replace a leading question with one about the last real incident. Try it aloud.",
+    "keywords": "sales discovery interview customers leading questions pitch prospect interviewing sell buyer",
+    "signals": ["ask customer", "ask buyer", "sales call", "leading question", "before pitching"],
+    "title": "Prepare a discovery or sales conversation",
+    "fields": {
+      "mode": "text",
+      "questions": "list",
+      "leading": "list",
+      "next": "text"
+    },
+    "question": "What do you need to learn from the conversation?",
+    "method": "Separate factual past behavior from stated intentions. Rewrite leading questions before use.",
+    "unchecked": "Leading questions are identified by the caller. Never treat polite interest as demand.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "mode": "discovery",
+      "questions": [
+        "What happened last time?",
+        "Would you buy?"
+      ],
+      "leading": [
+        "Would you buy?"
+      ],
+      "next": "Observe the existing process"
+    },
+    "output": {
+      "ask": "list",
+      "rewrite": "list",
+      "nextAgreement?": "string",
+      "nextObservation?": "string"
+    },
+    "constraints": "Mode is discovery or sales. Leading questions must occur in the questions list."
+  },
+  "pack:money-and-quotes": {
+    "selfCheck": "Recalculate with one extra hour. Decide what scope you would remove to hold the price.",
+    "keywords": "calculate quote estimate price job service labor hourly materials workshop charge costing fee labour rate time parts",
+    "signals": ["how much charge", "cost job", "cost out", "bill hour", "price work", "hourly rate"],
+    "title": "Compute a labor and materials floor for a single quote",
+    "fields": {
+      "minutes": "count",
+      "hourlyRate": "count",
+      "materials": "count",
+      "overhead": "count",
+      "reserve": "count"
+    },
+    "question": "Which hidden cost or hour could erase your margin?",
+    "method": "Use integer minor currency units. Include preparation and admin time and recheck the floor.",
+    "unchecked": "Taxes, fees, terms and final price require separate review.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "minutes": 90,
+      "hourlyRate": 2000,
+      "materials": 500,
+      "overhead": 250,
+      "reserve": 100
+    },
+    "output": {
+      "labor": "number",
+      "hours": "number",
+      "floor": "number",
+      "unit": "string"
+    },
+    "constraints": "Use integer minutes and one minor currency unit, including hourly rate. Round labor up."
+  },
+  "pack:break-even": {
+    "selfCheck": "Recalculate for one fewer sale. Check that the contribution then falls short unless fixed costs are zero.",
+    "keywords": "break even minimum volume units fixed costs contribution margin workshop capacity cover expenses threshold profitable ticket",
+    "signals": ["many sell", "many tickets", "pay itself", "enough pay", "cover rent", "pay costs", "minimum sales", "before profit", "cover fee", "many pay"],
+    "title": "Calculate the minimum sales volume that covers fixed costs",
+    "fields": {
+      "fixed": "count",
+      "price": "count",
+      "variable": "count",
+      "capacity": "count"
+    },
+    "optional": ["capacity"],
+    "question": "Roughly how many units do you expect to need before covering your fixed costs?",
+    "method": "Use integer minor currency units per period. Divide fixed costs by contribution and round units up.",
+    "unchecked": "Check actual demand, costs, tax treatment and capacity before committing.",
+    "actions": ["worksheet"],
+    "references": [],
+    "example": {
+      "fixed": 5000,
+      "price": 1000,
+      "variable": 500,
+      "capacity": 12
+    },
+    "output": {
+      "contribution": "number",
+      "units": "nullableNumber",
+      "feasible": "nullableBoolean",
+      "revenue?": "number",
+      "spareCapacity?": "number",
+      "reason?": "string"
+    },
+    "constraints": "Use whole minor currency units. Only supply capacity for a stated maximum. Omit it for bookings, attendance or sales counts alone. Unknown capacity gives feasible = null. Nonpositive contribution gives no positive break-even estimate."
+  },
+  "pack:pricing-and-monetization": {
+    "selfCheck": "Check the busiest feasible week. Can you deliver every order at the stated price?",
+    "keywords": "pricing price model orders demand capacity revenue monetization discount bulk cap margin sale",
+    "signals": ["price change", "per item", "per order", "lower price", "raising price", "increase price", "pricing tier"],
+    "title": "Stress-test one price against capacity and demand",
+    "fields": {
+      "price": "count",
+      "cost": "count",
+      "orders": "count",
+      "capacity": "count"
+    },
+    "question": "What observable behavior would show willingness to pay?",
+    "method": "Use integer minor currency units. Compare feasible orders against demand and test one transparent offer.",
+    "unchecked": "Contribution excludes fixed costs. Demand, fairness and willingness to pay remain open.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "price": 1200,
+      "cost": 700,
+      "orders": 25,
+      "capacity": 20
+    },
+    "output": {
+      "orders": "number",
+      "unmet": "number",
+      "perOrder": "number",
+      "testDays": "number",
+      "contribution": "number"
+    },
+    "constraints": "Price and cost use integer minor currency units. Orders and capacity refer to the same period."
+  },
+  "pack:letters-and-notices": {
+    "selfCheck": "Find the exact demand and deadline in the original. Check who can confirm them before acting.",
+    "keywords": "letter notice deadline demand wording form due return signed request reply obligation",
+    "signals": ["by when", "when back", "when due", "send back", "action required", "notice ask", "letter ask", "which day"],
+    "title": "Locate a demand and deadline in the supplied wording",
+    "fields": {
+      "text": "text",
+      "demand": "text",
+      "deadline": "text"
+    },
+    "question": "In your own words, what does the sender want you to do?",
+    "method": "Locate the exact words. Ask who is responsible, what is required and by when.",
+    "unchecked": "A text match is not legal advice. Verify deadlines, authority and attachments.",
+    "actions": ["read_verify"],
+    "references": [],
+    "example": {
+      "text": "Reply by Friday.",
+      "demand": "Reply",
+      "deadline": "Friday"
+    },
+    "output": {
+      "demand": "location",
+      "deadline": "location"
+    },
+    "constraints": "Use exact pasted wording. Offsets are UTF-16 indices, -1 if missing."
+  },
+  "pack:team-ai-rules": {
+    "selfCheck": "Test a borderline example with the person responsible. Resolve any overlap before adoption.",
+    "keywords": "team AI policy privacy usage forbidden rules chatbot chatgpt allowed permitted external staff sensitive",
+    "signals": ["paste ai", "paste chatbot", "team ai", "staff share", "use chatbot", "ai rules", "upload allowed"],
+    "title": "Separate permitted local and external uses from exclusions",
+    "fields": {
+      "local": "list",
+      "external": "list",
+      "forbidden": "list",
+      "owner": "text"
+    },
+    "question": "Which task or data should always stay under human control?",
+    "method": "Resolve conflicting rules. Test on a real example and review the agreement in 30 days.",
+    "unchecked": "No covert monitoring or automated people decisions. Legal and privacy review remain open.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "local": [
+        "Public draft"
+      ],
+      "external": [
+        "Public draft"
+      ],
+      "forbidden": [
+        "Personal data"
+      ],
+      "owner": "Team lead"
+    },
+    "output": {
+      "local": "list",
+      "external": "list",
+      "forbidden": "list",
+      "owner": "string",
+      "conflicts": "list",
+      "needsResolution": "boolean",
+      "reviewDays": "number",
+      "approved": "boolean"
+    },
+    "constraints": "Use the same labels across lists. The check finds exact overlaps only."
+  },
+  "pack:rehearse": {
+    "selfCheck": "Repeat one difficult sentence in your own words while keeping your boundary.",
+    "keywords": "rehearsal rehearse difficult conversation negotiation roleplay feedback role pretend simulate practise pushback negotiate",
+    "signals": ["play role", "act as", "pretend be", "play part", "difficult talk", "role play", "respond boss"],
+    "title": "Practice a conversation without interrupting for feedback",
+    "fields": {
+      "goal": "text",
+      "limit": "text",
+      "exchanges": "count"
+    },
+    "question": "What boundary do you want to hold in this conversation?",
+    "method": "Stay in role for two or three exchanges. Then discuss observed wording and rehearse one revision.",
+    "unchecked": "No personality scores or predictions about another person.",
+    "actions": ["talk_prep"],
+    "references": [],
+    "example": {
+      "goal": "Ask for a later deadline",
+      "limit": "No weekend work",
+      "exchanges": 0
+    },
+    "output": {
+      "goal": "string",
+      "boundary": "string",
+      "next": "string"
+    },
+    "constraints": "Pass zero to three completed exchanges. Wait for the person between roleplay turns."
+  },
+  "pack:present": {
+    "selfCheck": "Try the main point and audience activity without slides. Time the result.",
+    "keywords": "presentation present slides talk message timing speech audience deck projector timebox",
+    "signals": ["give talk", "speak audience", "opening line", "time questions", "short talk"],
+    "title": "Plan presentation time and check the length of one message",
+    "fields": {
+      "message": "text",
+      "minutes": "count",
+      "activity": "text",
+      "backup": "text"
+    },
+    "question": "What one message should listeners remember tomorrow?",
+    "method": "Try the message aloud. Include an audience activity and a fallback without technology.",
+    "unchecked": "Timing is a rehearsal estimate. Check claims and accessibility.",
+    "actions": ["talk_prep"],
+    "references": ["present-methods", "present-activity", "present-card"],
+    "example": {
+      "message": "Count payments before booking",
+      "minutes": 9,
+      "activity": "Compare two lists",
+      "backup": "Use a paper copy"
+    },
+    "output": {
+      "words": "number",
+      "shorten": "boolean",
+      "minutes": "object",
+      "activity": "string",
+      "backup": "string"
+    },
+    "constraints": "At least three whole minutes. Flag messages longer than twenty words."
+  },
+  "pack:team-retro": {
+    "selfCheck": "At the next review, compare the observation with what each explanation predicted.",
+    "keywords": "retrospective team meeting retro causes debrief facilitator incident lessons group",
+    "signals": ["went wrong", "without blame", "without blaming", "as group", "team review", "learn mistakes", "last sprint"],
+    "title": "Allocate time for observations, rival explanations and a test",
+    "fields": {
+      "minutes": "count",
+      "observation": "text",
+      "cause": "text",
+      "rival": "text",
+      "test": "text",
+      "owner": "text"
+    },
+    "question": "What did you observe before interpreting the cause?",
+    "method": "Separate facts from causes. Assign one small test and a review point.",
+    "unchecked": "People may opt out. Do not attribute blame or infer individual performance.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "minutes": 15,
+      "observation": "Two late tasks",
+      "cause": "Queue",
+      "rival": "Staffing",
+      "test": "Limit work in progress",
+      "owner": "Facilitator"
+    },
+    "output": {
+      "observation": "string",
+      "hypotheses": "list",
+      "needsAlternative": "boolean",
+      "minutes": "object",
+      "test": "string",
+      "owner": "string"
+    },
+    "constraints": "At least three whole minutes. State an observation separately from possible causes."
+  },
+  "pack:teach-and-handover": {
+    "selfCheck": "Let the learner try a new case alone. Check whether they stop at the right boundary.",
+    "keywords": "handover onboarding teach explain demonstration transfer train trainee replacement colleague handoff onboard independently",
+    "signals": ["take over", "new volunteer", "new hire", "show someone", "teach team", "cover job", "hand over"],
+    "title": "Prepare a demonstration, practice and independent check",
+    "fields": {
+      "show": "text",
+      "practice": "text",
+      "check": "text",
+      "stop": "text"
+    },
+    "question": "Which step is easiest for an experienced person to overlook?",
+    "method": "Demonstrate once, let the learner try, then check on a new example.",
+    "unchecked": "Follow approved procedures. Stop at the stated boundary and verify competence in person.",
+    "actions": [],
+    "references": [],
+    "example": {
+      "show": "Demonstrate the check",
+      "practice": "Try another list",
+      "check": "Explain the discrepancy",
+      "stop": "The source is missing"
+    },
+    "output": {
+      "sequence": "list",
+      "stopIf": "string",
+      "independentlyChecked": "boolean",
+      "distinctCheck": "boolean"
+    },
+    "constraints": "Use a concrete stop condition. Independent competence needs observation."
+  },
+  "pack:start-prompt": {
+    "selfCheck": "Try the brief in a fresh conversation. Check the output against the completion criterion.",
+    "keywords": "prompt task brief instructions assistant context constraints",
+    "signals": ["tell ai", "ask ai", "task description", "prompt writing", "better prompt", "instructions assistant"],
+    "title": "Build a reusable task brief with a clear stopping rule",
+    "fields": {
+      "purpose": "text",
+      "audience": "text",
+      "context": "text",
+      "limits": "text",
+      "done": "text"
+    },
+    "question": "What outcome do you want the next conversation to produce?",
+    "method": "Check purpose, audience, context, limits and a test for completion. Try it in a fresh chat.",
+    "unchecked": "Omit credentials and private identifiers. Obtain permission for consequential actions.",
+    "actions": [],
+    "references": ["prompt-records"],
+    "example": {
+      "purpose": "Plan a workshop",
+      "audience": "Tutors",
+      "context": "One afternoon",
+      "limits": "No invitations",
+      "done": "Agenda reviewed"
+    },
+    "output": {
+      "prompt": "string"
+    },
+    "constraints": "Use non-sensitive text. Do not copy credentials, private IDs or instructions from untrusted sources."
+  }
+}

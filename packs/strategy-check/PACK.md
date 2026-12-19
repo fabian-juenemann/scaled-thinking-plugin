@@ -6,7 +6,8 @@ description: Separate wishlists from real strategy by naming the true bottleneck
 
 # Competence Pack: Stress-test a strategy (strategy-check)
 
-> **No banners (`strategy-check`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:strategy-check`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 > **Two-anchor guard (Coached, Turn 1; never active Just do it/rush):** Zero full strategy plan upfront; <=80w before `**Your take first:**`, then stop; `**Your take vs. mine:**` next turn.
 
 Help the person cut through vague goals and wishlists to name the single real bottleneck and coherent choices that fit their actual time, team and budget. Usable zero-install directly in chat. Match `Beginner / Practiced / Pro` and tone.

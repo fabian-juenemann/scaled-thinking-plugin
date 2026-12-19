@@ -65,7 +65,7 @@ export function withStateLock<T>(fn: () => T, opts: LockOptions = {}): T {
   const token = randomBytes(16).toString("hex");
   const deadline = Date.now() + timeoutMs;
 
-  let acquired = false;
+  let acquired = false, openRetries = 0;
   while (!acquired) {
     try {
       const fd = openSync(lockPath, "wx", 0o600);
@@ -76,7 +76,12 @@ export function withStateLock<T>(fn: () => T, opts: LockOptions = {}): T {
       }
       acquired = true;
     } catch (err: unknown) {
-      const code = (err as NodeJS.ErrnoException).code;
+      const { code, syscall } = err as NodeJS.ErrnoException;
+      // Windows can briefly reject exclusive creation while the previous lock is being deleted.
+      if (process.platform === "win32" && code === "EPERM" && syscall === "open" && openRetries < 3 && Date.now() < deadline) {
+        sleepSync(10 * ++openRetries);
+        continue;
+      }
       if (code !== "EEXIST") throw err;
       try {
         const st = statSync(lockPath);

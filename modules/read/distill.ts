@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { writeNewFiles } from "./files.js";
 import { verifyEvidence } from "./provenance.js";
 
-function markdownText(text: string): string {
+export function markdownText(text: string): string {
   return text.replace(/\s+/g, " ").trim().replace(/[\\`*_{}\[\]()<>#&]/g, "\\$&");
 }
 

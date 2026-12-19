@@ -6,7 +6,7 @@ import http from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const SERVER_BUNDLE = join(ROOT, "dist", "server.mjs");
@@ -14,7 +14,7 @@ const IMAGE = `node:22-alpine@sha256:${"a".repeat(64)}`;
 
 const tmpBundleDir = mkdtempSync(join(tmpdir(), "st-build-unit-"));
 const buildModPath = join(tmpBundleDir, "build-bundle.mjs");
-buildSync({
+await build({
   stdin: {
     contents: `
       export * from ${JSON.stringify(join(ROOT, "src", "build", "container-probe.ts"))};

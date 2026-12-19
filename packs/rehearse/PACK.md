@@ -6,7 +6,8 @@ description: Practice a difficult real-world conversation with realistic pushbac
 
 # Competence Pack: Rehearse a conversation (rehearse)
 
-> **No banners (`rehearse`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:rehearse`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 
 Stay calm, concrete and practical. Help the person build conversational skill they keep in the real room without AI. Match their domain level (`Beginner / Practiced / Pro`) and tone.
 
@@ -30,7 +31,7 @@ Stay calm, concrete and practical. Help the person build conversational skill th
 - If the person's wording already held the boundary cleanly, say so plainly without inventing artificial objections.
 
 ## 4. Printable Action Card (offline takeaway)
-- At a clear wrap-up, deliver one compact **Action Card** (`Merkzettel` in German) directly, filled with their real wording and numbers (omit unused fields):
+- At a clear wrap-up, deliver one compact **Action Card** directly, filled with their real wording and numbers (omit unused fields):
   - **Goal:** 1 sentence.
   - **Opening line:** their refined first sentence.
   - **Two likely pushbacks and replies:** brief concrete answers.

@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync } from "node:fs";
+import { journal } from "./journal.js";
 import { checkClaims } from "./audit.js";
 import { distill, validateDistillPayload } from "./distill.js";
 import { checkPath, checkedDirectory, readRegularFile } from "./files.js";
@@ -29,6 +30,7 @@ async function main() {
   }
   if (payload.source_path !== undefined) checkPath(payload.source_path);
   const project = payload.project_dir === undefined ? undefined : checkedDirectory(payload.project_dir);
+  if (cmd === "journal") return journal(payload, project);
   if (cmd === "ingest") return ingest(payload.source_path, project ?? outDir);
   if (cmd === "check_claims") return checkClaims(payload, project, outDir);
   if (cmd === "distill") {

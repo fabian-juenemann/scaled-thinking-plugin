@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const tmpBundleDir = mkdtempSync(join(tmpdir(), "st-build-neg-"));
 const modPath = join(tmpBundleDir, "build-neg.mjs");
 
-buildSync({
+await build({
   stdin: {
     contents: `
       export * from ${JSON.stringify(join(ROOT, "src", "build", "container-probe.ts"))};

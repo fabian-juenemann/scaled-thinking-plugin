@@ -44,7 +44,7 @@ export function sliceCodePoints(text: string, start: number, end: number): strin
   return text.slice(from, unitOffset(text, from, end - start));
 }
 
-function codePointLength(text: string): number {
+export function codePointLength(text: string): number {
   let length = 0;
   for (const _point of text) length++;
   return length;

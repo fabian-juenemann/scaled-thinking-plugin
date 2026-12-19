@@ -1,0 +1,22 @@
+{
+  "start": "skills/start/SKILL.md",
+  "project": "skills/project/SKILL.md",
+  "evolve": "skills/evolve/SKILL.md",
+  "read": "skills/read/SKILL.md",
+  "learn": "skills/learn/SKILL.md",
+  "secure": "skills/secure/SKILL.md",
+  "shape": "skills/project/references/shape.md",
+  "challenge": "skills/project/references/challenge.md",
+  "spec": "skills/project/references/spec.md",
+  "build": "skills/project/references/build.md",
+  "coaching-scale": "skills/start/references/coaching-scale.md",
+  "trust-and-dataflow": "skills/start/references/trust-and-dataflow.md",
+  "shape-card": "skills/project/references/shape-method-card.md",
+  "review-checks": "skills/project/references/review-checks.md",
+  "source-journal": "skills/learn/references/source-journal.md",
+  "study-deck": "skills/learn/references/study-and-deck.md",
+  "prompt-records": "cards/prompt-records.md",
+  "present-methods": "cards/present-methods.md",
+  "present-activity": "cards/present-activity.md",
+  "present-card": "cards/present-method-card.md"
+}

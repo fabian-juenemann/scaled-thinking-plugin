@@ -8,7 +8,7 @@ import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const DIST = join(ROOT, "dist");
@@ -379,7 +379,7 @@ test("two different keys on one JSON line count twice, like on two lines", (t) =
 test("a secure tool timeout gives a fixed code without the local program path", async (t) => {
   const f = fixture(t);
   const bundle = join(f.base, "modules-test.mjs");
-  buildSync({ stdin: { contents: `export { runModuleTool } from "./src/modules.ts";`, resolveDir: ROOT }, outfile: bundle, bundle: true, format: "esm", platform: "node", target: "node22" });
+  await build({ stdin: { contents: `export { runModuleTool } from "./src/modules.ts";`, resolveDir: ROOT }, outfile: bundle, bundle: true, format: "esm", platform: "node", target: "node22" });
   const { runModuleTool } = await import(pathToFileURL(bundle).href);
   const previous = { SCALED_THINKING_STATE_DIR: process.env.SCALED_THINKING_STATE_DIR, SCALED_THINKING_ASSETS_DIR: process.env.SCALED_THINKING_ASSETS_DIR };
   Object.assign(process.env, { SCALED_THINKING_STATE_DIR: f.state, SCALED_THINKING_ASSETS_DIR: ROOT });
@@ -771,7 +771,7 @@ test("V081-07: filename-only secret on benign, empty or allowlisted-ext file emi
 
   // Direct scanSecrets check proving rule_id === "filename-secret" and line === 0 (even on globally allowlisted extensions)
   const bundle = join(f.base, "secrets-direct.mjs");
-  buildSync({
+  await build({
     stdin: {
       contents: `export { scanSecrets, REDACTED_NAME } from "./modules/secure/secrets.ts"; export { loadActiveGitleaks } from "./modules/secure/catalogs.ts";`,
       resolveDir: ROOT,

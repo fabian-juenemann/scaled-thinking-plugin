@@ -7,10 +7,10 @@ import { resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..", "..");
 
 test("public hygiene: 0 em-dashes, 0 prose exclamations, 0 hype words, 0 local paths", () => {
-  const tracked = execSync("git ls-files", { cwd: ROOT, encoding: "utf8" })
-    .trim()
-    .split(/\r?\n/)
-    .filter(Boolean);
+  // Cover new, untracked source files too. Exclude tracked removals from the working tree.
+  const list = (flags) => execSync("git ls-files -z " + flags, { cwd: ROOT, encoding: "utf8" }).split("\0").filter(Boolean);
+  const removed = new Set(list("--deleted"));
+  const tracked = list("--cached --others --exclude-standard").filter(rel => !removed.has(rel));
 
   const hypeRe = /\b(simply|seamless|powerful|cutting-edge|revolutionary|unlock|game-changing|supercharge|effortless|AI-powered)\b/gi;
   const localPathRe = new RegExp(`(C:\\\\${"Users"}\\\\|\\/Users\\/[a-zA-Z0-9._-]+\\/)`);

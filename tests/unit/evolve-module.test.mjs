@@ -10,7 +10,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "nod
 import { createInterface } from "node:readline";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const DIST = join(ROOT, "dist");
@@ -214,7 +214,7 @@ test("diff labels binary files and truncates a 600-line text change", (t) => {
 test("pure-TS unified diff covers identical, added, deleted, modified, multi-hunk, EOF newlines and maxEditLength", async (t) => {
   const f = fixture(t);
   const bundle = join(f.base, "unified-diff-test.mjs");
-  buildSync({
+  await build({
     entryPoints: [join(ROOT, "modules", "evolve", "unified-diff.ts")],
     outfile: bundle, bundle: true, format: "esm", platform: "node", target: "node22",
   });
@@ -631,7 +631,7 @@ async function loadRunner(t, f) {
     else process.env.SCALED_THINKING_STATE_DIR = previous;
   });
   const bundle = join(f.base, "runner-test.mjs");
-  buildSync({
+  await build({
     stdin: {
       contents: `export { runIsolatedBuildTests } from "./src/build/runner.ts";
         export { probeContainerRuntime } from "./src/build/container-probe.ts";

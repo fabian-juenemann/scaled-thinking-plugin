@@ -1,3 +1,4 @@
+import pkg from "../../package.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -77,7 +78,7 @@ test("v0.9.1 MCP Skills Extension (io.modelcontextprotocol/skills): capabilities
         clientInfo: { name: "skills-ext-test", version: "1.0.0" },
       });
       assert.equal(init.result.protocolVersion, "2026-07-28");
-      assert.equal(init.result.serverInfo.version, "1.0.0");
+      assert.equal(init.result.serverInfo.version, pkg.version);
       assert.deepEqual(init.result.capabilities.resources, {});
       assert.deepEqual(init.result.capabilities.tools, {});
       assert.deepEqual(init.result.capabilities.extensions["io.modelcontextprotocol/skills"], { directoryRead: true });
@@ -126,13 +127,8 @@ test("v0.9.1 MCP Skills Extension (io.modelcontextprotocol/skills): capabilities
       // Language verification on start skill description & trust-and-dataflow reference
       const startSkill = listed.result.skills.find((s) => s.frontmatter.name === "start");
       const trustRes = await srv.rpc("resources/read", { uri: "skill://start/references/trust-and-dataflow.md" });
-      if (lang === "de") {
-        assert.match(startSkill.frontmatter.description, /Orientiert in scaled-thinking/);
-        assert.match(trustRes.result.contents[0].text, /Was bleibt auf meinem Rechner\?/);
-      } else {
-        assert.match(startSkill.frontmatter.description, /Routes scaled-thinking|Orients|scaled-thinking/i);
-        assert.match(trustRes.result.contents[0].text, /Where does my data go\?/);
-      }
+      assert.match(startSkill.frontmatter.description, /Orient the person in scaled-thinking/);
+      assert.match(trustRes.result.contents[0].text, /Where does my data go\?/);
 
       // 4. resources/list includes all skill and reference files
       const resList = await srv.rpc("resources/list");
@@ -170,7 +166,7 @@ test("v0.9.1 MCP Skills Extension (io.modelcontextprotocol/skills): capabilities
       const statusRes = await srv.rpc("tools/call", { name: "guide", arguments: { topic: "status", lang } });
       const statusPayload = JSON.parse(statusRes.result.content[0].text);
       assert.equal(statusPayload.ok, true);
-      assert.equal(statusPayload.version, "1.0.0");
+      assert.equal(statusPayload.version, pkg.version);
     } finally {
       srv.close();
       rmSync(base, { recursive: true, force: true });
@@ -191,7 +187,7 @@ test("v0.9.1 MCP initialize remains backward-compatible with 2024-11-05 clients"
       clientInfo: { name: "legacy-client", version: "1.0" },
     });
     assert.equal(init.result.protocolVersion, "2024-11-05");
-    assert.equal(init.result.serverInfo.version, "1.0.0");
+    assert.equal(init.result.serverInfo.version, pkg.version);
     assert.deepEqual(init.result.capabilities.tools, {});
   } finally {
     srv.close();

@@ -1,0 +1,23 @@
+{
+  "name": "scaled-thinking-mcp",
+  "main": "./worker.mjs",
+  "compatibility_date": "2026-07-28",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "ST_REMOTE_ACCESS": "disabled"
+  },
+  "ratelimits": [
+    {
+      "name": "MCP_LIMIT",
+      "namespace_id": "7282601",
+      "simple": {
+        "limit": 300,
+        "period": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "verify-and-write",
+    "aliases": [
+      "1",
+      "pruefen",
+      "schreiben",
+      "pruefen-und-schreiben",
+      "verify",
+      "write",
+      "Prüfen & Schreiben"
+    ],
+    "title": "Verify & Write",
+    "summary": "Check AI advice, sanity-check numbers and structure clear articles",
+    "slugs": [
+      "ai-check",
+      "numbers-sanity",
+      "clear-article"
+    ]
+  },
+  {
+    "id": "strategy-marketing-sales",
+    "aliases": [
+      "2",
+      "strategie",
+      "marketing",
+      "vertrieb",
+      "strategy",
+      "sales",
+      "strategie-marketing-vertrieb",
+      "Strategie, Marketing & Vertrieb"
+    ],
+    "title": "Strategy, Marketing & Sales",
+    "summary": "Test strategy bottlenecks, sharpen positioning, validate demand and sell fairly",
+    "slugs": [
+      "strategy-check",
+      "marketing-strategy",
+      "sales-and-discovery"
+    ]
+  },
+  {
+    "id": "money-and-pricing",
+    "aliases": [
+      "3",
+      "geld",
+      "preise",
+      "monetarisierung",
+      "money",
+      "pricing",
+      "monetization",
+      "geld-preise-monetarisierung",
+      "Geld, Preise & Monetarisierung"
+    ],
+    "title": "Money, Pricing & Monetization",
+    "summary": "Check quotes and rates, calculate break-even and design pricing tiers",
+    "slugs": [
+      "money-and-quotes",
+      "break-even",
+      "pricing-and-monetization"
+    ]
+  },
+  {
+    "id": "letters-and-rules",
+    "aliases": [
+      "4",
+      "briefe",
+      "vertraege",
+      "regeln",
+      "team-regeln",
+      "letters",
+      "contracts",
+      "rules",
+      "briefe-vertraege-regeln",
+      "Briefe, Verträge & Team-Regeln"
+    ],
+    "title": "Letters, Contracts & Team Rules",
+    "summary": "Anchor letters and contracts to wording and write fair team AI rules",
+    "slugs": [
+      "letters-and-notices",
+      "team-ai-rules"
+    ]
+  },
+  {
+    "id": "talks-team-learning",
+    "aliases": [
+      "5",
+      "gespraeche",
+      "vortrag",
+      "team",
+      "lernen",
+      "talks",
+      "presenting",
+      "learning",
+      "gespraeche-vortrag-team-lernen",
+      "Gespräche, Vortrag, Team & Lernen"
+    ],
+    "title": "Talks, Presenting, Team & Learning",
+    "summary": "Rehearse talks, sharpen presentations, run retros, teach and frame start prompts",
+    "slugs": [
+      "rehearse",
+      "present",
+      "team-retro",
+      "teach-and-handover",
+      "start-prompt"
+    ]
+  }
+]

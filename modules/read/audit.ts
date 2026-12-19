@@ -14,7 +14,7 @@ interface LoadedDoc {
   sections: LoadedSection[];
 }
 interface BestHit {
-  kind: "exact_quote" | "normalized_quote" | "partial_quote" | "passage";
+  kind: "exact_quote" | "normalized_quote" | "partial_quote" | "sentence" | "passage";
   score: number; tokenRecall: number; doc: LoadedDoc; section: LoadedSection;
   excerpt: string; missingNums: string[]; passageNums: string[];
 }
@@ -121,6 +121,8 @@ function buildWindows(text: string, winLen = 360, stride = 140): string[] {
 function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
   const readable = docs.filter((d) => d.status === "ok" && d.sections.length > 0);
   const unreadable = docs.filter((d) => d.status !== "ok");
+  const sentence = (s: string) => normText(s).replace(/\.$/, "");
+  const target = sentence(item.claim);
   const claimTokens = extractTokens(item.claim);
   const claimNums = extractNumbers(item.claim);
   const quoteNorm = item.quote ? normText(item.quote).toLowerCase() : "";
@@ -129,7 +131,7 @@ function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
   if (readable.length === 0) {
     return {
       id: item.id, claim: item.claim, verdict: "unchecked" as Verdict, user_confidence: item.user_confidence,
-      mismatch_reasons: ["source_unreadable"], source_name: unreadable[0]?.source_name ?? null,
+      matched_scope: "none", mismatch_reasons: ["source_unreadable"], source_name: unreadable[0]?.source_name ?? null,
       location_de: null, location_en: null, evidence_id: null, matched_excerpt: null, missing_numbers: claimNums, passage_numbers: [] as string[],
     };
   }
@@ -139,6 +141,16 @@ function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
 
   for (const doc of readable) {
     for (const sec of doc.sections) {
+      // Matching words across a window can reverse a negation or assign a
+      // number to the wrong event. Only a whole sentence confirms the text.
+      if (!item.quote && target) {
+        const match = normText(sec.text).split(/(?<=[.!?])\s+/u).find(s => s.replace(/\.$/, "") === target);
+        if (match) {
+          const page = !item.expected_page || pageMatches(item.expected_page, sec);
+          consider({ kind: "sentence", score: page ? 1.8 : 1.7, tokenRecall: 1, doc, section: sec, excerpt: match, missingNums: [], passageNums: claimNums });
+          continue;
+        }
+      }
       if (item.quote) {
         const rawIdx = sec.text.indexOf(item.quote);
         if (rawIdx >= 0) {
@@ -180,7 +192,7 @@ function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
   let verdict: Verdict = "missing";
   if (hit) {
     const pageWrong = Boolean(item.expected_page && !pageMatches(item.expected_page, hit.section));
-    if (hit.kind === "exact_quote" || hit.kind === "normalized_quote") {
+    if (hit.kind === "sentence" || hit.kind === "exact_quote" || hit.kind === "normalized_quote") {
       if (hit.missingNums.length > 0) reasons.push("number_mismatch");
       if (pageWrong) reasons.push("page_mismatch");
       verdict = reasons.length === 0 ? "supported" : "altered";
@@ -196,7 +208,7 @@ function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
       verdict = hit.tokenRecall >= 0.45 ? "altered" : "missing";
     } else if (hit.tokenRecall >= 0.65 && hit.missingNums.length === 0) {
       if (pageWrong) { reasons.push("page_mismatch"); verdict = "altered"; }
-      else verdict = "supported";
+      else { reasons.push("passage_requires_review"); verdict = "unchecked"; }
     } else if (hit.tokenRecall >= 0.42 || (hit.tokenRecall >= 0.35 && hit.missingNums.length > 0)) {
       if (hit.missingNums.length > 0) reasons.push("number_mismatch");
       if (hit.tokenRecall < 0.65) reasons.push("partial_match");
@@ -210,6 +222,7 @@ function evaluateClaim(item: ClaimInput, docs: LoadedDoc[]) {
   return {
     id: item.id, claim: item.claim, ...(item.quote ? { quote: item.quote } : {}), ...(item.expected_page ? { expected_page: item.expected_page } : {}),
     verdict, user_confidence: item.user_confidence, mismatch_reasons: reasons,
+    matched_scope: item.quote ? "quoted_text" : hit?.kind === "sentence" ? "whole_sentence" : "candidate",
     source_name: showHit ? hit.doc.source_name : null, location_de: showHit ? hit.section.label_de : null,
     location_en: showHit ? hit.section.label_en : null, evidence_id: showHit ? hit.section.evidence_id : null,
     matched_excerpt: showHit ? hit.excerpt.slice(0, 320) : null, missing_numbers: showHit ? hit.missingNums : claimNums,
@@ -244,6 +257,9 @@ function renderReportMd(
       : `Checked claims: ${results.length} | Supported: ${summary.supported} | Altered: ${summary.altered} | Not found: ${summary.missing} | Unchecked: ${summary.unchecked}`,
     "",
   ];
+  lines.push(de
+    ? "Textabgleich. Ein Treffer bestätigt nur den Wortlaut eines Zitats oder Satzes. Bedeutung, Zuordnung und Kontext bleiben ungeprüft."
+    : "A match checks the wording of a quotation or sentence. Meaning, attribution and context remain unchecked.", "");
   if (calibration.rated_total > 0) {
     lines.push(de
       ? `Selbsteinschätzung (${calibration.rated_total} markiert): Übersehen (als belegt markiert): ${calibration.blindspots} | Berechtigte Zweifel: ${calibration.confirmed_doubts} | Unnötig unsicher: ${calibration.overcautious}`
@@ -311,11 +327,11 @@ export async function checkClaims(payload: Record<string, unknown>, projectDir?:
     report_path = join(readRoot, `CLAIM-CHECK-${suffix}.md`);
     json_path = join(readRoot, `claim-check-${suffix}.json`);
     const md = renderReportMd(title, de, docs, results, summary, calibration);
-    const jsonDoc = { schema: "scaled-thinking/read-claim-check/v1", title, lang: de ? "de" : "en", sources: docs.map((d) => ({ source_name: d.source_name, source_sha256: d.source_sha256, status: d.status, metadata: d.metadata })), summary, calibration, results };
+    const jsonDoc = { schema: "scaled-thinking/read-claim-check/v1", meaning_checked: false, title, lang: de ? "de" : "en", sources: docs.map((d) => ({ source_name: d.source_name, source_sha256: d.source_sha256, status: d.status, metadata: d.metadata })), summary, calibration, results };
     writeNewFiles([[report_path, md], [json_path, JSON.stringify(jsonDoc, null, 2) + "\n"]], "claim_check_already_exists");
   }
   return {
-    ok: true, verified_all: summary.supported === summary.total, summary, calibration,
+    ok: true, meaning_checked: false, verified_all: summary.supported === summary.total, summary, calibration,
     sources: docs.map((d) => ({ source_name: d.source_name, source_dir: d.source_dir, source_sha256: d.source_sha256, status: d.status })),
     results, report_path, json_path,
     optional_next_step: de

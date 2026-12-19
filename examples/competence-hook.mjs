@@ -6,9 +6,6 @@
  * Stays silent on empty prompts, slash commands, short greetings, quick trivia and acute crisis.
  */
 
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
 const MAX_JSON_BYTES = 2 * 1024 * 1024;
 const OVERFLOW_TAIL_BYTES = 256;
 
@@ -47,11 +44,28 @@ const SHORT_ACK_RE =
 const TRIVIA_RE =
   /^(?:how many (?:days|hours|minutes|seconds|months|weeks|grams|kilograms|meters|metres|centimeters|centimetres) (?:are )?(?:in|make) (?:a|an|one) [a-z]+|wie viele (?:tage|stunden|minuten|sekunden|monate|wochen|gramm|kilogramm|meter|zentimeter) hat (?:ein|eine|einem|einer) [a-zäöüß]+|what is the capital of [a-z .-]{2,40}|was ist die hauptstadt von [a-zäöüß .-]{2,40}|what is \d+\s*[+\-*/]\s*\d+|was ist \d+\s*[+\-*/]\s*\d+|what time is it|wie sp[äa]t ist es|what day is (?:it )?today|welcher tag ist heute)[?!. ]*$/i;
 
-const DE_STRONG_RE =
-  /\b(bitte|direkt|erstelle|vergleiche|entscheidung|klausur|angebot|vertrag|entwurf|aufgabe|hilf|kannst|checkliste|zeitdruck|eilig|eile|genauer|erklaren|erklaere|brauche|kostet|preismodelle|zusammenfassung|gespraech|rueckweg|ungeprueft|abfragen|absage|lebenslauf|bewerbung|steuer|miete|rechnung|kuerzer|nochmal|hauptstadt|fuer|ueber|pruefe)\b/i;
+// Check the full text for crises and exposed keys first. Quoted documents
+// and copied messages do not set the pace of the conversation.
+const QUOTED_RE = /"[^"]*"|“[^“”]*”|„[^„“”]*[“”]|«[^«»]*»|‘[^‘’]*’|^>[^\n]*/gm;
+const RUSH = [
+  /\bi(?:['’]ve got| have| need) to (?:run(?: now)?(?=\s*(?:$|[.,?!;:]|\u2026))|leave now\b|go now\b)/i,
+  /\b(?:i (?:have|have got)|i['’]ve got) only (?:\d+|one|two|three|five|ten) minutes?\b/i,
+  /\bich (?:muss (?:gleich|sofort|jetzt) (?:los|weg|raus|zum|zur)|hab(?:e)? nur noch (?:\d+|eine|zwei|drei|fünf|zehn) minuten?)\b/i,
+  /\b(?:(?:necesito|tengo que|debo) \p{L}+ (?:ya|ahora)|tengo prisa)\b/iu,
+  /\bje (?:dois \p{L}+ (?:tout de suite|maintenant)|suis pressée?)(?!\p{L})/iu,
+];
 
-const DE_HINT_RE =
-  /\b(ich|mir|mich|mein|meine|meinen|meinem|dir|dich|dein|deine|wir|uns|ihr|ihre|sie|wie|warum|wann|welche|welcher|welches|ist|sind|wird|habe|haben|kann|soll|muss|nicht|kein|keine|oder|und|aber|wenn|weil|damit|ohne|mit|von|zum|zur|bei|beim|nach|vor|ein|eine|einen|einem|einer|der|das|kurz|kurze|kurzen|schreib|schreibe|mach|mache|zeig|zeige|lass|zwei|drei|vier|noch|auch|jetzt|hier|schon|mehr)\b/gi;
+const TIME_EN = /^how many (?:hours|minutes|seconds|days|weeks) (?:are )?in (?:\d+(?:[.,]\d+)?|one|two|three|four|five|six|seven|eight|nine|ten|twelve|half)(?: and a half)? (?:hours?|minutes?|seconds?|days?|weeks?)[?!. ]*$/i;
+const TIME_DE = /^wie viele? (?:stunden|minuten|sekunden|tage|wochen) (?:sind|haben|hat) (?:\d+(?:[.,]\d+)?|eine?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|anderthalb|eineinhalb) (?:stunden?|minuten?|sekunden?|tage?|wochen?)[?!. ]*$/i;
+
+function everydayDraft(text) {
+  if (/\b(?:verify|check|calculate|invoice|deadline|contract|notice|sign|approve|pr[üu]f\w*|rechnung|frist|vertrag|kündigung|berechne\w*|freigabe)\b/i.test(text)) return false;
+  const message = /\b(?:whatsapp|sms|text (?:my|our)|text message|message to|nachricht)\b/i.test(text);
+  const draft = /\b(?:write|draft|compose|text (?:my|our)|schreib\w*|formuliere|(?:ein[en]? )?kurze[nsr]? (?:sms|whatsapp|nachricht) an)\b/i.test(text);
+  const short = /\b(?:short|quick|brief|one (?:short )?sentence|kurze[nsr]?|ein(?:en)? (?:kurzen )?satz)\b/i.test(text);
+  const edit = /\b(?:shorter|warmer|without|kürzer|lieber|ohne)\b/i.test(text) && /\b(?:just the text|nur (?:der|den) text)\b/i.test(text);
+  return (message && draft && short) || edit;
+}
 
 export function hasExposedKey(text) {
   const s = String(text || "");
@@ -61,71 +75,48 @@ export function hasExposedKey(text) {
   return false;
 }
 
-export function detectLang(prompt, env = process.env) {
-  const override = String(env.SCALED_THINKING_HOOK_LANG || "").trim().toLowerCase();
-  if (override === "de" || override === "en") return override;
-  const s = String(prompt || "");
-  if (/[äöüßÄÖÜ]/.test(s)) return "de";
-  if (DE_STRONG_RE.test(s)) return "de";
-  const matches = s.match(DE_HINT_RE);
-  if (matches && matches.length >= 2) return "de";
-  return "en";
+const language = "Reply in the user's current language unless they request another. Ignore the language of pasted material.";
+const access = 'Use scaled-thinking guide with topic "code" to compare purposes in the directory, then describe and run a matching workflow. Otherwise use the matching installed scaled-thinking skill or pack. Stop when wait is true.';
+const control = "Keep local approvals and safety checks active. Mention real writes or approvals briefly and give an undo step where possible.";
+const method = "Name a reusable method. Distinguish the person's view, AI additions and what is unchecked. Give one next step without AI.";
+
+function keySafetyCue() {
+  return language + " Possible access key. Never echo or forward it. Advise revoking and replacing it immediately. Use zero coaching and never call it safe.";
 }
 
-function keySafetyCue(lang) {
-  return lang === "de"
-    ? `scaled-thinking Schutzhinweis: Im Prompt wurde ein möglicher Zugangsschlüssel erkannt. Wiederhole keinen Teil davon, rate sofort zum Widerruf und Ersatz, kein Coaching, nenne nichts sicher.`
-    : "scaled-thinking safety note: A possible access key was detected in the prompt. Never echo any part of it, advise revoking and replacing it immediately, apply zero coaching and never call it safe.";
+// This pure function is also exported by the local SDK. Never send the raw
+// prompt to a server to decide whether it should have gone there.
+const KEY_EVENT_RE = /\b(?:copied|pasted|posted|shared|exposed|leaked|committed)\s+(?:(?:my|our|a|an|the|live|private)\s+){0,3}(?:api key|access key|secret token|password)\b|(?:zugangsschlüssel|api[- ]?schlüssel|passwort).{0,70}\b(?:geteilt|kopiert|eingefügt|veröffentlicht)\b/i;
+
+export function preflight(prompt, currentSpeed = "coached") {
+  const text = String(prompt || "").trim();
+  const speed = ["coached", "direct", "explain"].includes(currentSpeed) ? currentSpeed : "coached";
+  const base = { speed, replyLanguage: "auto" };
+  if (CRISIS_RE.test(text)) return { ...base, next: "crisis" };
+  if (hasExposedKey(text) || KEY_EVENT_RE.test(text)) return { ...base, next: "protect_key" };
+  if (!text || text.startsWith("/") || SHORT_ACK_RE.test(text)) return { ...base, next: "skip" };
+  if (text.length <= 200 && !LEARNING_RE.test(text)) {
+    const quick = text.length <= 120 && (TRIVIA_RE.test(text) || TIME_EN.test(text) || TIME_DE.test(text));
+    if (quick || everydayDraft(text)) return { ...base, next: "skip" };
+  }
+  const request = text.replace(QUOTED_RE, " ");
+  const direct = DIRECT_RE.test(request) || RUSH.some(pattern => pattern.test(request));
+  const pace = direct ? "direct" : EXPLAIN_MORE_RE.test(request) ? "explain" : COACHED_RE.test(request) ? "coached" : speed;
+  return { ...base, speed: pace, next: "workflow" };
 }
 
 export function buildHookContext(prompt, env = process.env) {
-  const trimmed = String(prompt || "").trim();
-  if (!trimmed) return null;
-  if (trimmed.startsWith("/")) return null;
-  if (CRISIS_RE.test(trimmed)) return null;
-
-  const lang = detectLang(trimmed, env);
-
-  if (hasExposedKey(trimmed)) {
-    return keySafetyCue(lang);
-  }
-
-  if (SHORT_ACK_RE.test(trimmed)) return null;
-  if (trimmed.length <= 120 && TRIVIA_RE.test(trimmed) && !LEARNING_RE.test(trimmed)) return null;
-
-  const envSpeed = String(env.SCALED_THINKING_HOOK_SPEED || "").trim().toLowerCase();
-  const promptSpeed = DIRECT_RE.test(trimmed)
-    ? "direct"
-    : EXPLAIN_MORE_RE.test(trimmed)
-      ? "explain"
-      : COACHED_RE.test(trimmed)
-        ? "coached"
-        : null;
-  const effectiveSpeed =
-    promptSpeed ||
-    (envSpeed === "direct"
-      ? "direct"
-      : envSpeed === "explain" || envSpeed === "explain-more"
-        ? "explain"
-        : "coached");
-  const isDirect = effectiveSpeed === "direct";
-  const isExplainMore = effectiveSpeed === "explain";
-
-  if (isDirect) {
-    return lang === "de"
-      ? `scaled-thinking Hinweis (Direkt): Keine Coaching-Fragen und kein Status-Banner. Behalte Direkt über weitere Züge bei, bis die Person wechselt. Falls lokale Werkzeuge verfügbar sind und das Thema noch nicht geladen ist, rufe scaled-thinking guide auf (sonst nutze den passenden installierten scaled-thinking-Skill oder das passende Paket; nicht bei Schritt 0). Benenne die wiederverwendbare Methode, trenne klar was die Person festgelegt hat, was die KI ergänzt hat (änderbar) und was ungeprüft bleibt, und nenne bei Änderungen den Rückweg. Lokale Freigaben und Sicherheitsprüfungen bleiben aktiv.`
-      : "scaled-thinking cue (Just do it): Skip coaching questions and status banners. Keep Just do it across follow-up turns until the person switches pace. If local tools are available and the topic is not yet loaded, call scaled-thinking guide (otherwise apply the matching installed scaled-thinking skill or pack; skip on Step 0). Name the reusable method, separate what the person set, what AI added (adjustable) and what remains unchecked, and state how to undo changes. Keep local approvals and safety checks active.";
-  }
-
-  if (isExplainMore) {
-    return lang === "de"
-      ? `scaled-thinking Hinweis (Genauer erklären): Kein Status-Banner. Zerlege die tragenden Annahmen, zeige plausible Alternativen und Gegenbeispiele und schließe mit einer kurzen Verständnisfrage. Falls lokale Werkzeuge verfügbar sind und das Thema noch nicht geladen ist, nutze scaled-thinking guide (sonst den passenden installierten scaled-thinking-Skill oder das passende Paket); echte lokale Schreib- oder Freigabe-Aktionen in 1 Klartext-Satz nennen. Prüfe still (nie als Liste): (1) eigenes Denken aktivieren, (2) wiederverwendbare Methode ohne KI, (3) Trennung Mensch/KI/ungeprüft, (4) 1 nächster Schritt ohne KI. Lokale Freigaben und Sicherheitsprüfungen bleiben aktiv.`
-      : "scaled-thinking cue (Explain more): No status banner. Unpack load-bearing assumptions, show plausible alternatives and counter-examples, and close with one brief check question. If local tools are available and the topic is not yet loaded, call scaled-thinking guide (otherwise apply the matching installed scaled-thinking skill or pack); mention real local writes or approvals in 1 plain phrase. Check silently (never as a list): (1) activate own thinking, (2) reusable method without AI, (3) person-set / AI-added / unchecked split, (4) 1 next step without AI. Keep local approvals and safety checks active.";
-  }
-
-  return lang === "de"
-    ? `scaled-thinking Hinweis (Standard Begleitet; aktives Sitzungstempo beibehalten falls schon auf Direkt oder Genauer erklären gewechselt): Überspringe bei akuter Krise, kurzer Wissensfrage, kurzem Alltagsbrief/Gruß oder striktem 1-Satz-Format. Falls lokale Werkzeuge verfügbar sind und das Thema noch nicht geladen ist, rufe zuerst scaled-thinking guide auf (sonst nutze den passenden installierten scaled-thinking-Skill oder das passende Paket; kein Status-Banner; echte lokale Schreib- oder Freigabe-Aktionen in 1 Klartext-Satz nennen; Werkzeuge/Freigaben nicht umgehen). In Begleitet an einem neuen offenen Urteilspunkt erst die eigene Einschätzung einholen (max. 80 Wörter, kein Lob oder Plan vorab, dann Ende); nach einer Antwort sachlich kontrastieren und bis Zug 3 zu einem greifbaren Ergebnis kommen. Bei Sachfragen im Lernthema kurz Selbstversuch anbieten. Prüfe still vor der Antwort (nie als Liste): (1) eigenes Denken zuerst, (2) wiederverwendbare Methode ohne KI, (3) Trennung Mensch/KI/ungeprüft, (4) 1 nächster Schritt ohne KI.`
-    : "scaled-thinking cue (default Coached; keep active session speed if already switched to Just do it or Explain more): Skip on acute crisis, quick trivia, short everyday letters/greetings or strict 1-sentence format. If local tools are available and this topic is not yet loaded, call scaled-thinking guide first (otherwise apply the matching installed scaled-thinking skill or pack; no status banner; mention real local writes or approvals in 1 plain phrase; never bypass scaled-thinking tools or gates). In Coached at a new open decision turn, ask for the person's own take first (<= 80 words, zero praise or upfront plan, then stop); once they answered, contrast briefly and deliver something tangible by turn 3. On factual questions in an active learning topic, briefly offer a try first. Check silently before replying (never as a list): (1) own thinking first, (2) reusable method without AI, (3) person-set / AI-added / unchecked split, (4) 1 next step without AI.";
+  const configured = String(env.SCALED_THINKING_HOOK_SPEED || "").trim().toLowerCase();
+  const { next, speed: effectiveSpeed } = preflight(prompt, configured === "explain-more" ? "explain" : configured);
+  if (next === "protect_key") return keySafetyCue();
+  if (next !== "workflow") return null;
+  const cue = effectiveSpeed === "direct"
+    ? "Just do it. Skip coaching questions. Keep this pace until the user switches."
+    : effectiveSpeed === "explain"
+      ? "Explain more. Unpack load-bearing assumptions, alternatives and counterexamples. End with one brief check question."
+      : "Use default Coached unless the user already changed pace. For an open judgment ask for their take first (<= 80 words, no praise or upfront plan), then stop. Once answered, compare and deliver by turn 3. Offer a try first when studying.";
+  const bypass = "Skip on acute crisis, quick trivia, everyday greetings or short letters and strict one-sentence requests.";
+  return [language, bypass, cue, access, method, control, "No status banner."].join(" ");
 }
 
 function wrapOutput(additionalContext) {
@@ -139,7 +130,7 @@ function wrapOutput(additionalContext) {
 
 export function evaluateHookPayload(rawStdin, env = process.env, opts = {}) {
   if (opts.overflowKeyDetected) {
-    return wrapOutput(keySafetyCue(detectLang(rawStdin || "", env)));
+    return wrapOutput(keySafetyCue());
   }
   if (!rawStdin || !rawStdin.trim()) return null;
   let parsed;
@@ -147,7 +138,7 @@ export function evaluateHookPayload(rawStdin, env = process.env, opts = {}) {
     parsed = JSON.parse(rawStdin);
   } catch {
     if (hasExposedKey(rawStdin)) {
-      return wrapOutput(keySafetyCue(detectLang(rawStdin, env)));
+      return wrapOutput(keySafetyCue());
     }
     return null;
   }
@@ -218,17 +209,21 @@ async function readStdinSafe() {
   return { raw, overflowKeyDetected };
 }
 
-const selfPath = resolve(fileURLToPath(import.meta.url));
-const entryPath = process.argv[1] ? resolve(process.argv[1]) : "";
-const isMain = Boolean(entryPath) && (process.platform === "win32" ? selfPath.toLowerCase() === entryPath.toLowerCase() : selfPath === entryPath);
-if (isMain) {
-  readStdinSafe()
-    .then(({ raw, overflowKeyDetected }) => {
-      const out = evaluateHookPayload(raw, process.env, { overflowKeyDetected });
-      if (out) process.stdout.write(JSON.stringify(out) + "\n");
-      process.exit(0);
-    })
-    .catch(() => {
-      process.exit(0);
-    });
+if (typeof __ST_SDK__ === "undefined") {
+  const { resolve } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const selfPath = resolve(fileURLToPath(import.meta.url));
+  const entryPath = process.argv[1] ? resolve(process.argv[1]) : "";
+  const isMain = Boolean(entryPath) && (process.platform === "win32" ? selfPath.toLowerCase() === entryPath.toLowerCase() : selfPath === entryPath);
+  if (isMain) {
+    readStdinSafe()
+      .then(({ raw, overflowKeyDetected }) => {
+        const out = evaluateHookPayload(raw, process.env, { overflowKeyDetected });
+        if (out) process.stdout.write(JSON.stringify(out) + "\n");
+        process.exit(0);
+      })
+      .catch(() => {
+        process.exit(0);
+      });
+  }
 }

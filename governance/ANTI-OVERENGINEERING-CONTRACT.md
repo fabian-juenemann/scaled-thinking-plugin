@@ -34,6 +34,6 @@ Before reporting **any** finding, answer the **5-person question**:
 ## 4. Hygiene, skill and future conventions
 
 - `0` Unicode em-dashes (`U+2014`), `0` exclamation marks in prose, headings or UI, `0` personal names or local user paths, `0` technical jargon (`Git`, `MCP`, `SHA`, `JSON`, `Commit`, `Provenance`) in `ui/i18n/**` and skill/pack descriptions.
-- Skills and packs: portable frontmatter keys only (`name`, `description`; plus `label` for packs), `Use when`/`Not for` (or `Nutze wenn`/`Nicht für` in `.de.md`), DE/EN parity, `<= 6` skills, `<= 16` packs, zero broken `references/` links, zero `mcp.json` in skills-only ZIPs.
+- Skills and packs: portable frontmatter keys only (`name`, `description`; plus `label` for packs), `Use when`/`Not for`, `<= 6` skills, `<= 16` packs, one English source per skill, pack, reference and card, zero broken `references/` links, zero `mcp.json` in skills-only ZIPs. The assistant replies in the user’s requested or current language. Browser interface translations are independent.
 - Future conventions (`0` TS-LOC): `person/` outside project and `state/` for personal files (`compass.md`); external modules write only into `<project>/<module>/`; no third-party personal data in `decisions.jsonl` or `consequence_note`.
 - Mark anything unverified honestly as `◌ unchecked`.

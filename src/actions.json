@@ -1,0 +1,337 @@
+{
+  "tools": {
+    "guide": {
+      "status": {
+        "lang?": "'en' | 'de'"
+      }
+    },
+    "gate_open": {
+      "worksheet": {
+        "topic_id": "'order' | 'rule' | 'review'",
+        "lang?": "'en' | 'de'"
+      },
+      "project_register": {
+        "path": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "gate_1_brief": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "gate_2_spec": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "gate_3_build": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "hand_bridge_import": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "learn": {
+        "project_ref?": "string",
+        "topic_id": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "evolve": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      },
+      "secure": {
+        "project_ref": "string",
+        "lang?": "'en' | 'de'",
+        "recommendation?": "string",
+        "analogy?": "string",
+        "wait_ms?": "number"
+      }
+    },
+    "artifact_write": {
+      "brief": {
+        "title": "string",
+        "problem": "string",
+        "audience": "string",
+        "riskiest_assumption": "string",
+        "cheapest_test": "string",
+        "pass_threshold": "string",
+        "must_not": "string[]",
+        "evidence_level": "'observed' | 'desk' | 'simulated'",
+        "risk_level": "'low' | 'medium' | 'high'"
+      },
+      "spec": {
+        "title": "string",
+        "requirements": "string[]",
+        "acceptance_criteria": "string[]",
+        "test_references": "string[]",
+        "out_of_scope": "string[]"
+      },
+      "method_card": {
+        "markdown": "string"
+      },
+      "build_run_container": {
+        "image": "string",
+        "command": "string[]",
+        "timeout_ms?": "number"
+      },
+      "static_passive": {
+        "title": "string",
+        "summary": "string",
+        "sections": "{heading: string; paragraphs?: string[]; items?: string[]}[]",
+        "callout?": "string",
+        "lang?": "'en' | 'de'"
+      },
+      "export_only": {
+        "title": "string",
+        "blueprint": "string",
+        "files": "{path: string; content: string}[]",
+        "testCommand": "string",
+        "outputFilename?": "'BUILD-EXPORT.md' | 'BUILD-EXPORT.txt'"
+      },
+      "read_ingest": {
+        "source_path": "string"
+      },
+      "read_quote": {
+        "source_dir": "string",
+        "evidence_id": "string"
+      },
+      "read_verify": {
+        "source_dir": "string",
+        "source_path?": "string",
+        "items": "{evidence_id: string; expected_quote?: string}[]"
+      },
+      "read_check_claims": {
+        "source_path?": "string",
+        "source_dir?": "string",
+        "claims_file?": "string",
+        "title?": "string",
+        "output_name?": "string",
+        "source_paths?": "string[]",
+        "source_dirs?": "string[]",
+        "claims?": "(string | {claim: string; id?: string; quote?: string; expected_page?: string; user_confidence?: string})[]",
+        "save?": "boolean",
+        "lang?": "'en' | 'de'"
+      },
+      "read_journal": {
+        "mode": "'sources' | 'journal' | 'both' | 'resume'",
+        "output_name?": "string",
+        "previous?": "string",
+        "select?": "string",
+        "probe?": "{id: string; source_path: string}[]",
+        "title?": "string",
+        "lang?": "string",
+        "works?": "{id: string; role: string; version: string; reference: string; depth: 'original' | 'excerpt' | 'abstract' | 'summary' | 'transcript' | 'missing'; source_path?: string; source_dir?: string}[]",
+        "claims?": "{id: string; work: string; evidence_id: string; quote: string; kind: string; context: string; claim: string; limit: string; locator?: string; related?: string[]; conflicts?: string[]}[]",
+        "goals?": "{id: string; task: string; origin: string; question: string; claims: string[]; gap?: string; chapter?: {scene: string; fictional: boolean; explanation: string; basis: string; answer: string; objection: string; change: string; transfer: string}}[]",
+        "decisions?": "string",
+        "corrections?": "string",
+        "next?": "string"
+      },
+      "read_distill": {
+        "source_dir": "string",
+        "source_path?": "string",
+        "title?": "string",
+        "output_name?": "string",
+        "claims": "{evidence_id: string}[]",
+        "concepts?": "{term: string; definition: string; evidence_id: string}[]",
+        "lang?": "'en' | 'de'"
+      },
+      "redact_copy": {
+        "source_path?": "string",
+        "text?": "string",
+        "output_name?": "string",
+        "mode?": "'preview' | 'export'",
+        "custom_terms?": "string[]",
+        "lang?": "'en' | 'de'"
+      },
+      "talk_prep": {
+        "topic": "string",
+        "goal": "string",
+        "walkaway_limit?": "string",
+        "output_name?": "string",
+        "red_lines?": "string[]",
+        "questions?": "string[]",
+        "assumptions?": "string[]",
+        "objections?": "(string | {objection: string; response?: string})[]",
+        "save?": "boolean",
+        "lang?": "'en' | 'de'"
+      },
+      "concept_note": {
+        "title": "string",
+        "summary": "string",
+        "folder?": "string",
+        "output_name?": "string",
+        "tags?": "string[]",
+        "key_points?": "string[]",
+        "source_refs?": "string[]",
+        "related?": "string[]",
+        "cards?": "{front: string; back: string; evidence_id?: string}[]",
+        "generate_learn_pack?": "boolean",
+        "lang?": "'en' | 'de'"
+      },
+      "learn_import": {
+        "topic_id?": "string",
+        "title?": "string",
+        "language?": "string",
+        "source_path?": "string",
+        "handoff_path?": "string",
+        "csv_text?": "string",
+        "csv_path?": "string",
+        "data?": "Record<string, unknown>",
+        "source_origin?": "'external_file'"
+      },
+      "learn_status": {
+        "topic_id?": "string"
+      },
+      "learn_export_anki": {
+        "topic_id": "string",
+        "output_name?": "string"
+      },
+      "learn_review_draft": {
+        "topic_id": "string",
+        "item_id": "string",
+        "approve": "boolean"
+      },
+      "evolve_snapshot": {
+        "label": "string",
+        "auto_rescue?": "boolean"
+      },
+      "evolve_list": {},
+      "evolve_diff": {
+        "state_id": "string",
+        "compare_to?": "string"
+      },
+      "evolve_diff_files": {
+        "left_path": "string",
+        "right_path": "string",
+        "title?": "string",
+        "output_name?": "string",
+        "save?": "boolean",
+        "lang?": "'en' | 'de'"
+      },
+      "evolve_rollback": {
+        "state_id": "string"
+      },
+      "secure_scan": {
+        "lang?": "'en' | 'de'"
+      },
+      "secure_status": {},
+      "secure_catalog_import": {
+        "source_path": "string",
+        "catalog_kind?": "string"
+      }
+    },
+    "challenge_prepare": {
+      "challenge_prepare": {
+        "project_ref": "string"
+      }
+    },
+    "challenge_record": {
+      "challenge_record": {
+        "project_ref": "string",
+        "assignment_id": "string",
+        "payload": "{overall_note: string; findings: {lens: 'quality' | 'proportion' | 'premise'; severity: 'low' | 'medium' | 'high'; basis: 'evidence' | 'conjecture'; summary: string; suggestion?: string}[]}",
+        "fresh_context?": "boolean"
+      }
+    },
+    "gate_status": {
+      "gate_status": {
+        "gate_id": "string",
+        "wait_ms?": "number"
+      }
+    },
+    "chain_verify": {
+      "chain_verify": {
+        "project_ref?": "string",
+        "project_dir?": "string"
+      }
+    },
+    "artifact_undo": {
+      "artifact_undo": {
+        "project_ref": "string",
+        "action": "'list' | 'restore'"
+      }
+    }
+  },
+  "exclusive": ["learn_import", "chain_verify", "redact_copy"],
+  "requiresOneOf": {
+    "chain_verify": [
+      [
+        "project_ref",
+        "project_dir"
+      ]
+    ],
+    "learn_import": [
+      [
+        "source_path",
+        "handoff_path",
+        "csv_text",
+        "csv_path",
+        "data"
+      ]
+    ],
+    "redact_copy": [
+      [
+        "source_path",
+        "text"
+      ]
+    ],
+    "read_check_claims": [
+      [
+        "source_path",
+        "source_paths",
+        "source_dir",
+        "source_dirs"
+      ],
+      [
+        "claims",
+        "claims_file"
+      ]
+    ]
+  },
+  "worksheets": {
+    "order": "Check a deadline privately from a timed sample. Keep available hours out of chat.",
+    "rule": "Test a workshop correction against examples, such as counting payments instead of registrations.",
+    "review": "Change workshop costs or attendance and see which decisions need attention."
+  },
+  "notes": {
+    "worksheet": "Offer the matching page in worksheets.html. Open only on request. Send only topic_id and optional lang. No poll, result or approval. Never request private entries or read the screen.",
+    "brief": "Use a nonempty limit list. Simulated evidence cannot establish low risk. Only the local decision page can approve.",
+    "spec": "Use nonempty lists. A matching brief is required. Only the local decision page can approve.",
+    "project_register": "Open the folder approval page and wait for a human decision.",
+    "gate_status": "Use at most two fallback polls, then wait for the person.",
+    "build_run_container": "Use an existing local image pinned by digest. Never run on the host as a fallback.",
+    "read_journal": "Local source map and learning journal. Read reference source-journal. Resume alone lists names. Pass previous (name or revision) for journal or to resume a map. Optional select (claim ID) and probe are read-only. Writes need output_name and next. New maps also need title, works and goals. Pass indexed originals for new claims. Omit private answers.",
+    "read_verify": "Recheck the original with source_path. Without it only the saved evidence is checked.",
+    "read_check_claims": "Candidate matches only. Verify meaning and negation independently. Set save to false to omit the report.",
+    "redact_copy": "Prefer a local path. Never send a secret as text. Export writes a separate copy.",
+    "talk_prep": "Writes a card by default. Set save to false for a preview.",
+    "learn_import": "Choose exactly one source. Use source_origin external_file only for genuinely independent material. Never submit private answers.",
+    "evolve_diff_files": "Writes the comparison unless save is false.",
+    "evolve_rollback": "Restore a named save point only with authorization.",
+    "secure_catalog_import": "Get explicit consent before importing a local catalog.",
+    "challenge_record": "Set fresh_context only for an actual fresh review. Never imply independent evidence without it.",
+    "artifact_undo": "Restore only with authorization. List snapshots first."
+  }
+}

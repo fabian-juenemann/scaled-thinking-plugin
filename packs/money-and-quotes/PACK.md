@@ -6,7 +6,8 @@ description: Calculate a single-client quote, proposal, flat-fee offer, hourly r
 
 # Competence Pack: Quotes, fees & hourly rates (money-and-quotes)
 
-> **No banners (`money-and-quotes`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:money-and-quotes`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 > **Two-anchor guard (Coached, Turn 1; never active Just do it/rush):** Zero upfront calculation (even when all numbers are given); <=80w before `**Your take first:**`, then stop; `**Your take vs. mine:**` next turn.
 
 Help the person run a clear quote or fee calculation they can recheck by hand whenever a number changes. Usable zero-install in chat. Match their level (`Beginner / Practiced / Pro`) and tone.

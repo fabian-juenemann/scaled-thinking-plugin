@@ -2,6 +2,8 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { dirname, join } from "node:path";
+import { prepare } from "../code-mode.js";
+import { sha256Hex } from "../store/canonical.js";
 import { commitHandBridgeImport, prepareHandBridgeImport } from "../challenge/record.js";
 import { handleModuleHttp } from "../modules.js";
 import { getAssetsRoot } from "../store/paths.js";
@@ -27,24 +29,45 @@ let listener: Server | null = null;
 let listenerPort = 0;
 let idleStopTimer: NodeJS.Timeout | null = null;
 
-function openBrowser(url: string): void {
+declare const __ST_WORKSHEET_SHA256__: string;
+
+// This page has no session, nonce, listener or callback. Only a fixed worksheet and a locale leave the process.
+export async function openWorksheet({ kind, ...args }: Record<string, unknown>, lang: "de" | "en") {
+  prepare("worksheet", args);
+  const page = new URL("./worksheets.html", import.meta.url);
+  try {
+    if (sha256Hex(readFileSync(page)) !== __ST_WORKSHEET_SHA256__) throw new Error();
+  } catch { throw new Error("worksheet_missing_or_changed"); }
+  page.hash = String(args.topic_id) + "/" + lang;
+  await openBrowser(page.href);
+  return { ok: true, kind, status: "launch_requested", returnsAnswers: false, approved: false };
+}
+
+async function openBrowser(url: string) {
   const urlFile = process.env.SCALED_THINKING_TEST_URL_FILE;
   if (urlFile) {
     mkdirSync(dirname(urlFile), { recursive: true });
     writeFileSync(urlFile, url, "utf8");
     return;
   }
+  let cmd = process.platform === "darwin" ? "open" : "xdg-open";
+  let args = [url];
   if (process.platform === "win32") {
-    const pf = process.env.ProgramFiles || "C:\\Program Files";
-    const pf86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
-    const hasEdge = existsSync(join(pf86, "Microsoft", "Edge", "Application", "msedge.exe")) || existsSync(join(pf, "Microsoft", "Edge", "Application", "msedge.exe"));
-    const lad = process.env.LOCALAPPDATA || "";
-    const fb = !hasEdge ? [join(pf, "Mozilla Firefox", "firefox.exe"), join(pf, "Google", "Chrome", "Application", "chrome.exe"), join(pf86, "Google", "Chrome", "Application", "chrome.exe"), join(pf, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"), ...(lad ? [join(lad, "Google", "Chrome", "Application", "chrome.exe"), join(lad, "BraveSoftware", "Brave-Browser", "Application", "brave.exe"), join(lad, "Mozilla Firefox", "firefox.exe")] : [])].find((p) => existsSync(p)) : undefined;
-    if (fb) { spawn(fb, [url], { detached: true, stdio: "ignore", windowsHide: true }).unref(); return; }
+    const roots = [process.env.ProgramFiles || "C:/Program Files", process.env["ProgramFiles(x86)"] || "C:/Program Files (x86)", process.env.LOCALAPPDATA];
+    const browsers = ["Microsoft/Edge/Application/msedge.exe", "Mozilla Firefox/firefox.exe", "Google/Chrome/Application/chrome.exe", "BraveSoftware/Brave-Browser/Application/brave.exe"];
+    const installed = browsers.flatMap(b => roots.flatMap(d => d ? [join(d, b)] : [])).find(p => existsSync(p));
+    // Keep the system default for HTTP links. File URLs must never pass through a command interpreter.
+    if (url.startsWith("file:")) {
+      if (!installed) throw new Error("open_worksheets_html_manually");
+      cmd = installed;
+    } else if (installed && !installed.endsWith("msedge.exe")) cmd = installed;
+    else { cmd = "cmd.exe"; args = ["/c", "start", "", url]; }
   }
-  const cmd = process.platform === "win32" ? "cmd.exe" : process.platform === "darwin" ? "open" : "xdg-open";
-  const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
-  spawn(cmd, args, { detached: true, stdio: "ignore", windowsHide: true }).unref();
+  await new Promise<void>((resolve, reject) => {
+    const process = spawn(cmd, args, { detached: true, stdio: "ignore", windowsHide: true });
+    process.once("error", () => reject(new Error("browser_launch_failed")));
+    process.once("spawn", () => { process.unref(); resolve(); });
+  });
 }
 
 function readFormBody(req: IncomingMessage): Promise<URLSearchParams> {
@@ -266,7 +289,8 @@ export async function openLocalGate(params: OpenGateParams): Promise<Record<stri
   catch (err: unknown) { scheduleIdleStop(); throw err; }
   sessions.set(session.gate_id, session);
   activeSession = session;
-  openBrowser(`http://127.0.0.1:${port}/${isModuleKind(session.kind) ? `m/${session.kind}` : "g"}/${session.nonce}`);
+  try { await openBrowser(`http://127.0.0.1:${port}/${isModuleKind(session.kind) ? `m/${session.kind}` : "g"}/${session.nonce}`); }
+  catch (error) { expireSession(session); throw error; }
   const effectiveWait = typeof wait_ms === "number"
     ? Math.min(Math.max(wait_ms, 0), MAX_POLL_WAIT_MS)
     : (process.env.SCALED_THINKING_TEST_URL_FILE ? 0 : MAX_POLL_WAIT_MS);

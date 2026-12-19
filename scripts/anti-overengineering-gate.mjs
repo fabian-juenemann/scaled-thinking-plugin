@@ -192,7 +192,16 @@ function collectKnownKinds() {
   return kinds;
 }
 
+function checkInstructionPath(rel, violations) {
+  if (/\.[a-z]{2,3}(?:[-_][a-z0-9]{2,8})*\.md$/i.test(rel)) {
+    violations.push('LOCALIZED_INSTRUCTION: "' + rel + '" must use one English source. The assistant matches the user language.');
+  }
+}
+
 function checkSkills(violations) {
+  for (const dir of ["skills", "packs", "cards"]) {
+    for (const file of walk(join(ROOT, dir))) checkInstructionPath(relative(ROOT, file), violations);
+  }
   const skillsDir = join(ROOT, "skills");
   if (!existsSync(skillsDir)) return;
   const dirs = readdirSync(skillsDir).filter((d) => statSync(join(skillsDir, d)).isDirectory());
@@ -217,99 +226,75 @@ function checkSkills(violations) {
     }
     const dir = join(skillsDir, slug);
     const enFile = join(dir, "SKILL.md");
-    const deFile = join(dir, "SKILL.de.md");
     if (!existsSync(enFile)) {
-      violations.push(`SKILL_MISSING_EN: skills/${slug}/SKILL.md is missing.`);
+      violations.push('SKILL_MISSING_EN: skills/' + slug + '/SKILL.md is missing.');
       continue;
     }
-    if (!existsSync(deFile)) {
-      violations.push(`SKILL_MISSING_DE: skills/${slug}/SKILL.de.md is missing (bilingual parity).`);
+    const rel = relative(ROOT, enFile).replace(/\\/g, "/");
+    const raw = readFileSync(enFile, "utf8");
+    if (INVISIBLE_BIDI_RE.test(raw) || raw.indexOf("\uFEFF", 1) !== -1) {
+      violations.push(`SKILL_INVISIBLE_CHAR: "${rel}" contains invisible bidi or control characters.`);
+    }
+    checkPromoAndRce(rel, raw, violations);
+    const lineCount = raw.split(/\r?\n/).length;
+    if (lineCount > 60) violations.push(`SKILL_TOO_LONG: "${rel}" has ${lineCount} lines (limit: 60).`);
+    const maxChars = 5500;
+    if (raw.length > maxChars) {
+      violations.push(`SKILL_TOO_BIG: "${rel}" has ${raw.length} chars (limit: ${maxChars}).`);
+    }
+    const p = parseFrontmatter(raw);
+    if (!p) {
+      violations.push(`SKILL_NO_FRONTMATTER: "${rel}" has no valid YAML frontmatter.`);
       continue;
     }
-
-    const parsed = {};
-    for (const [lang, file] of [["en", enFile], ["de", deFile]]) {
-      const rel = relative(ROOT, file).replace(/\\/g, "/");
-      const raw = readFileSync(file, "utf8");
-      if (INVISIBLE_BIDI_RE.test(raw) || raw.indexOf("\uFEFF", 1) !== -1) {
-        violations.push(`SKILL_INVISIBLE_CHAR: "${rel}" contains invisible bidi or control characters.`);
+    const maxLineW = 260;
+    const wideLine = p.body.split(/\r?\n/).find((l) => l.length > maxLineW);
+    if (wideLine) {
+      violations.push(`SKILL_LINE_TOO_WIDE: "${rel}" contains a body line of ${wideLine.length} chars (limit: ${maxLineW}).`);
+    }
+    for (const k of Object.keys(p.fm)) {
+      if (!allowedFmKeys.has(k)) {
+        violations.push(`SKILL_NONPORTABLE_KEY: "${rel}" uses non-portable frontmatter key "${k}".`);
       }
-      checkPromoAndRce(rel, raw, violations);
-      const lineCount = raw.split(/\r?\n/).length;
-      if (lineCount > 60) violations.push(`SKILL_TOO_LONG: "${rel}" has ${lineCount} lines (limit: 60).`);
-      const maxChars = lang === "en" ? 5500 : 6500;
-      if (raw.length > maxChars) {
-        violations.push(`SKILL_TOO_BIG: "${rel}" has ${raw.length} chars (limit: ${maxChars}).`);
+    }
+    checkYamlFrontmatterSafety(rel, p.fm, violations);
+    if (p.fm.name !== slug) {
+      violations.push(`SKILL_NAME_MISMATCH: "${rel}" name="${p.fm.name}" does not match folder "${slug}".`);
+    }
+    const desc = p.fm.description || "";
+    if (desc.length < 60 || desc.length > 1024) {
+      violations.push(`SKILL_DESC_LENGTH: "${rel}" description has ${desc.length} chars (60..1024).`);
+    }
+    if (DESC_JARGON_RE.test(desc)) {
+      violations.push(`SKILL_DESC_JARGON: "${rel}" description contains internal technical jargon.`);
+    }
+    const hasPos = /\bUse when\b/i.test(desc);
+    const hasNeg = /\bNot for\b/i.test(desc);
+    if (!hasPos || !hasNeg) {
+      violations.push(`SKILL_MISSING_TRIGGERS: "${rel}" description needs both positive and negative triggers.`);
+    }
+    for (const m of desc.matchAll(/\(use\s+([a-z0-9-]+)\)/gi)) {
+      if (!validSlugs.has(m[1])) {
+        violations.push(`SKILL_UNKNOWN_SLUG_REF: "${rel}" refers to unknown skill "${m[1]}".`);
       }
-      const p = parseFrontmatter(raw);
-      if (!p) {
-        violations.push(`SKILL_NO_FRONTMATTER: "${rel}" has no valid YAML frontmatter.`);
-        continue;
-      }
-      const maxLineW = lang === "en" ? 260 : 300;
-      const wideLine = p.body.split(/\r?\n/).find((l) => l.length > maxLineW);
-      if (wideLine) {
-        violations.push(`SKILL_LINE_TOO_WIDE: "${rel}" contains a body line of ${wideLine.length} chars (limit: ${maxLineW}).`);
-      }
-      parsed[lang] = p;
-      for (const k of Object.keys(p.fm)) {
-        if (!allowedFmKeys.has(k)) {
-          violations.push(`SKILL_NONPORTABLE_KEY: "${rel}" uses non-portable frontmatter key "${k}".`);
-        }
-      }
-      checkYamlFrontmatterSafety(rel, p.fm, violations);
-      if (p.fm.name !== slug) {
-        violations.push(`SKILL_NAME_MISMATCH: "${rel}" name="${p.fm.name}" does not match folder "${slug}".`);
-      }
-      const desc = p.fm.description || "";
-      if (desc.length < 60 || desc.length > 1024) {
-        violations.push(`SKILL_DESC_LENGTH: "${rel}" description has ${desc.length} chars (60..1024).`);
-      }
-      if (DESC_JARGON_RE.test(desc)) {
-        violations.push(`SKILL_DESC_JARGON: "${rel}" description contains internal technical jargon.`);
-      }
-      const hasPos = lang === "en" ? /\bUse when\b/i.test(desc) : /\bNutze wenn\b/i.test(desc);
-      const hasNeg = lang === "en" ? /\bNot for\b/i.test(desc) : /\bNicht für\b/i.test(desc);
-      if (!hasPos || !hasNeg) {
-        violations.push(`SKILL_MISSING_TRIGGERS: "${rel}" description needs both positive and negative triggers.`);
-      }
-      for (const m of desc.matchAll(/\((?:use|nutze)\s+([a-z0-9-]+)\)/gi)) {
-        if (!validSlugs.has(m[1])) {
-          violations.push(`SKILL_UNKNOWN_SLUG_REF: "${rel}" refers to unknown skill "${m[1]}".`);
-        }
-      }
-      if (knownKinds.size > 0) {
-        for (const m of p.body.matchAll(/\bkind="([a-z][a-z0-9_]+)"/g)) {
-          if (!knownKinds.has(m[1])) {
-            violations.push(`SKILL_UNKNOWN_KIND: "${rel}" references unknown kind="${m[1]}".`);
-          }
-        }
-      }
-      for (const m of p.body.matchAll(/\]\((references\/[^)\s]+)\)/g)) {
-        const refPath = join(dir, m[1]);
-        if (!existsSync(refPath)) {
-          violations.push(`SKILL_BROKEN_REF: "${rel}" links to missing file "${m[1]}".`);
+    }
+    if (knownKinds.size > 0) {
+      for (const m of p.body.matchAll(/\bkind="([a-z][a-z0-9_]+)"/g)) {
+        if (!knownKinds.has(m[1])) {
+          violations.push(`SKILL_UNKNOWN_KIND: "${rel}" references unknown kind="${m[1]}".`);
         }
       }
     }
-
-    if (parsed.en && parsed.de) {
-      const enH2 = (parsed.en.body.match(/^##\s+/gm) || []).length;
-      const deH2 = (parsed.de.body.match(/^##\s+/gm) || []).length;
-      if (enH2 !== deH2) {
-        violations.push(`SKILL_PARITY_HEADINGS: skills/${slug} has ${enH2} EN vs. ${deH2} DE ## sections.`);
-      }
-      const enTools = extractMcpToolTokens(parsed.en.body).join(",");
-      const deTools = extractMcpToolTokens(parsed.de.body).join(",");
-      if (enTools !== deTools) {
-        violations.push(`SKILL_PARITY_TOOLS: skills/${slug} tool references differ (EN: [${enTools}] vs DE: [${deTools}]).`);
+    for (const m of p.body.matchAll(/\]\((references\/[^)\s]+)\)/g)) {
+      const refPath = join(dir, m[1]);
+      if (!existsSync(refPath)) {
+        violations.push(`SKILL_BROKEN_REF: "${rel}" links to missing file "${m[1]}".`);
       }
     }
 
     const refsDir = join(dir, "references");
-    if (existsSync(refsDir) && parsed.en && parsed.de) {
+    if (existsSync(refsDir)) {
       const refFiles = walk(refsDir);
-      const refSet = new Set(refFiles.map((f) => relative(dir, f).replace(/\\/g, "/")));
       for (const refFile of refFiles) {
         const relRef = relative(dir, refFile).replace(/\\/g, "/");
         const refRaw = readFileSync(refFile, "utf8");
@@ -321,25 +306,8 @@ function checkSkills(violations) {
         if (refTools.length > 0 || /\bkind="/.test(refRaw)) {
           violations.push(`SKILL_REF_NO_TOOLS: skills/${slug}/${relRef} must not contain MCP tool calls or kind=.`);
         }
-        const baseRef = relRef.replace(/\.de\.md$/, ".md");
-        if (!parsed.en.body.includes(baseRef) || !parsed.de.body.includes(baseRef)) {
-          violations.push(`SKILL_ORPHAN_REF: skills/${slug}/${relRef} must be linked in both SKILL.md and SKILL.de.md.`);
-        }
-        if (relRef.endsWith(".de.md")) {
-          if (!refSet.has(baseRef)) {
-            violations.push(`SKILL_REF_PARITY: skills/${slug}/${relRef} has no EN counterpart ${baseRef}.`);
-          }
-        } else if (relRef.endsWith(".md")) {
-          const deRef = relRef.replace(/\.md$/, ".de.md");
-          if (!refSet.has(deRef)) {
-            violations.push(`SKILL_REF_PARITY: skills/${slug}/${relRef} has no DE counterpart ${deRef}.`);
-          } else {
-            const enH2 = (refRaw.match(/^##\s+/gm) || []).length;
-            const deH2 = (readFileSync(join(dir, deRef), "utf8").match(/^##\s+/gm) || []).length;
-            if (enH2 !== deH2) {
-              violations.push(`SKILL_REF_PARITY: skills/${slug}/${relRef} has ${enH2} EN vs. ${deH2} DE ## sections.`);
-            }
-          }
+        if (!p.body.includes(relRef)) {
+          violations.push('SKILL_ORPHAN_REF: skills/' + slug + '/' + relRef + ' must be linked in SKILL.md.');
         }
       }
     }
@@ -347,10 +315,8 @@ function checkSkills(violations) {
   const cardsDir = join(ROOT, "cards");
   if (existsSync(cardsDir)) {
     const cardFiles = walk(cardsDir);
-    const cardSet = new Set(cardFiles.map((f) => relative(cardsDir, f).replace(/\\/g, "/")));
     for (const cardFile of cardFiles) {
       const rel = relative(ROOT, cardFile).replace(/\\/g, "/");
-      const relCard = relative(cardsDir, cardFile).replace(/\\/g, "/");
       const raw = readFileSync(cardFile, "utf8");
       if (INVISIBLE_BIDI_RE.test(raw) || raw.indexOf("\uFEFF", 1) !== -1) {
         violations.push(`SKILL_INVISIBLE_CHAR: "${rel}" contains invisible characters.`);
@@ -358,19 +324,6 @@ function checkSkills(violations) {
       checkPromoAndRce(rel, raw, violations);
       if (extractMcpToolTokens(raw).length > 0 || /\bkind="/.test(raw)) {
         violations.push(`SKILL_REF_NO_TOOLS: "${rel}" must not contain MCP tool calls or kind=.`);
-      }
-      if (relCard.endsWith(".de.md")) {
-        const enCard = relCard.replace(/\.de\.md$/, ".md");
-        if (!cardSet.has(enCard)) violations.push(`CARD_PARITY: "${rel}" has no EN counterpart cards/${enCard}.`);
-      } else if (relCard.endsWith(".md")) {
-        const deCard = relCard.replace(/\.md$/, ".de.md");
-        if (!cardSet.has(deCard)) {
-          violations.push(`CARD_PARITY: "${rel}" has no DE counterpart cards/${deCard}.`);
-        } else {
-          const enH2 = (raw.match(/^##\s+/gm) || []).length;
-          const deH2 = (readFileSync(join(cardsDir, deCard), "utf8").match(/^##\s+/gm) || []).length;
-          if (enH2 !== deH2) violations.push(`CARD_PARITY: "${rel}" has ${enH2} EN vs. ${deH2} DE ## sections.`);
-        }
       }
     }
   }
@@ -384,7 +337,7 @@ function checkPacks(violations) {
     violations.push(`TOO_MANY_PACKS: ${dirs.length} competence packs found (limit: 16).`);
   }
   const allowedFmKeys = new Set(["name", "label", "description"]);
-  const allowedFiles = new Set(["PACK.md", "PACK.de.md"]);
+  const allowedFiles = new Set(["PACK.md"]);
 
   for (const slug of dirs) {
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 64) {
@@ -394,55 +347,46 @@ function checkPacks(violations) {
     for (const full of walk(dir)) {
       const relInPack = relative(dir, full).replace(/\\/g, "/");
       if (!allowedFiles.has(relInPack)) {
-        violations.push(`PACK_NON_DECLARATIVE_FILE: "packs/${slug}/${relInPack}" is not allowed (only PACK.md and PACK.de.md, 0 code).`);
+        violations.push(`PACK_NON_DECLARATIVE_FILE: "packs/${slug}/${relInPack}" is not allowed (only PACK.md, 0 code).`);
       }
     }
     const enFile = join(dir, "PACK.md");
-    const deFile = join(dir, "PACK.de.md");
-    if (!existsSync(enFile)) { violations.push(`PACK_MISSING_EN: packs/${slug}/PACK.md is missing.`); continue; }
-    if (!existsSync(deFile)) { violations.push(`PACK_MISSING_DE: packs/${slug}/PACK.de.md is missing (bilingual parity).`); continue; }
-
-    const parsed = {};
-    for (const [lang, file] of [["en", enFile], ["de", deFile]]) {
-      const rel = relative(ROOT, file).replace(/\\/g, "/");
-      const raw = readFileSync(file, "utf8");
-      if (INVISIBLE_BIDI_RE.test(raw) || raw.indexOf("\uFEFF", 1) !== -1) {
-        violations.push(`PACK_INVISIBLE_CHAR: "${rel}" contains invisible bidi or control characters.`);
-      }
-      checkPromoAndRce(rel, raw, violations);
-      const lineCount = raw.split(/\r?\n/).length;
-      if (lineCount > 65) violations.push(`PACK_TOO_LONG: "${rel}" has ${lineCount} lines (limit: 65).`);
-      const maxChars = lang === "en" ? 5500 : 6500;
-      if (raw.length > maxChars) violations.push(`PACK_TOO_BIG: "${rel}" has ${raw.length} chars (limit: ${maxChars}).`);
-      const p = parseFrontmatter(raw);
-      if (!p) { violations.push(`PACK_NO_FRONTMATTER: "${rel}" has no valid YAML frontmatter.`); continue; }
-      const maxLineW = lang === "en" ? 260 : 300;
-      const wideLine = p.body.split(/\r?\n/).find((l) => l.length > maxLineW);
-      if (wideLine) violations.push(`PACK_LINE_TOO_WIDE: "${rel}" has a body line of ${wideLine.length} chars (limit: ${maxLineW}).`);
-      parsed[lang] = p;
-      for (const k of Object.keys(p.fm)) {
-        if (!allowedFmKeys.has(k)) violations.push(`PACK_NONPORTABLE_KEY: "${rel}" uses disallowed frontmatter key "${k}".`);
-      }
-      checkYamlFrontmatterSafety(rel, p.fm, violations);
-      if (p.fm.name !== slug) violations.push(`PACK_NAME_MISMATCH: "${rel}" name="${p.fm.name}" does not match folder "${slug}".`);
-      if (!p.fm.label || p.fm.label.length < 3 || p.fm.label.length > 60) {
-        violations.push(`PACK_BAD_LABEL: "${rel}" needs a clear label (3..60 chars).`);
-      }
-      const desc = p.fm.description || "";
-      if (desc.length < 60 || desc.length > 1024) violations.push(`PACK_DESC_LENGTH: "${rel}" description has ${desc.length} chars (60..1024).`);
-      if (DESC_JARGON_RE.test(desc)) violations.push(`PACK_DESC_JARGON: "${rel}" description contains technical jargon.`);
-      const hasPos = lang === "en" ? /\bUse when\b/i.test(desc) : /\bNutze wenn\b/i.test(desc);
-      const hasNeg = lang === "en" ? /\bNot for\b/i.test(desc) : /\bNicht für\b/i.test(desc);
-      if (!hasPos || !hasNeg) violations.push(`PACK_MISSING_TRIGGERS: "${rel}" needs both positive and negative triggers.`);
-      const packTools = extractMcpToolTokens(p.body);
-      if (packTools.length > 0 || /\bkind="/.test(p.body)) {
-        violations.push(`PACK_NO_MCP_TOOLS: "${rel}" must not contain raw MCP tool calls (declarative only).`);
-      }
+    if (!existsSync(enFile)) {
+      violations.push('PACK_MISSING_EN: packs/' + slug + '/PACK.md is missing.');
+      continue;
     }
-    if (parsed.en && parsed.de) {
-      const enH2 = (parsed.en.body.match(/^##\s+/gm) || []).length;
-      const deH2 = (parsed.de.body.match(/^##\s+/gm) || []).length;
-      if (enH2 !== deH2) violations.push(`PACK_PARITY_HEADINGS: packs/${slug} has ${enH2} EN vs. ${deH2} DE ## sections.`);
+    const rel = relative(ROOT, enFile).replace(/\\/g, "/");
+    const raw = readFileSync(enFile, "utf8");
+    if (INVISIBLE_BIDI_RE.test(raw) || raw.indexOf("\uFEFF", 1) !== -1) {
+      violations.push(`PACK_INVISIBLE_CHAR: "${rel}" contains invisible bidi or control characters.`);
+    }
+    checkPromoAndRce(rel, raw, violations);
+    const lineCount = raw.split(/\r?\n/).length;
+    if (lineCount > 65) violations.push(`PACK_TOO_LONG: "${rel}" has ${lineCount} lines (limit: 65).`);
+    const maxChars = 5500;
+    if (raw.length > maxChars) violations.push(`PACK_TOO_BIG: "${rel}" has ${raw.length} chars (limit: ${maxChars}).`);
+    const p = parseFrontmatter(raw);
+    if (!p) { violations.push(`PACK_NO_FRONTMATTER: "${rel}" has no valid YAML frontmatter.`); continue; }
+    const maxLineW = 260;
+    const wideLine = p.body.split(/\r?\n/).find((l) => l.length > maxLineW);
+    if (wideLine) violations.push(`PACK_LINE_TOO_WIDE: "${rel}" has a body line of ${wideLine.length} chars (limit: ${maxLineW}).`);
+    for (const k of Object.keys(p.fm)) {
+      if (!allowedFmKeys.has(k)) violations.push(`PACK_NONPORTABLE_KEY: "${rel}" uses disallowed frontmatter key "${k}".`);
+    }
+    checkYamlFrontmatterSafety(rel, p.fm, violations);
+    if (p.fm.name !== slug) violations.push(`PACK_NAME_MISMATCH: "${rel}" name="${p.fm.name}" does not match folder "${slug}".`);
+    if (!p.fm.label || p.fm.label.length < 3 || p.fm.label.length > 60) {
+      violations.push(`PACK_BAD_LABEL: "${rel}" needs a clear label (3..60 chars).`);
+    }
+    const desc = p.fm.description || "";
+    if (desc.length < 60 || desc.length > 1024) violations.push(`PACK_DESC_LENGTH: "${rel}" description has ${desc.length} chars (60..1024).`);
+    if (DESC_JARGON_RE.test(desc)) violations.push(`PACK_DESC_JARGON: "${rel}" description contains technical jargon.`);
+    const hasPos = /\bUse when\b/i.test(desc);
+    const hasNeg = /\bNot for\b/i.test(desc);
+    if (!hasPos || !hasNeg) violations.push(`PACK_MISSING_TRIGGERS: "${rel}" needs both positive and negative triggers.`);
+    const packTools = extractMcpToolTokens(p.body);
+    if (packTools.length > 0 || /\bkind="/.test(p.body)) {
+      violations.push(`PACK_NO_MCP_TOOLS: "${rel}" must not contain raw MCP tool calls (declarative only).`);
     }
   }
 }
@@ -534,13 +478,9 @@ function checkModulesAndOss(violations) {
 }
 
 function checkPluginZips(violations) {
-  for (const lang of ["de", "en"]) {
-    const zipPath = join(ROOT, "dist", `scaled-thinking-skills-${lang}.zip`);
-    if (!existsSync(zipPath)) continue;
-    const raw = readFileSync(zipPath);
-    if (raw.includes(Buffer.from("mcp.json", "utf8"))) {
-      violations.push(`PLUGIN_ZIP_CONTAINS_MCP: dist/scaled-thinking-skills-${lang}.zip must not contain mcp.json.`);
-    }
+  const zipPath = join(ROOT, "dist", "scaled-thinking-skills-en.zip");
+  if (existsSync(zipPath) && readFileSync(zipPath).includes(Buffer.from("mcp.json", "utf8"))) {
+    violations.push("PLUGIN_ZIP_CONTAINS_MCP: dist/scaled-thinking-skills-en.zip must not contain mcp.json.");
   }
 }
 
@@ -708,9 +648,10 @@ function runClaudeHook() {
       checkCodeContent(rel, candidateContent, "2a", violations, true, modMatch[1]);
     }
     if ((rel.startsWith("packs/") || rel.startsWith("skills/") || rel.startsWith("cards/")) && candidateContent) {
+      checkInstructionPath(rel, violations);
       checkPromoAndRce(rel, candidateContent, violations);
     }
-    if (/^skills\/[^/]+\/SKILL(?:\.de)?\.md$/.test(rel) && typeof input.content === "string") {
+    if (/^skills\/[^/]+\/SKILL\.md$/.test(rel) && typeof input.content === "string") {
       const p = parseFrontmatter(input.content);
       if (!p) {
         violations.push(`SKILL_NO_FRONTMATTER: "${rel}" has no valid YAML frontmatter.`);

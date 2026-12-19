@@ -1,3 +1,4 @@
+import pkg from "../../package.json" with { type: "json" };
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { canonicalJson, sha256Hex } from "../store/canonical.js";
@@ -68,7 +69,7 @@ function asClient(raw: unknown): SupportedClient {
 }
 
 function buildReleaseManifest(flags: Record<string, string | boolean>): Record<string, unknown> {
-  const version = typeof flags.version === "string" ? flags.version : "1.0.0";
+  const version = typeof flags.version === "string" ? flags.version : pkg.version;
   const commit = String(flags.commit || "0".repeat(40));
   const zipPath = flags.zip ? resolve(String(flags.zip)) : "";
   const mcpbPath = flags.mcpb ? resolve(String(flags.mcpb)) : "";
@@ -103,7 +104,7 @@ async function main(): Promise<void> {
   const flags = parseFlags(rest);
   const jsonMode = Boolean(flags.json);
   const str = (k: string): string | undefined => (typeof flags[k] === "string" ? (flags[k] as string) : undefined);
-  const planOpts = () => ({ client: asClient(flags.client), version: str("version") ?? "1.0.0", nodePath: str("node"), configPath: str("config"), sourceDir: str("source"), task: str("task") });
+  const planOpts = () => ({ client: asClient(flags.client), version: str("version") ?? pkg.version, nodePath: str("node"), configPath: str("config"), sourceDir: str("source"), task: str("task") });
 
   try {
     if (cmd === "plan") return printResult(jsonMode, "[AGENT]", buildInstallPlan(planOpts()));

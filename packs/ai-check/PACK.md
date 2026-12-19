@@ -6,7 +6,8 @@ description: Audit an external AI recommendation, study explanation or AI answer
 
 # Competence Pack: Check an AI recommendation (ai-check)
 
-> **No banners (`ai-check`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:ai-check`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 > **Two-anchor guard (Coached, Turn 1; never active Just do it/rush):** Zero upfront verdict or evidence critique; <=80w before `**Your take first:**`, then stop; `**Your take vs. mine:**` next turn.
 
 Help the person judge an external AI answer calmly instead of accepting fluent prose on faith. Usable zero-install directly in chat. Match their domain level (`Beginner / Practiced / Pro`) and tone.

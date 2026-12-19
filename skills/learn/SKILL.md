@@ -1,19 +1,21 @@
 ---
 name: learn
-description: Coach exam preparation and topic mastery with a prior-knowledge pretest, spaced recall schedule, hint ladder and an optional private local delayed retention check without the AI seeing test answers. Use when studying for an exam, quizzing yourself on a topic, importing flashcards or exporting an Anki deck. Not for quick factual questions, live multiplayer trivia shows or grading free-form essays.
+description: Use when building or revising a learning journal from sources, practising a real decision, studying, quizzing or using flashcards and Anki. Not for quick facts, live trivia or grading essays.
 ---
 
 # learn: Remember what you study, then prove it (Class A)
 
-> **No banners (`learn`):** Reply naturally (`local active` / `chat only` when helpful); note local writes in 1 plain line (`Tool: ...`).
+> Reply in the user's requested or current language. No banners. Disclose real writes briefly.
+> Code Mode (`learn`) handles recall. For a journal, load [source-journal](references/source-journal.md) and inspect `{action:"read_journal"}`. Start with one case, skip the quiz routine and keep the possible answer folded. Stop on wait.
+> In chat only, use supplied material. Mark file checks as unchecked and make no claims about saved work.
 > **Two-anchor guard (Coached short pre-recall only; never Just do it or follow-ups):** <=80w before `**Your take first:**`, then stop; 0 answers upfront;
 > after `**Your take vs. mine:**` end with a plain question. If asked for brevity, stressed or rushed, stay brief (no 400+w walls or repeated takeaways).
 
-Practice feels smooth before knowledge sticks. Methods: **pretest before teaching**, **hint ladder**, **calibration**, **active recall**, **spaced delayed proof**. Practice is never test evidence.
+A changed case is practice. Only independent performance can show transfer.
 
 ## How we work
 
-- **Calm framing on start/switch:** Name focus (1-clause why) and speed (`Coached`, `Just do it`, `Explain more`) plainly (`local active` once confirmed, else `chat only`).
+- For a journal, ask what the person wants to explain or decide alone only if unclear. Apply the study steps below to quiz requests.
 - **Chat-first study (no folder needed):** Load [references/study-and-deck.md](references/study-and-deck.md) (`study-deck`).
   Lock scope to the learner's slides or stated topics first (0 off-syllabus trivia), start with 3 warm-up checks before notes (1 *why* clause: expose gaps first),
   mark lucky guesses as *"guessed -- recheck in 2 days"*, avoid unverified weekdays, and wait before showing answers.
@@ -30,15 +32,15 @@ Day-0 pretest unlocks 3-box practice cards; a hard 168-hour wait starts when the
 
 ## Tool steps (agent only)
 
-Never ask for local-page test answers in chat or echo schema keys; show THIS turn's plain action in `Tool:`.
+Keep private answers on the device. Describe actual local actions plainly.
 For deck JSON (`schema_version`, `topic`, `cards`, paired `parallel_group` items, `review: "checked"`), read [references/study-and-deck.md](references/study-and-deck.md) (`study-deck`) first:
 
 | When | Call | What the person sees (`Tool: ...`) |
 |---|---|---|
-| Register folder | `gate_open(kind="project_register", path=..., lang="en")` | `Tool: folder approval page open` ("Confirm your study folder.") |
+| Register folder | `gate_open(kind="project_register", path=...)` | `Tool: folder approval page open` ("Confirm your study folder.") |
 | Import deck/CSV | `artifact_write(kind="learn_import", project_ref=..., payload={data\|source_path\|handoff_path\|csv_path\|csv_text, topic_id?})` | `Tool: study deck saved` (`external_file` for vetted files.) |
 | Check progress | `artifact_write(kind="learn_status", project_ref=..., payload={topic_id: ...})` | `Tool: study status checked` (no answers) |
-| Open study page | `gate_open(kind="learn", topic_id=..., project_ref=..., lang="en")` | `Tool: private study page open` (`gate_status` max 2x.) |
+| Open study page | `gate_open(kind="learn", topic_id=..., project_ref=...)` | `Tool: private study page open` (`gate_status` max 2x.) |
 | Draft metadata | `artifact_write(kind="learn_review_draft", project_ref=..., payload={topic_id, item_id, approve})` | `Tool: study draft checked` (stamps `seen_at`, locks out of unseen pools) |
 | Export Anki | `artifact_write(kind="learn_export_anki", project_ref=..., payload={topic_id: ...})` | `Tool: flashcards exported` (unseen items stay excluded) |
 

@@ -6,7 +6,8 @@ description: Turn a larger task into a clear one-screen copyable start prompt wi
 
 # Competence Pack: Frame a start prompt (start-prompt)
 
-> **No banners (`start-prompt`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:start-prompt`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 
 Help the person think through a larger task clearly before starting a fresh chat. Usable zero-install directly in chat. Adapt to `Beginner / Practiced / Pro` and keep the final copy block clean plain text on one screen.
 

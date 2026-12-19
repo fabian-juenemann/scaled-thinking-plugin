@@ -97,6 +97,10 @@ const manifestBuf = Buffer.from(JSON.stringify(manifestObj, null, 2) + "\n", "ut
 
 const entries = [
   { name: "manifest.json", data: manifestBuf },
+  { name: "CODE-MODE.md", data: readFileSync(join(ROOT, "CODE-MODE.md")) },
+  { name: "code-mode.mjs", data: readFileSync(join(DIST, "code-mode.mjs")) },
+  { name: "worksheets.html", data: readFileSync(join(DIST, "worksheets.html")) },
+  { name: "code-mode.d.mts", data: readFileSync(join(DIST, "code-mode.d.mts")) },
   { name: "server.mjs", data: readFileSync(serverPath) },
 ];
 for (const doc of ["LICENSE", "LICENSE-CC-BY-4.0", "NOTICE"]) {
@@ -115,7 +119,7 @@ if (existsSync(toolsDir)) {
 for (const folder of ["assets", "ui", "skills", "packs", "cards", "contracts", "examples"]) {
   for (const full of walkFiles(join(ROOT, folder))) {
     const rel = relative(ROOT, full).replace(/\\/g, "/");
-    if (rel.endsWith("social-preview.jpg")) continue;
+    if (rel.endsWith("social-preview.jpg") || /^ui\/(?:worksheet|journal|i18n\/(?:worksheets|journal)\.json)/.test(rel)) continue;
     entries.push({ name: rel, data: readFileSync(full) });
   }
 }

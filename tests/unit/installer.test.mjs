@@ -1,4 +1,5 @@
 import test from "node:test";
+import { verifyCodeMode } from "../code-mode-probe.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { spawn, spawnSync } from "node:child_process";
@@ -9,6 +10,22 @@ import { join, resolve } from "node:path";
 const ROOT = resolve(import.meta.dirname, "..", "..");
 const DIST = join(ROOT, "dist");
 const INSTALL_CLI = join(DIST, "install.mjs");
+
+// Managed Windows runners may deny Win32_Process queries. In that case the
+// uninstaller must leave the child alive. Still test all of the config edits.
+async function checkOwnedChild(t, child, stopped) {
+  const denied = process.platform === "win32" && spawnSync("powershell.exe", [
+    "-NoProfile", "-NonInteractive", "-Command",
+    'try { $null = Get-CimInstance Win32_Process -Filter "ProcessId=$PID" -ErrorAction Stop } catch { if ($_.FullyQualifiedErrorId -match "0x80041003") { exit 77 } else { throw } }',
+  ], { windowsHide: true, timeout: 5000 }).status === 77;
+  if (denied) {
+    assert.equal(stopped.includes(child.pid), false, "never stop an unverifiable PID");
+    assert.doesNotThrow(() => process.kill(child.pid, 0), "unverifiable child must still be alive");
+  }
+  await t.test("uninstall stops its identified running server", { skip: denied && "Win32_Process access denied, fail-closed behavior verified" }, () => {
+    assert.ok(stopped.includes(child.pid), "uninstall must stop its verified child");
+  });
+}
 
 function runCli(args, env) {
   return spawnSync(process.execPath, [INSTALL_CLI, ...args], {
@@ -51,6 +68,9 @@ test("installer lifecycle on Codex TOML preserves foreign entries across plan, a
       { SCALED_THINKING_STATE_DIR: stateDir }
     );
     assert.equal(applyRes.status, 0, applyRes.stderr);
+    for (const file of ["CODE-MODE.md", "code-mode.mjs", "code-mode.d.mts", "worksheets.html"]) {
+      assert.deepEqual(readFileSync(join(stateDir, "app", "v0.1.0", file)), readFileSync(join(DIST, file)));
+    }
     const afterApplyToml = readFileSync(codexCfg, "utf8");
     assert.match(afterApplyToml, /\[mcp_servers\.foreign_tool\]/);
     assert.match(afterApplyToml, /\[mcp_servers\.scaled-thinking\]/);
@@ -108,7 +128,7 @@ test("installer lifecycle on Codex TOML preserves foreign entries across plan, a
   }
 });
 
-test("installer JSON adapter (Antigravity / Cursor / Claude Code) preserves foreign entries (DF-10) and stops own server on uninstall", async () => {
+test("installer JSON adapter (Antigravity / Cursor / Claude Code) preserves foreign entries (DF-10) and stops own server on uninstall", async (t) => {
   const base = mkdtempSync(join(tmpdir(), "st-inst-json-"));
   const stateDir = join(base, "state-root");
   const jsonCfg = join(base, "mcp_config.json");
@@ -159,6 +179,7 @@ test("installer JSON adapter (Antigravity / Cursor / Claude Code) preserves fore
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,
     });
+    t.after(() => { if (running.exitCode === null) running.kill(); });
     await new Promise((r) => setTimeout(r, 300));
 
     const unRes = runCli(["uninstall", "--client", "antigravity", "--config", jsonCfg, "--json"], {
@@ -166,7 +187,7 @@ test("installer JSON adapter (Antigravity / Cursor / Claude Code) preserves fore
     });
     assert.equal(unRes.status, 0, unRes.stderr);
     const unData = JSON.parse(unRes.stdout);
-    assert.ok(unData.stopped_pids.includes(running.pid), "uninstall must stop own running server process");
+    await checkOwnedChild(t, running, unData.stopped_pids);
 
     const afterUn = JSON.parse(readFileSync(jsonCfg, "utf8"));
     assert.ok(afterUn.mcpServers.existing_server);
@@ -271,7 +292,7 @@ test("installer handles --client=value syntax, UTF-8 BOM JSON, Codex multiline T
   }
 });
 
-test("Branch 4 staging install flow, same-path apply skip, schema check before mutations, and full-path PID safety", async () => {
+test("Branch 4 staging install flow, same-path apply skip, schema check before mutations, and full-path PID safety", async (t) => {
   const base = mkdtempSync(join(tmpdir(), "st-inst-branch4-"));
   const stateDir = join(base, "state-root");
   const staging = join(base, "staging-v0.1.0");
@@ -379,7 +400,11 @@ test("Branch 4 staging install flow, same-path apply skip, schema check before m
 
     // 4. Uninstall MUST NOT kill an unrelated "server.mjs" OR a live `node --run=build <launcher.mjs>` process
     await new Promise((r) => setTimeout(r, 250));
-    writeFileSync(join(stateDir, "state", "server-pids.json"), JSON.stringify([foreignProc.pid, runFlagProc.pid]) + "\n", "utf8");
+    // Check before uninstall. A Windows Node --run startup crash must never
+    // be confused with the uninstaller having stopped a foreign process.
+    const unavailable = process.platform === "win32" && runFlagProc.exitCode === 0xc0000409;
+    const foreignPids = unavailable ? [foreignProc.pid] : [foreignProc.pid, runFlagProc.pid];
+    writeFileSync(join(stateDir, "state", "server-pids.json"), JSON.stringify(foreignPids) + "\n", "utf8");
     const unRes = runFrom(
       join(installedVerDir, "install.mjs"),
       ["uninstall", "--client", "antigravity", "--config", cfgPath, "--json"],
@@ -390,7 +415,9 @@ test("Branch 4 staging install flow, same-path apply skip, schema check before m
     assert.equal(stoppedList.includes(foreignProc.pid), false, "must not kill unrelated server.mjs");
     assert.equal(stoppedList.includes(runFlagProc.pid), false, "must not kill live node --run=build process");
     assert.doesNotThrow(() => process.kill(foreignProc.pid, 0), "unrelated server.mjs must still be alive");
-    assert.doesNotThrow(() => process.kill(runFlagProc.pid, 0), "live node --run=build process must still be alive");
+    await t.test("the unrelated node --run=build process survives uninstall", { skip: unavailable && "Node --run crashed at startup (0xc0000409) before uninstall" }, () => {
+      assert.doesNotThrow(() => process.kill(runFlagProc.pid, 0), "live node --run=build process must still be alive");
+    });
 
     // 5. Update & rollback schema compatibility before mutations + same-path update + live umlaut+parens PID stop
     const umlautState = join(base, "Max Müller (test)");
@@ -452,10 +479,7 @@ test("Branch 4 staging install flow, same-path apply skip, schema check before m
         { SCALED_THINKING_STATE_DIR: umlautState }
       );
       assert.equal(uUn.status, 0, uUn.stderr);
-      assert.ok(
-        JSON.parse(uUn.stdout).stopped_pids.includes(umlautProc.pid),
-        `uninstall must stop running server in umlaut+parens path (stdout=${uUn.stdout})`
-      );
+      await checkOwnedChild(t, umlautProc, JSON.parse(uUn.stdout).stopped_pids);
     } finally {
       try { umlautProc.kill(); } catch { /* already stopped */ }
     }
@@ -474,7 +498,7 @@ test("Branch 4 staging install flow, same-path apply skip, schema check before m
   }
 });
 
-test("antigravity default config path uses ~/.gemini/config/mcp_config.json and pack-release builds verified 3-file release", () => {
+test("antigravity default config path uses ~/.gemini/config/mcp_config.json and pack-release builds verified 3-file release", async (t) => {
   const base = mkdtempSync(join(tmpdir(), "st-pack-release-"));
   const stateDir = join(base, "state-root");
   const extractDir = join(base, "unpacked Max Müller");
@@ -510,6 +534,9 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
     const mf = JSON.parse(readFileSync(mfFile, "utf8"));
     assert.equal(mf.schema, "scaled-thinking/manifest/v1");
     assert.equal(mf.version, version);
+    const schema = JSON.parse(readFileSync(join(ROOT, "contracts/manifest.v1.schema.json"), "utf8"));
+    assert.match(mf.version, new RegExp(schema.properties.version.pattern));
+    if (packRes.stdout.includes("Local preview")) assert.equal(mf.release_commit, "0".repeat(40));
     assert.equal(mf.artifacts.release_zip.url, `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.zip`);
     assert.equal(mf.artifacts.mcpb.url, `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v${version}/scaled-thinking-v${version}.mcpb`);
     assert.equal(mf.artifacts.release_zip.sha256, createHash("sha256").update(readFileSync(zipFile)).digest("hex"));
@@ -545,13 +572,15 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
       "assets/logo-light-64.png",
       "assets/logo-dark-64.png",
       "skills/start/SKILL.md",
-      "skills/start/SKILL.de.md",
+      "code-mode.mjs",
+      "worksheets.html",
+      "code-mode.d.mts",
       "skills/project/SKILL.md",
       "skills/secure/SKILL.md",
       "packs/ai-check/PACK.md",
-      "packs/pricing-and-monetization/PACK.de.md",
+      "packs/pricing-and-monetization/PACK.md",
       "cards/prompt-records.md",
-      "cards/present-methods.de.md",
+      "cards/present-methods.md",
       "contracts/manifest.v1.schema.json",
       "examples/competence-hook.mjs",
       "examples/claude-code.settings.json",
@@ -619,6 +648,10 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
     assert.equal(unMcpb.status, 0, unMcpb.stderr);
     const mcpbMf = JSON.parse(readFileSync(join(mcpbExtract, "manifest.json"), "utf8"));
     assert.equal(mcpbMf.version, version);
+    for (const dir of [extractDir, mcpbExtract]) {
+      const probe = await verifyCodeMode(dir);
+      t.diagnostic("Packaged Code Mode " + JSON.stringify(probe));
+    }
     for (const rel of [
       "examples/competence-hook.mjs",
       "examples/claude-code.settings.json",

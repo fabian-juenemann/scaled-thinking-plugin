@@ -1,11 +1,11 @@
-import { cpSync, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { copyAndHashToolBundles, verifyToolBundles } from "../modules.js";
 import { sha256Hex } from "../store/canonical.js";
 import { atomicWriteJson } from "../store/config.js";
 import { assertStateSchemaCompatible } from "../store/lock.js";
-import { getAssetsRoot, getStateRoot, isSameLocalPath } from "../store/paths.js";
-import { assertSameVersionBytes, type InstallReceipt } from "./apply.js";
+import { getStateRoot, isSameLocalPath } from "../store/paths.js";
+import { assertSameVersionBytes, copyPluginAssets, type InstallReceipt } from "./apply.js";
 
 const VERSION_RE = /^v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
@@ -27,7 +27,6 @@ export function runUpdate(input: UpdateInput): { ok: true; active: string; previ
 
   const srcDir = resolve(input.sourceDir);
   const srcServer = join(srcDir, "server.mjs");
-  const srcInstall = join(srcDir, "install.mjs");
   if (!existsSync(srcServer)) throw new Error(`missing_server_bundle: ${srcServer}`);
 
   const actualSha = sha256Hex(readFileSync(srcServer));
@@ -39,20 +38,7 @@ export function runUpdate(input: UpdateInput): { ok: true; active: string; previ
   assertSameVersionBytes(srcServer, destServer, receipt.versions?.[versionTag]);
   mkdirSync(targetDir, { recursive: true });
   if (!isSameLocalPath(srcServer, destServer)) copyFileSync(srcServer, destServer);
-  const destInstall = join(targetDir, "install.mjs");
-  if (existsSync(srcInstall) && !isSameLocalPath(srcInstall, destInstall)) copyFileSync(srcInstall, destInstall);
-
-  const assetsRoot = existsSync(join(srcDir, "ui", "gate.css")) ? srcDir : getAssetsRoot();
-  for (const folder of ["assets", "ui", "skills", "packs", "cards", "contracts", "examples"]) {
-    const srcFolder = join(assetsRoot, folder);
-    const destFolder = join(targetDir, folder);
-    if (existsSync(srcFolder) && !isSameLocalPath(srcFolder, destFolder)) {
-      cpSync(srcFolder, destFolder, { recursive: true, force: true, filter: (p) => !p.endsWith("social-preview.jpg") });
-    }
-  }
-  const srcHook = join(targetDir, "examples", "competence-hook.mjs");
-  const stableHook = join(appDir, "competence-hook.mjs");
-  if (existsSync(srcHook) && !isSameLocalPath(srcHook, stableHook)) copyFileSync(srcHook, stableHook);
+  copyPluginAssets(srcDir, targetDir, appDir);
 
   const current = JSON.parse(readFileSync(currentPath, "utf8")) as { active: string; previous: string | null };
   const tools = copyAndHashToolBundles(srcDir, targetDir);

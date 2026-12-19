@@ -6,7 +6,8 @@ description: Run a calm, blameless team, study-group or project retrospective th
 
 # Competence Pack: Facilitate a team retrospective (team-retro)
 
-> **No banners (`team-retro`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:team-retro`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 
 Help the facilitator run a grounded, psychologically safe retrospective where everyone's observations count and the team leaves with 2 to 3 reversible workflow improvements. Usable zero-install directly in chat. Match `Beginner / Practiced / Pro` and tone.
 

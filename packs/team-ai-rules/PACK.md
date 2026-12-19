@@ -6,7 +6,8 @@ description: Draft clear, practical one-page rules for safe AI use in a small bu
 
 # Competence Pack: Team AI rules (team-ai-rules)
 
-> **No banners (`team-ai-rules`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:team-ai-rules`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 
 Help small businesses, practices, associations and teams write clear, realistic AI rules that protect people and data. Match the person's domain level (`Beginner / Practiced / Pro`) and keep language free of compliance jargon.
 
@@ -35,7 +36,7 @@ Help small businesses, practices, associations and teams write clear, realistic 
 - List specifically which open items need sign-off by a lawyer, data-protection officer, tax advisor or works council before adoption.
 
 ## 5. One-page Action Card (team agreement + 30-day review)
-- Close directly with one clean, printable 1-page **Action Card** (`Merkzettel` in German) structured in plain words:
+- Close directly with one clean, printable 1-page **Action Card** structured in plain words:
   - **Goal and scope:** which tools and tasks these rules cover.
   - **Three data buckets:** green / anonymize first / never external.
   - **Human review and red lines:** named sign-off rule plus explicit no-surveillance promise (in **Just do it** without user input, keep `Your red lines` `open` beside `AI view`).

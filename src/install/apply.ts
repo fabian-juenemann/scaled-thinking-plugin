@@ -48,7 +48,6 @@ export function applyInstallPlan(
   const bundleDir = findBundleDir(input.sourceDir);
   const srcLauncher = join(bundleDir, "launcher.mjs");
   const srcServer = join(bundleDir, "server.mjs");
-  const srcInstall = join(bundleDir, "install.mjs");
   if (!existsSync(srcLauncher) || !existsSync(srcServer)) {
     throw new Error(`missing_release_bundles: expected launcher.mjs and server.mjs in ${bundleDir}`);
   }
@@ -63,21 +62,7 @@ export function applyInstallPlan(
   mkdirSync(plan.version_dir, { recursive: true });
   if (!isSameLocalPath(srcLauncher, plan.launcher_path)) copyFileSync(srcLauncher, plan.launcher_path);
   if (!isSameLocalPath(srcServer, destServer)) copyFileSync(srcServer, destServer);
-  const destInstall = join(plan.version_dir, "install.mjs");
-  if (existsSync(srcInstall) && !isSameLocalPath(srcInstall, destInstall)) copyFileSync(srcInstall, destInstall);
-
-  const assetsRoot = existsSync(join(bundleDir, "ui", "gate.css")) ? bundleDir : getAssetsRoot();
-  for (const folder of ["assets", "ui", "skills", "packs", "cards", "contracts", "examples"]) {
-    const srcFolder = join(assetsRoot, folder);
-    const destFolder = join(plan.version_dir, folder);
-    if (existsSync(srcFolder) && !isSameLocalPath(srcFolder, destFolder)) {
-      cpSync(srcFolder, destFolder, { recursive: true, force: true, filter: (p) => !p.endsWith("social-preview.jpg") });
-    }
-  }
-  const srcHook = join(plan.version_dir, "examples", "competence-hook.mjs");
-  const stableHook = join(appDir, "competence-hook.mjs");
-  if (existsSync(srcHook) && !isSameLocalPath(srcHook, stableHook)) copyFileSync(srcHook, stableHook);
-
+  copyPluginAssets(bundleDir, plan.version_dir, appDir);
   const tools = copyAndHashToolBundles(bundleDir, plan.version_dir);
 
   const receipt: InstallReceipt = {
@@ -128,4 +113,23 @@ export function applyInstallPlan(
     launcher_path: plan.launcher_path,
     backup_path: backupPath,
   };
+}
+
+export function copyPluginAssets(bundleDir: string, targetDir: string, appDir: string) {
+  for (const file of ["install.mjs", "CODE-MODE.md", "code-mode.mjs", "code-mode.d.mts", "worksheets.html"]) {
+    const src = join(bundleDir, file), dest = join(targetDir, file);
+    if (existsSync(src) && !isSameLocalPath(src, dest)) copyFileSync(src, dest);
+  }
+
+  const assetsRoot = existsSync(join(bundleDir, "ui", "gate.css")) ? bundleDir : getAssetsRoot();
+  for (const folder of ["assets", "ui", "skills", "packs", "cards", "contracts", "examples"]) {
+    const srcFolder = join(assetsRoot, folder);
+    const destFolder = join(targetDir, folder);
+    if (existsSync(srcFolder) && !isSameLocalPath(srcFolder, destFolder)) {
+      cpSync(srcFolder, destFolder, { recursive: true, force: true, filter: (p) => !p.endsWith("social-preview.jpg") });
+    }
+  }
+  const srcHook = join(targetDir, "examples", "competence-hook.mjs");
+  const stableHook = join(appDir, "competence-hook.mjs");
+  if (existsSync(srcHook) && !isSameLocalPath(srcHook, stableHook)) copyFileSync(srcHook, stableHook);
 }

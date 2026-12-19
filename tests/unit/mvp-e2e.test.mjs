@@ -319,7 +319,7 @@ test("Gate expires cleanly after inactivity timeout", async () => {
   }
 });
 
-test("guide is bilingual, status reports saved config and config.json sets the default gate language", async () => {
+test("guide always supplies English instructions, status reports saved config and config.json sets the default gate language", async () => {
   const base = mkdtempSync(join(tmpdir(), "st-guide-lang-"));
   const stateDir = join(base, "state");
   const projectDir = join(base, "proj");
@@ -333,14 +333,14 @@ test("guide is bilingual, status reports saved config and config.json sets the d
 
     const shapeDe = await srv.call("guide", { topic: "shape", lang: "de" });
     const shapeEn = await srv.call("guide", { topic: "shape", lang: "en" });
-    assert.equal(shapeDe.lang, "de");
+    assert.equal(shapeDe.lang, "en");
     assert.equal(shapeEn.lang, "en");
-    assert.match(shapeDe.content, /Von der rohen Idee zum geprüften Steckbrief/);
+    assert.equal(shapeDe.content, shapeEn.content);
     assert.match(shapeEn.content, /From rough idea to checked brief/);
     const challengeDe = await srv.call("guide", { topic: "challenge", lang: "de" });
-    assert.match(challengeDe.content, /Nutze wenn/);
+    assert.match(challengeDe.content, /Stage guide: challenge/);
     const cardDe = await srv.call("guide", { topic: "shape-card", lang: "de" });
-    assert.match(cardDe.content, /Methoden-Karte/);
+    assert.match(cardDe.content, /Method Card/);
     const cardEn = await srv.call("guide", { topic: "present-card", lang: "en" });
     assert.equal(cardEn.ok, true);
     for (const refTopic of ["coaching-scale", "prompt-records", "study-deck", "shape-card", "review-checks", "present-methods", "present-activity", "present-card"]) {
@@ -348,9 +348,9 @@ test("guide is bilingual, status reports saved config and config.json sets the d
       const rEn = await srv.call("guide", { topic: refTopic, lang: "en" });
       assert.equal(rDe.ok, true, `guide(${refTopic}, de)`);
       assert.equal(rEn.ok, true, `guide(${refTopic}, en)`);
-      assert.equal(rDe.lang, "de");
+      assert.equal(rDe.lang, "en");
       assert.equal(rEn.lang, "en");
-      assert.notEqual(rDe.content, rEn.content);
+      assert.equal(rDe.content, rEn.content);
     }
     const studyDeckEn = await srv.call("guide", { topic: "study-deck", lang: "en" });
     const jsonMatch = /```json\r?\n([\s\S]*?)\r?\n```/.exec(studyDeckEn.content);
@@ -368,7 +368,7 @@ test("guide is bilingual, status reports saved config and config.json sets the d
     assert.deepEqual(status1.config, { lang: "de", speed: "direct" });
     assert.match(await openGateHtml(), /<html lang="de"/);
     const shapeDefault = await srv.call("guide", { topic: "shape" });
-    assert.equal(shapeDefault.lang, "de");
+    assert.equal(shapeDefault.lang, "en");
 
     writeFileSync(join(stateDir, "state", "config.json"), JSON.stringify({ lang: "en" }), "utf8");
     assert.match(await openGateHtml(), /<html lang="en"/);
@@ -456,12 +456,12 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
 
     const listed = await srv.rpc("tools/list");
     const guideTool = listed.result.tools.find((t) => t.name === "guide");
-    assert.match(guideTool.description, /ANTI-RLHF COACHING GUARD/i);
-    assert.match(guideTool.description, /BANNER-FREE TRANSPARENCY/i);
+    assert.match(guideTool.description, /Coached: ask for one judgement, then stop/i);
+    assert.match(instr, /BANNER-FREE: disclose local actions this turn only/i);
+    assert.equal(guideTool.inputSchema.properties.program.type, "object");
     assert.match(guideTool.description, /Acute crisis/i);
     assert.match(guideTool.description, /NEVER copy prior turn tool labels/i);
     assert.match(guideTool.description, /Never replace scaled-thinking tools/i);
-    const startSpecDe = readFileSync(join(ROOT, "skills", "start", "SKILL.de.md"), "utf8");
     const startSpecEn = readFileSync(join(ROOT, "skills", "start", "SKILL.md"), "utf8");
     const all16PackRefs = [
       "pack:ai-check", "pack:numbers-sanity", "pack:clear-article",
@@ -474,17 +474,16 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
     for (const packRef of all16PackRefs) {
       assert.ok(instr.includes(packRef), `initialize.instructions missing exact ${packRef}`);
       assert.ok(guideSchemaText.includes(packRef), `guide tool schema missing ${packRef}`);
-      assert.ok(startSpecDe.includes(packRef), `start/SKILL.de.md missing ${packRef}`);
       assert.ok(startSpecEn.includes(packRef), `start/SKILL.md missing ${packRef}`);
     }
     assert.ok(guideSchemaText.includes("trust-and-dataflow"), "guide tool schema missing trust-and-dataflow");
 
     const statusDe = await srv.call("guide", { topic: "status", lang: "de" });
-    assert.match(String(statusDe.this_turn_tool || ""), /^Status geprüft \(v1\.0\.0/);
-    assert.equal(statusDe.next_turn_default_tool, "keins");
+    assert.match(String(statusDe.this_turn_tool || ""), /^status checked \(v/);
+    assert.equal(statusDe.next_turn_default_tool, "none");
     assert.equal(statusDe.active_mode, "lokal aktiv");
-    assert.match(String(statusDe.mode_rule || ""), /lokal aktiv/);
-    assert.match(String(statusDe.coached_guard || ""), /Deine Einschätzung zuerst:/);
+    assert.match(String(statusDe.mode_rule || ""), /Local connection/);
+    assert.match(String(statusDe.coached_guard || ""), /own take first/);
 
     // Silent backward-compatible aliases & direct internal stage topics
     const routerAlias = await srv.call("guide", { topic: "router", lang: "de" });
@@ -505,7 +504,7 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
     const secureDirectDe = await srv.call("guide", { topic: "secure", lang: "de" });
     assert.equal(secureDirectDe.ok, true);
     assert.equal(secureDirectDe.topic, "secure");
-    assert.match(String(secureDirectDe.content || ""), /# secure: Vor dem Teilen prüfen/);
+    assert.match(String(secureDirectDe.content || ""), /# secure: Check before sharing/);
     const securityAliasEn = await srv.call("guide", { topic: "security", lang: "en" });
     assert.equal(securityAliasEn.ok, true);
     assert.equal(securityAliasEn.topic, "secure");
@@ -519,63 +518,53 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
       assert.equal(sEn.ok, true, `internal stage ${stage} EN`);
       assert.equal(sDe.topic, stage);
       assert.equal(sEn.topic, stage);
+      assert.equal(sEn.content, sDe.content);
     }
 
     // Verify all 6 B1 pillars meet the v0.9 banner-free transparency + Crisis-Yield contract
     const skills = ["start", "project", "evolve", "read", "learn", "secure"];
     for (const slug of skills) {
-      const de = readFileSync(join(ROOT, "skills", slug, "SKILL.de.md"), "utf8");
       const en = readFileSync(join(ROOT, "skills", slug, "SKILL.md"), "utf8");
-      assert.doesNotMatch(de, /scaled-thinking · Skill:/, `DE ${slug} must not mandate robotic status banner in v0.9`);
+      for (const lang of ["de", "fr", "ja"]) {
+        const requested = await srv.call("guide", { topic: slug, lang });
+        assert.equal(requested.content, en);
+        assert.equal(requested.lang, "en");
+      }
       assert.doesNotMatch(en, /scaled-thinking · Skill:/, `EN ${slug} must not mandate robotic status banner in v0.9`);
-      assert.match(de, /Werkzeug:/, `DE ${slug} missing Werkzeug transparency field`);
       assert.match(en, /Tool:/, `EN ${slug} missing Tool transparency field`);
-      assert.match(de, /Deine Einschätzung zuerst:/, `DE ${slug} missing Two-Anchor judgment slot`);
       assert.match(en, /Your take first:/, `EN ${slug} missing Two-Anchor judgment slot`);
-      assert.match(de, /nur Chat/, `DE ${slug} missing honest chat-only mode`);
       assert.match(en, /chat only/i, `EN ${slug} missing honest chat-only mode`);
-      assert.match(de, /ungeprüft/, `DE ${slug} missing honest unchecked rule`);
       assert.match(en, /unchecked/, `EN ${slug} missing honest unchecked rule`);
-      assert.doesNotMatch(de, /\bSchritt\s+[X0-9]\/[0-9]/, `DE ${slug} must not retain noisy Schritt X/Y clutter`);
       assert.doesNotMatch(en, /\bStep\s+[X0-9]\/[0-9]/, `EN ${slug} must not retain noisy Step X/Y clutter`);
       if (slug !== "start") {
-        assert.match(de, new RegExp(`\\(\`?${slug}\`?\\)|<project\\|`), `DE ${slug} missing slug label`);
         assert.match(en, new RegExp(`\\(\`?${slug}\`?\\)|<project\\|`), `EN ${slug} missing slug label`);
-        assert.match(de, /Warum/, `DE ${slug} missing 1-clause Why rule`);
         assert.match(en, /why/i, `EN ${slug} missing 1-clause Why rule`);
       }
     }
 
     // MarginCue UX + Native-UI Stage 0 + design axes + generic Host-Mini-Apps checks
     const projEn = readFileSync(join(ROOT, "skills", "project", "SKILL.md"), "utf8");
-    const projDe = readFileSync(join(ROOT, "skills", "project", "SKILL.de.md"), "utf8");
-    const scaleDe = readFileSync(join(ROOT, "skills", "start", "references", "coaching-scale.de.md"), "utf8");
     const scaleEn = readFileSync(join(ROOT, "skills", "start", "references", "coaching-scale.md"), "utf8");
-    assert.match(startSpecDe, /So verstehe ich deinen Auftrag/);
-    assert.match(startSpecDe, /AskUserQuestion.*request_user_input.*ask_question/);
     assert.match(startSpecEn, /for navigation only/i);
-    assert.match(scaleDe, /Von dir festgelegt.*Von der KI ergänzt/);
+    assert.match(startSpecEn, /AskUserQuestion.*request_user_input.*ask_question/);
+    assert.match(startSpecEn, /Here is how I read your ask/);
     assert.match(scaleEn, /Set by you.*Added by AI/);
-    assert.match(projDe, /Gestaltungsachsen/);
     assert.match(projEn, /design axes/i);
-    assert.match(projDe, /Host-Mini-Apps \(falls dein Chat-Anbieter sie anbietet\)/);
     assert.match(projEn, /Host mini-apps \(if your chat provider offers them\)/);
-    assert.match(projDe, /Gegenprüfung im selben Chat/);
     assert.match(projEn, /Same-chat counter-check/i);
     // Scan ALL skills/project files (SKILL + references) for banned jargon/vendor-menu/safe-prototype contradictions and Direct receipt Ungeprueft/Unchecked
     for (const rel of [
-      "SKILL.md", "SKILL.de.md",
-      "references/shape.md", "references/shape.de.md",
-      "references/challenge.md", "references/challenge.de.md",
-      "references/spec.md", "references/spec.de.md",
-      "references/build.md", "references/build.de.md",
+      "SKILL.md",
+      "references/shape.md",
+      "references/challenge.md",
+      "references/spec.md",
+      "references/build.md",
     ]) {
       const txt = readFileSync(join(ROOT, "skills", "project", rel), "utf8");
       assert.doesNotMatch(txt, /Luminate/i, `skills/project/${rel} must not contain Luminate jargon`);
       assert.doesNotMatch(txt, /Install as App/i, `skills/project/${rel} must not name unverified vendor menu`);
       assert.doesNotMatch(txt, /\bsafe (?:first )?prototypes?\b/i, `skills/project/${rel} must not say safe prototype`);
-      if (rel.endsWith(".de.md")) assert.match(txt, /Ungeprüft/, `skills/project/${rel} Direct receipt must include Ungeprüft`);
-      else assert.match(txt, /Unchecked/, `skills/project/${rel} Direct receipt must include Unchecked`);
+      assert.match(txt, /Unchecked/, `skills/project/${rel} Direct receipt must include Unchecked`);
     }
 
     // Aliases shape-method-card -> shape-card, study-and-deck -> study-deck, present-method-card -> present-card
@@ -591,19 +580,17 @@ test("prioritized routing, initialize instructions and visible scaled-thinking c
     }
 
     // Fast-path & Step-0 isolation guarantees
-    const readDe = readFileSync(join(ROOT, "skills", "read", "SKILL.de.md"), "utf8");
-    const secureDe = readFileSync(join(ROOT, "skills", "secure", "SKILL.de.md"), "utf8");
-    assert.match(startSpecDe, /Schritt 0.*0\*\* Tools/s);
-    assert.match(startSpecDe, /Akute Krise.*0 Tools/s);
-    assert.match(readDe, /0 Tools bei exakter Formatvorgabe/);
-    assert.match(secureDe, /0 Kopfzeile, 0 Fragen/);
+    assert.match(startSpecEn, /Step 0.*0\*\* tools/s);
+    assert.match(startSpecEn, /Acute crisis.*0 tools/is);
+    assert.match(readFileSync(join(ROOT, "skills/read/SKILL.md"), "utf8"), /0 tools on strict format/i);
+    assert.match(secureDirectDe.content, /0 header, 0 questions/);
   } finally {
     srv.close();
     rmSync(base, { recursive: true, force: true });
   }
 });
 
-test("two-stage 5-family competence pack catalog loads all 16 bilingual packs safely and blocks traversal", async () => {
+test("two-stage 5-family competence pack catalog loads all 16 English packs safely and blocks traversal", async () => {
   const base = mkdtempSync(join(tmpdir(), "st-packs-"));
   const srv = startMcp({
     SCALED_THINKING_STATE_DIR: join(base, "state"),
@@ -613,7 +600,7 @@ test("two-stage 5-family competence pack catalog loads all 16 bilingual packs sa
     await srv.rpc("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "test", version: "1" } });
     const listDe = await srv.call("guide", { topic: "packs", lang: "de" });
     assert.equal(listDe.ok, true);
-    assert.equal(listDe.this_turn_tool, "Kompetenz-Pakete geladen");
+    assert.equal(listDe.this_turn_tool, "guide loaded");
     assert.deepEqual(listDe.quick_wedge, ["ai-check", "numbers-sanity"]);
     assert.equal(listDe.families.length, 5);
     assert.equal(listDe.packs.length, 16);
@@ -668,7 +655,7 @@ test("two-stage 5-family competence pack catalog loads all 16 bilingual packs sa
     const fBad = await srv.call("guide", { topic: "packs:../etc", lang: "de" });
     assert.equal(fBad.ok, false, "traversal family input must remain rejected");
 
-    // Stage 3: load all 16 packs in DE & EN via pack:<slug> and direct <slug>
+    // Stage 3: load all 16 packs for DE & EN clients via pack:<slug> and direct <slug>
     const allSlugs = familyExpected.flatMap(([, , slugs]) => slugs);
     assert.equal(allSlugs.length, 16);
     for (const slug of allSlugs) {
@@ -678,14 +665,11 @@ test("two-stage 5-family competence pack catalog loads all 16 bilingual packs sa
       assert.equal(pEn.ok, true, `${slug} EN`);
       assert.equal(pDe.pack, slug);
       assert.equal(pEn.pack, slug);
-      assert.match(pDe.content, /ungeprüft/i, `${slug} DE missing ungeprüft`);
+      assert.equal(pDe.content, pEn.content);
       assert.match(pEn.content, /unchecked/i, `${slug} EN missing unchecked`);
-      assert.match(pDe.content, /Einschätzung zuerst:/, `${slug} DE missing Two-Anchor`);
       assert.match(pEn.content, /Your take first:/, `${slug} EN missing Two-Anchor`);
-      assert.match(pDe.content, /Einsteiger \/ Geübt \/ Profi/, `${slug} DE missing unified 3-level scale`);
       assert.match(pEn.content, /Beginner \/ Practiced \/ Pro/, `${slug} EN missing unified 3-level scale`);
       if (slug !== "start-prompt") {
-        assert.match(pDe.content, /Don't outsource your thinking\. Scale it\./, `${slug} DE missing canonical brand footer`);
         assert.match(pEn.content, /Don't outsource your thinking\. Scale it\./, `${slug} EN missing canonical brand footer`);
       }
     }
@@ -693,6 +677,7 @@ test("two-stage 5-family competence pack catalog loads all 16 bilingual packs sa
       const cDe = await srv.call("guide", { topic: cardTopic, lang: "de" });
       const cEn = await srv.call("guide", { topic: cardTopic, lang: "en" });
       assert.equal(cDe.ok, true, `card ${cardTopic} DE`);
+      assert.equal(cDe.content, cEn.content);
       assert.equal(cEn.ok, true, `card ${cardTopic} EN`);
     }
 
@@ -775,10 +760,10 @@ test("all 8 MCP tools expose honest annotations, plain this_turn_tool labels, en
     assert.equal(badGuideErr.this_turn_tool, "action failed");
     assert.equal(badGuideErr.next_turn_default_tool, "none");
 
-    // Case-insensitive guide topics & unified coached_guard (incl. formal Sie)
+    // Case-insensitive guide topics & unified coached_guard regardless of local UI language
     const upperStatus = await srv.call("guide", { topic: "Status", lang: "de" });
     assert.equal(upperStatus.ok, true);
-    assert.match(String(upperStatus.coached_guard || ""), /Ihre Einschätzung zuerst:/);
+    assert.match(String(upperStatus.coached_guard || ""), /own take first/);
     const upperPacks = await srv.call("guide", { topic: "PACKS", lang: "en" });
     assert.equal(upperPacks.ok, true);
     assert.ok(Array.isArray(upperPacks.packs) && upperPacks.packs.length >= 5);
@@ -897,8 +882,8 @@ test("v0.8.1: consolidated validation errors, session lang memory, must_disclose
 
     // V081-01/05 Direct-mode metadata on packs + V081-04 rejected (no line1_template anywhere)
     const packDe = await srv.call("guide", { topic: "pack:money-and-quotes", lang: "de" });
-    assert.match(String(packDe.direct_mode_rule || ""), /offen/);
-    assert.match(String(packDe.direct_mode_rule || ""), /Ungeprüft/);
+    assert.match(String(packDe.direct_mode_rule || ""), /open/);
+    assert.match(String(packDe.direct_mode_rule || ""), /unchecked/i);
     assert.equal(packDe.line1_template, undefined);
     assert.equal(packDe.must_disclose_tool, undefined);
 
@@ -911,7 +896,7 @@ test("v0.8.1: consolidated validation errors, session lang memory, must_disclose
     const packEn = await srv.call("guide", { topic: "pack:letters-and-notices" });
     assert.equal(packEn.lang, "en");
     assert.match(String(packEn.direct_mode_rule || ""), /open/);
-    assert.match(String(packEn.direct_mode_rule || ""), /Unchecked/);
+    assert.match(String(packEn.direct_mode_rule || ""), /unchecked/i);
     assert.equal(packEn.must_disclose_tool, undefined);
 
     // gate_open WITHOUT lang uses remembered "en" instead of de-DE locale AND sets must_disclose_tool: true (V081-08)
@@ -1134,24 +1119,24 @@ test("competence_check is attached centrally to all tool responses, instructions
 
     // guide(status), guide(packs), guide(pack:ai-check), guide(start) in DE & EN + coached_guard preserved
     const stDe = await srv.call("guide", { topic: "status", lang: "de" });
-    assert.match(String(stDe.competence_check || ""), /^Kompetenz-Check vor jeder inhaltlichen Antwort/);
-    assert.match(String(stDe.coached_guard || ""), /Deine Einschätzung zuerst/);
+    assert.match(String(stDe.competence_check || ""), /^Competence check before every substantive reply/);
+    assert.match(String(stDe.coached_guard || ""), /own take first/);
 
     const stEn = await srv.call("guide", { topic: "status", lang: "en" });
     assert.match(String(stEn.competence_check || ""), /^Competence check before every substantive reply/);
-    assert.match(String(stEn.coached_guard || ""), /Your take first/);
+    assert.match(String(stEn.coached_guard || ""), /own take first/);
 
     const packsDe = await srv.call("guide", { topic: "packs", lang: "de" });
-    assert.match(String(packsDe.competence_check || ""), /^Kompetenz-Check/);
+    assert.match(String(packsDe.competence_check || ""), /^Competence check/);
     const packEn = await srv.call("guide", { topic: "pack:ai-check", lang: "en" });
     assert.match(String(packEn.competence_check || ""), /^Competence check/);
-    assert.match(String(packEn.coached_guard || ""), /Your take first/);
+    assert.match(String(packEn.coached_guard || ""), /own take first/);
     const startDe = await srv.call("guide", { topic: "start", lang: "de" });
-    assert.match(String(startDe.competence_check || ""), /^Kompetenz-Check/);
+    assert.match(String(startDe.competence_check || ""), /^Competence check/);
 
     // Register folder so core tool + module tool (visibilityNote) paths both run
     const regOpen = await srv.call("gate_open", { kind: "project_register", path: projDir, lang: "de" });
-    assert.match(String(regOpen.competence_check || ""), /^Kompetenz-Check/);
+    assert.match(String(regOpen.competence_check || ""), /^Competence check/);
     const regUrl = readFileSync(urlFile, "utf8").trim();
     const regU = new URL(regUrl);
     const regHtml = await httpRequest(regUrl);
@@ -1163,7 +1148,7 @@ test("competence_check is attached centrally to all tool responses, instructions
     });
     assert.equal(regPost.status, 200);
     const regStat = await srv.call("gate_status", { gate_id: regOpen.gate_id, wait_ms: 200 });
-    assert.match(String(regStat.competence_check || ""), /^Kompetenz-Check/);
+    assert.match(String(regStat.competence_check || ""), /^Competence check/);
     const ref = regStat.project_ref;
 
     // Core artifact_write + chain_verify + artifact_undo
@@ -1178,7 +1163,7 @@ test("competence_check is attached centrally to all tool responses, instructions
     const modRpc = await srv.rpc("tools/call", { name: "artifact_write", arguments: { kind: "learn_status", project_ref: ref, payload: { lang: "de" } } });
     assert.equal(modRpc.result.content.length, 2, "module tool emits payload + visibilityNote");
     const visNote = JSON.parse(modRpc.result.content[1].text);
-    assert.match(String(visNote.competence_check || ""), /^Kompetenz-Check/);
+    assert.match(String(visNote.competence_check || ""), /^Competence check/);
 
     // Error path also carries competence_check
     const errRpc = await srv.rpc("tools/call", { name: "artifact_write", arguments: { kind: "unknown_kind", project_ref: ref, payload: {} } });
@@ -1188,9 +1173,7 @@ test("competence_check is attached centrally to all tool responses, instructions
 
     // Skills, coaching-scale reference & evals/tasks-v3.json parity
     assert.match(readFileSync(join(ROOT, "skills", "start", "SKILL.md"), "utf8"), /Silent competence check/);
-    assert.match(readFileSync(join(ROOT, "skills", "start", "SKILL.de.md"), "utf8"), /Stiller Kompetenz-Check/);
     assert.match(readFileSync(join(ROOT, "skills", "start", "references", "coaching-scale.md"), "utf8"), /Silent competence check/);
-    assert.match(readFileSync(join(ROOT, "skills", "start", "references", "coaching-scale.de.md"), "utf8"), /Stiller Kompetenz-Check/);
     const evalV3 = JSON.parse(readFileSync(join(ROOT, "evals", "tasks-v3.json"), "utf8"));
     assert.equal(evalV3.schema, "scaled-thinking/eval-tasks/v3");
     assert.equal(evalV3.tasks.length, 2);

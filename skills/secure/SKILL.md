@@ -1,11 +1,12 @@
 ---
 name: secure
-description: Check a project folder, draft, skill or package list locally before sharing for exposed access keys, passwords, prompt-injection or tool-poisoning patterns and known package risks. Use when checking a folder before sharing or publishing, reviewing downloaded skills or handling an exposed key. Not for building a prototype (use project) or legal compliance advice.
+description: Use when checking files, drafts, skills or package lists for exposed keys, suspicious instructions and known package risks before sharing. Also use for exposed keys. Not for building prototypes or legal compliance advice.
 ---
 
 # secure: Check before sharing (Class B / Urgent Safety)
 
-> **No banners (`secure`):** Reply naturally (urgent key leaks lead with revocation); note `local active` / `chat only` when helpful and local scans in 1 plain line (`Tool: ...`).
+> Reply in the user's requested or current language. No banners. Disclose real writes briefly.
+> After urgent triage, Code Mode (`secure`) if available: `guide({topic:"code",program:{describe:"secure"}})`. Then send `program:{use:"secure",input}` with actual data. Pause on `wait`. In chat only follow this skill.
 > **Two-anchor guard (Coached short pre-share framing only; NEVER urgent key leak, Just do it, after a scan report or quick follow-ups):** <=80w before `**Your take first:**`, then stop;
 > zero praise; `**Your take vs. mine:**` next turn. After presenting a scan report, keep it concise and end with a normal short plain question.
 
@@ -32,11 +33,11 @@ If the person reports an access key, token or password pasted into a file or cha
 Never echo raw secrets, filenames with secrets, tool tokens or local URLs; show THIS turn's plain action in `Tool:`. Never run raw `grep` or shell scans on secret files:
 | When | Call | What the person sees (`Tool: ...`) |
 |---|---|---|
-| Register folder if needed | `gate_open(kind="project_register", path=..., lang="en")` | `Tool: folder approval page open` |
+| Register folder if needed | `gate_open(kind="project_register", path=...)` | `Tool: folder approval page open` |
 | Check catalog status | `artifact_write(kind="secure_status", project_ref=..., payload={})` | `Tool: security status checked` |
-| Run offline scan | `artifact_write(kind="secure_scan", project_ref=..., payload={lang: "en"})` | `Tool: security scan run` |
-| Redact PII & keys | `artifact_write(kind="redact_copy", project_ref=..., payload={source_path\|text, mode, lang: "en"})` | `Tool: sensitive data redacted` |
-| Open masked report page | `gate_open(kind="secure", project_ref=..., lang="en")` | `Tool: security check page open` (`gate_status` max 2x.) |
+| Run offline scan | `artifact_write(kind="secure_scan", project_ref=..., payload={})` | `Tool: security scan run` |
+| Redact PII & keys | `artifact_write(kind="redact_copy", project_ref=..., payload={source_path\|text, mode})` | `Tool: sensitive data redacted` |
+| Open masked report page | `gate_open(kind="secure", project_ref=...)` | `Tool: security check page open` (`gate_status` max 2x.) |
 | Import custom catalog | `artifact_write(kind="secure_catalog_import", project_ref=..., payload={source_path})` | `Tool: check catalog saved` (explicit yes only) |
 
 ## Stop rules

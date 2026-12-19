@@ -136,7 +136,7 @@ function addDirEdge(map: Map<string, Map<string, DirChild>>, parentUri: string, 
   if (!bucket.has(child.uri)) bucket.set(child.uri, child);
 }
 
-export function loadSkillCatalog(lang: "de" | "en", assetsRoot = getAssetsRoot()): SkillCatalog {
+export function loadSkillCatalog(assetsRoot = getAssetsRoot()): SkillCatalog {
   const skillsDir = join(assetsRoot, "skills");
   const skills: SkillEntry[] = [];
   const skillByUri = new Map<string, SkillEntry>();
@@ -152,29 +152,20 @@ export function loadSkillCatalog(lang: "de" | "en", assetsRoot = getAssetsRoot()
     const st = lstatSync(dir);
     if (st.isSymbolicLink() || !st.isDirectory()) continue;
 
-    const rawPaths = collectFiles(dir);
-    const canonicalToDisk = new Map<string, string>();
-    for (const rel of rawPaths) {
-      if (rel.endsWith(".de.md")) {
-        const baseRel = rel.slice(0, -6) + ".md";
-        if (lang === "de" || !canonicalToDisk.has(baseRel)) canonicalToDisk.set(baseRel, rel);
-      } else {
-        if (lang !== "de" || !canonicalToDisk.has(rel)) canonicalToDisk.set(rel, rel);
-      }
-    }
-    if (!canonicalToDisk.has("SKILL.md")) continue;
+    // Ignore stale locale files left by an earlier install, even in resources/list.
+    const files = collectFiles(dir).filter(rel => !/\.[a-z]{2,3}(?:[-_][a-z0-9]{2,8})*\.md$/i.test(rel));
+    if (!files.includes("SKILL.md")) continue;
 
     const skillRootUri = `skill://${name}`;
     const skillMdUri = `${skillRootUri}/SKILL.md`;
-    const skillMdBytes = readFileSync(join(dir, canonicalToDisk.get("SKILL.md")!));
+    const skillMdBytes = readFileSync(join(dir, "SKILL.md"));
     const fm = parseSkillFrontmatter(skillMdBytes.toString("utf8"));
     if (typeof fm.name !== "string" || fm.name !== name || typeof fm.description !== "string") continue;
 
     if (!dirMap.has(skillRootUri)) dirMap.set(skillRootUri, new Map());
     const refs: SkillResourceRef[] = [];
-    for (const rel of Array.from(canonicalToDisk.keys()).sort()) {
-      const diskRel = canonicalToDisk.get(rel)!;
-      const bytes = rel === "SKILL.md" ? skillMdBytes : readFileSync(join(dir, diskRel));
+    for (const rel of files.sort()) {
+      const bytes = rel === "SKILL.md" ? skillMdBytes : readFileSync(join(dir, rel));
       const uri = `${skillRootUri}/${rel}`;
       const digest = `sha256:${sha256Hex(bytes)}`;
       const size = bytes.length;
@@ -221,7 +212,6 @@ export function loadSkillCatalog(lang: "de" | "en", assetsRoot = getAssetsRoot()
 export function handleSkillsOrResourcesRpc(
   method: string,
   params: Record<string, unknown>,
-  lang: "de" | "en",
 ): Record<string, unknown> | null {
   if (
     method !== "skills/list" &&
@@ -233,7 +223,7 @@ export function handleSkillsOrResourcesRpc(
     return null;
   }
 
-  const catalog = loadSkillCatalog(lang);
+  const catalog = loadSkillCatalog();
   if (method === "skills/list") {
     if (params.cursor !== undefined && params.cursor !== null && params.cursor !== "") {
       throw new McpRpcError(-32602, "Invalid cursor");

@@ -86,7 +86,7 @@ function isInside(path: string, root: string): boolean {
   return !!rel && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
 }
 export function dispatchModuleArtifact(kind: string, proj: { project_ref: string; project_realpath: string }, payload: Record<string, unknown>): Record<string, unknown> | null {
-  const m = /^(?:read_(ingest|quote|verify|distill|check_claims)|learn_(import|status|export_anki|review_draft)|evolve_(snapshot|list|diff|diff_files|rollback)|secure_(scan|catalog_import|status))$/.exec(kind);
+  const m = /^(?:read_(ingest|quote|verify|distill|check_claims|journal)|learn_(import|status|export_anki|review_draft)|evolve_(snapshot|list|diff|diff_files|rollback)|secure_(scan|catalog_import|status))$/.exec(kind);
   if (!m) return null;
   const extraPaths = [...(Array.isArray(payload.source_paths) ? payload.source_paths : []), ...(Array.isArray(payload.source_dirs) ? payload.source_dirs : [])];
   for (const path of [payload.source_path, payload.source_dir, payload.handoff_path, payload.csv_path, payload.claims_file, payload.left_path, payload.right_path, ...extraPaths]) {

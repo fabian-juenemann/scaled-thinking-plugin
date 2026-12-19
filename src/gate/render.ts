@@ -1,3 +1,4 @@
+import brand from "../brand.json" with { type: "json" };
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BRAND_FOOTER_TEXT, sha256Hex } from "../store/canonical.js";
@@ -30,7 +31,7 @@ export function esc(raw: string): string {
 }
 
 export function brandSvg(): string {
-  return `<svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class="mk-agent" fill-rule="evenodd" d="M10 50a40 40 0 1 0 80 0a40 40 0 1 0 -80 0ZM13.203 53.147a33.65 33.65 0 1 0 67.3 0a33.65 33.65 0 1 0 -67.3 0Z"/><path class="mk-route" fill-rule="evenodd" d="M15.419 63.081a21.5 21.5 0 1 0 43 0a21.5 21.5 0 1 0 -43 0ZM18.622 66.228a15.15 15.15 0 1 0 30.3 0a15.15 15.15 0 1 0 -30.3 0Z"/><path class="mk-you" fill-rule="evenodd" d="M18.992 71.708a9.3 9.3 0 1 0 18.6 0a9.3 9.3 0 1 0 -18.6 0Z"/></svg>`;
+  return brand.mark;
 }
 
 function prefsForm(t: I18nMap, session: GateSession): string {
@@ -89,35 +90,21 @@ function shell(
 }
 
 function renderSpecSheet(t: I18nMap, session: GateSession): string {
-  const isBuildTrack = session.kind === "gate_2_spec" || session.kind === "gate_3_build";
-  const steps = [
-    { num: "01", text: t.rail_step_register || t.gate_register_title },
-    { num: "02", text: t.rail_step_challenge || t.hand_bridge_title },
-    { num: "03", text: t.rail_step_brief || t.gate_brief_title },
-    ...(isBuildTrack
-      ? [
-          { num: "04", text: t.rail_step_spec || t.gate_spec_title || t.gate_brief_title },
-          { num: "05", text: t.rail_step_build || t.gate_build_title || t.gate_brief_title },
-        ]
-      : []),
+  const stages = [
+    ["project_register", t.rail_step_register || t.gate_register_title],
+    ["hand_bridge_import", t.rail_step_challenge || t.hand_bridge_title],
+    ["gate_1_brief", t.rail_step_brief || t.gate_brief_title],
+    ["gate_2_spec", t.rail_step_spec || t.gate_spec_title || t.gate_brief_title],
+    ["gate_3_build", t.rail_step_build || t.gate_build_title || t.gate_brief_title],
   ];
-  const stepIndex =
-    session.kind === "project_register"
-      ? 1
-      : session.kind === "hand_bridge_import"
-        ? 2
-        : session.kind === "gate_1_brief"
-          ? 3
-          : session.kind === "gate_2_spec"
-            ? 4
-            : 5;
-  const total = steps.length;
-  const items = steps
-    .map((s, idx) => {
+  const stepIndex = stages.findIndex(([id]) => id === session.kind) + 1;
+  const total = stepIndex > 3 ? 5 : 3;
+  const items = stages.slice(0, total)
+    .map(([, text], idx) => {
       const pos = idx + 1;
       const cls = pos < stepIndex ? "is-done" : pos === stepIndex ? "is-current" : "is-upcoming";
       const mark = pos < stepIndex ? "✓" : pos === stepIndex ? "●" : "◌";
-      return `<li class="${cls}"><span class="step-mark" aria-hidden="true">${mark}</span><span class="step-num">${s.num}</span><span class="step-text">${esc(s.text)}</span></li>`;
+      return `<li class="${cls}"><span class="step-mark" aria-hidden="true">${mark}</span><span class="step-num">0${pos}</span><span class="step-text">${esc(text)}</span></li>`;
     })
     .join("");
 

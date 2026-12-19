@@ -7,7 +7,7 @@ import { createInterface } from "node:readline";
 import { setTimeout as delay } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import test, { after } from "node:test";
-import { buildSync } from "esbuild";
+import { build } from "../../scripts/bundle.mjs";
 
 const ROOT = resolve(import.meta.dirname, "../..");
 const DIST = join(ROOT, "dist");
@@ -26,7 +26,7 @@ mkdirSync(TMP, { recursive: true });
 const BUILD = realpathSync(mkdtempSync(join(TMP, "learn-units-")));
 const BUNDLE = join(BUILD, "learn.mjs");
 const WORKER = join(BUILD, "pretest-worker.mjs");
-buildSync({
+await build({
   stdin: { contents: ["scoring", "leitner", "store", "io", "engine", "ui"].map((m) => `export * from "./${m}.ts";`).join("\n"), resolveDir: join(ROOT, "modules", "learn"), loader: "ts", sourcefile: "learn-units.ts" },
   bundle: true, format: "esm", platform: "node", target: "node22", outfile: BUNDLE, logLevel: "silent",
 });
@@ -173,6 +173,8 @@ test("JSON v1 import: external file is not AI authored, inline data is labelled 
   const { importTopic, loadTopic, renderOverview, learnDir, HONESTY } = L;
   const file = join(project, "example.json");
   writeFileSync(file, JSON.stringify(deck("vetted")));
+  assert.throws(() => importTopic({ source_path: file, csv_text: "first,second", topic_id: "mixed" }, T0), /exactly one source/);
+  assert.throws(() => importTopic({ topic_id: "missing" }, T0), /exactly one source/);
   const ext = importTopic({ source_path: file, source_origin: "external_file" }, T0);
   assert.deepEqual([ext.ok, ext.topic_id, ext.cards_added, ext.items_added], [true, "vetted", 2, 24]);
   assert.equal(ext.summary.ai_authored, false);
@@ -526,8 +528,8 @@ test("full MCP and loopback flow over 7 days leaks no answers, prompts or per-it
     assert.equal((await s1.rpc("tools/list")).tools.length, 8);
     const de = await s1.tool("guide", { topic: "learn", lang: "de" });
     const en = await s1.tool("guide", { topic: "learn", lang: "en" });
-    assert.deepEqual([de.lang, en.lang], ["de", "en"]);
-    assert.match(de.content, /# learn: Verstehen, üben und ehrlich prüfen/);
+    assert.deepEqual([de.lang, en.lang], ["en", "en"]);
+    assert.equal(de.content, en.content);
     assert.match(en.content, /# learn: Remember what you study, then prove it/);
     const ref = await register(s1, urlFile, project);
 
@@ -653,9 +655,9 @@ test("full MCP and loopback flow over 7 days leaks no answers, prompts or per-it
   }
 });
 
-test("study-and-deck reference JSON templates (EN and DE) pass real learn_import", async () => {
+test("English study-and-deck reference JSON templates pass real learn_import", async () => {
   await withState(() => {
-    for (const rel of ["skills/learn/references/study-and-deck.md", "skills/learn/references/study-and-deck.de.md"]) {
+    for (const rel of ["skills/learn/references/study-and-deck.md"]) {
       const raw = readFileSync(join(ROOT, rel), "utf8");
       const m = /```json\r?\n([\s\S]*?)\r?\n```/.exec(raw);
       assert.ok(m, `${rel} must contain a JSON code block`);

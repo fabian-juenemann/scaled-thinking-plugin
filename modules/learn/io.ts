@@ -111,6 +111,8 @@ function csvCards(input: string): Raw[] {
 
 // Honesty rule: only a file loaded from disk and declared external_file counts as not written by the chat assistant.
 export function importTopic(p: Raw, nowMs: number): Raw {
+  const sources = ["handoff_path", "csv_path", "csv_text", "source_path", "data"].filter(key => p[key] !== undefined);
+  if (sources.length !== 1) throw new Error("invalid_learn_import: provide exactly one source");
   let cards: unknown[] = [];
   let items: unknown[] = [];
   let meta: Raw = {};

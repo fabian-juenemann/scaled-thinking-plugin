@@ -1,7 +1,7 @@
+import brand from "../brand.json" with { type: "json" };
 import { createHash } from "node:crypto";
 
-export const BRAND_FOOTER_TEXT =
-  "scaled-thinking · scaled-thinking.com · Competence-enhancing AI for everyone · Don't outsource your thinking. Scale it.";
+export const BRAND_FOOTER_TEXT = brand.footer;
 export const BRAND_MD_FOOTER = `\n---\n\n*${BRAND_FOOTER_TEXT}*`;
 
 export function canonicalJson(value: unknown): string {

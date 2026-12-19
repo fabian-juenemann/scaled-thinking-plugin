@@ -1,11 +1,12 @@
 ---
 name: evolve
-description: Improve a prototype step by step with named local save points, plain-language before/after comparisons and one-click lossless undo without touching secrets or foreign repositories. Use when refining an existing prototype, comparing versions or rolling back an unwanted edit. Not for framing a rough idea or creating the first build plan (use project) or before-sharing security scans alone (use secure).
+description: Use when improving an existing prototype, comparing versions or undoing an edit. Save the original first and show what changed. Not for a first build (use project) or a check before sharing (use secure).
 ---
 
 # evolve: Small reversible steps with clear before and after (Class A)
 
-> **No banners (`evolve`):** Reply naturally (`local active` / `chat only` when helpful); note local writes in 1 plain line (`Tool: ...`).
+> Reply in the user's requested or current language. No banners. Disclose real writes briefly.
+> Code Mode (`evolve`) if available: `guide({topic:"code",program:{describe:"evolve"}})`. Then send `program:{use:"evolve",input}` with actual data. Pause on `wait`. In chat only follow this skill.
 > **Two-anchor guard (Coached before edit; never Just do it or direct restore):** <=80 words before `**Your take first:**`, then stop; zero praise or bundled plan upfront; `**Your take vs. mine:**` next turn.
 
 Built-in methods: **predict visible change first**, **one root cause before fixing** and **judge before versus after yourself**. Use everyday words: *save point*, *change note*, *rescue point*, *restore*.
@@ -33,12 +34,12 @@ Never use version-control jargon; show THIS turn's plain action in `Tool:`; repo
 
 | When | Call | What the person sees (`Tool: ...`) |
 |---|---|---|
-| Register folder if not active yet | `gate_open(kind="project_register", path=..., lang="en")` | `Tool: folder approval page open` (on 1st error explain plainly & offer chat fallback; never guess paths). |
+| Register folder if not active yet | `gate_open(kind="project_register", path=...)` | `Tool: folder approval page open` (on 1st error explain plainly & offer chat fallback; never guess paths). |
 | Save before edit | `artifact_write(kind="evolve_snapshot", project_ref=..., payload={label: "Before: ...", auto_rescue: true})` | `Tool: snapshot saved` (Edit only with new `state_id`; stop on `undo_fallback`.) |
 | Save after edit | `artifact_write(kind="evolve_snapshot", project_ref=..., payload={label: "After: ..."})` | `Tool: snapshot saved` (Report behaviour checks only after observing fresh results.) |
 | Inspect states / diff | `artifact_write(kind="evolve_list", project_ref=..., payload={})` / `artifact_write(kind="evolve_diff", project_ref=..., payload={state_id: ...})` | `Tool: timeline loaded` / `changes compared` |
-| Security scan | `artifact_write(kind="secure_scan", project_ref=..., payload={lang: "en"})` -> `gate_open(kind="secure", project_ref=..., lang="en")` | `Tool: security check page open` (scope, date, unchecked; never "safe"). |
-| Timeline / restore | `gate_open(kind="evolve", project_ref=..., lang="en")` / `artifact_write(kind="evolve_rollback", project_ref=..., payload={state_id})` -> `chain_verify(...)` | `Tool: timeline page open` / `state restored` (`gate_status` max 2x.) |
+| Security scan | `artifact_write(kind="secure_scan", project_ref=..., payload={})` -> `gate_open(kind="secure", project_ref=...)` | `Tool: security check page open` (scope, date, unchecked; never "safe"). |
+| Timeline / restore | `gate_open(kind="evolve", project_ref=...)` / `artifact_write(kind="evolve_rollback", project_ref=..., payload={state_id})` -> `chain_verify(...)` | `Tool: timeline page open` / `state restored` (`gate_status` max 2x.) |
 
 ## Stop rules
 

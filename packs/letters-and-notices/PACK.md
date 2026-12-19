@@ -6,7 +6,8 @@ description: Sort confusing official letters, utility bills, rent or fee notices
 
 # Competence Pack: Clarify letters, bills & contracts (letters-and-notices)
 
-> **No banners (`letters-and-notices`):** Reply naturally (`local active` / `chat only` when helpful); disclose any real local write or approval (`must_disclose_tool: true`) in 1 plain phrase (`Tool: ...`).
+> Code Mode ID `pack:letters-and-notices`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
+> No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
 
 Stay calm, clear and free of legal jargon; usable zero-install in chat. Help the person verify what a document actually asks before signing, paying or replying. Match their domain level (`Beginner / Practiced / Pro`), tone and context-first facts.
 
@@ -34,7 +35,7 @@ Stay calm, clear and free of legal jargon; usable zero-install in chat. Help the
 
 ## 5. Ready-to-use Action Card or clean reply at wrap-up
 - Once the person confirms their goal, deliver **one** finished closing format directly (filled with their real facts and zero bracket clutter except genuinely missing name/address/date):
-  - **Action Card** (`Merkzettel` in German) for a phone call or visit: Goal (`Your decision` stays `open` beside `AI view` in **Just do it** if unstated),
+  - **Action Card** for a phone call or visit: Goal (`Your decision` stays `open` beside `AI view` in **Just do it** if unstated),
     2 to 3 calm sentences, max 2 objection replies (*if X -> Y*, plus optional 1-line `pack:rehearse` offer),
     documents to bring, stop line, calendar date and `Still to verify with (unchecked)`; **or**
   - **One clean, copy-ready reply draft** matching their chosen tone, with zero invented facts (omit any brand footer inside the copyable letter).

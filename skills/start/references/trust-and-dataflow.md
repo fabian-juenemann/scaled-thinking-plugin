@@ -1,6 +1,10 @@
 # Where does my data go? Trust and data flow
 
-Factual reference for release `v1.0.0` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
+Factual reference for preview `v1.4.0` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
+
+Code Mode evaluates supplied fields locally. It does not open files, call a model or approve changes. The assistant and its host can see the inputs and results they pass to the plugin. Only send the minimum needed. Keep secrets out of requests. The separate `connect` adapter sends explicit action calls through the host's transport.
+
+Enhanced hooks process prompt and tool events locally. Their brief guidance and comparison outcome can reach the assistant. For an explicit `[check]`, the optional one-retry marker contains only an opaque turn identifier and expiry. It stores no prompts or answers. Standard has no registered hooks.
 
 ## 1. Local on your computer vs. sent to your AI provider
 - **What stays strictly on your computer:** All local approval and study pages (`127.0.0.1` loopback only, never exposed on the network), private learner answers and test scores (`state/privat/`), full local security reports (`secure/BERICHT.md`), snapshot timelines, and the hash-chained local decision log (`decisions.jsonl`).
@@ -8,6 +12,8 @@ Factual reference for release `v1.0.0` (code, skills and competence packs under 
 - **Zero outbound network calls from scaled-thinking:** The local server has `0` runtime dependencies, `8` tools, `1` loopback listener, and makes `0` outbound network calls. Only your chosen AI client talks to your AI provider.
 
 ## 2. Exact tool data-flow summary
+- **Offline worksheets.** The launcher receives a sheet name and optional language. It opens a bundled file and returns a launch status without an answer channel. The page keeps entries in memory. It does not call the server or store browser preferences.
+- **What you can share.** Copying a draft puts text on your clipboard. Quantities can reveal limits. A saved rule or workshop file contains readable numbers and a name. Anyone with access to the file can read it. Stop clears the page. Downloads and clipboard contents remain under your control. Device monitoring, synced folders and browser extensions are outside the page’s control.
 - **Guides and competence packs (read-only):** Reads bundled Markdown text from your local install; writes `0` files.
 - **Folder approval and decision pages:** Opens a one-time local browser page on `127.0.0.1`; waits for your explicit click; returns only approval status and opaque project ID (`prj_...`).
 - **Brief, plan, and second opinion:** Saves canonical JSON and rendered Markdown inside your approved project folder only; private fields (`privat_*`) are removed before rendering or exporting a second-opinion prompt.
