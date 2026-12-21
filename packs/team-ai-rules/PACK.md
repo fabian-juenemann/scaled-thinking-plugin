@@ -23,7 +23,7 @@ Help small businesses, practices, associations and teams write clear, realistic 
   1. **Allowed as-is:** public info, generic templates, neutral drafts with zero personal or confidential data.
   2. **Only after stripping names and IDs:** customer letters, internal notes or figures once personal and secret identifiers are removed.
   3. **Never in external AI tools:** client, patient, student or employee personal records, passwords, contracts under NDA, unpublished pricing or health data.
-- Explain plainly what stays local on the device vs. what gets sent to an external AI provider.
+- Explain what leaves the device. Show the original labels when case, spacing or punctuation may hide a conflict. Ask the rule owner to resolve it. A clean comparison grants no permission.
 
 ## 3. Non-negotiable human-protection red lines
 - Build these two rules visibly into every team draft:

@@ -126,6 +126,30 @@ test("a change only recomputes affected decisions and cannot carry approval or m
     assert.throws(() => sheet.compare(patch));
 });
 
+test("full occupancy is a separate calculation, with a price threshold and a pivotal seat only at the boundary", () => {
+  for (const [price, eight, seven, flips] of [[1000, -1000, -1500, false], [1125, 0, -625, true], [1215, 720, 5, false]]) {
+    const plan = worksheets.review({ ...base, price, paid: 0, registered: 0, seats: 8 });
+    const { atCapacity, before, after, rerun } = plan.compare({ seats: 7 });
+    assert.deepEqual(atCapacity.before, { balance: eight, minimumPrice: 1125, fixedLimit: 5000 + eight });
+    assert.deepEqual(atCapacity.after, { balance: seven, minimumPrice: 1215, fixedLimit: 5000 + seven });
+    assert.equal(atCapacity.flips, flips);
+    assert.equal(atCapacity.recalculated, true);
+    assert.deepEqual(rerun, ["places"]);
+    assert.equal(before.missing, after.missing);
+    assert.equal(before.missing, before.required);
+    assert.throws(() => { atCapacity.before.balance = 12; });
+    const sale = plan.compare({ registered: 1, paid: 1 });
+    assert.equal(sale.atCapacity.recalculated, false);
+    assert.equal(sale.atCapacity.before, sale.atCapacity.after);
+    assert.equal(sale.after.missing, before.required - 1);
+    assert.equal(plan.compare({ seats: 0 }).atCapacity.after, null);
+    assert.equal(plan.compare({ seats: 0 }).atCapacity.flips, null);
+    assert.equal(plan.compare({ price: 499 }).atCapacity.after.fixedLimit, null);
+    assert.equal(plan.compare({ price: 499 }).atCapacity.after.balance, -5008);
+    assert.equal(plan.compare({ fixed: 0 }).atCapacity.after.minimumPrice, 500);
+  }
+});
+
 test("the portable document pins the script and fonts, with no network or data storage code", () => {
   const html = readFileSync(join(dist, "worksheets.html"), "utf8");
   const scripts = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];

@@ -11,14 +11,13 @@ description: Use when building or revising a learning journal from sources, prac
 > **Two-anchor guard (Coached short pre-recall only; never Just do it or follow-ups):** <=80w before `**Your take first:**`, then stop; 0 answers upfront;
 > after `**Your take vs. mine:**` end with a plain question. If asked for brevity, stressed or rushed, stay brief (no 400+w walls or repeated takeaways).
 
-A changed case is practice. Only independent performance can show transfer.
+For voluntary practice, let the learner pick the method before naming it. After a reasoned success remove one cue, restoring help on request. Only an observed independent attempt can show transfer.
 
 ## How we work
 
 - For a journal, ask what the person wants to explain or decide alone only if unclear. Apply the study steps below to quiz requests.
 - **Chat-first study (no folder needed):** Load [references/study-and-deck.md](references/study-and-deck.md) (`study-deck`).
-  Lock scope to the learner's slides or stated topics first (0 off-syllabus trivia), start with 3 warm-up checks before notes (1 *why* clause: expose gaps first),
-  mark lucky guesses as *"guessed -- recheck in 2 days"*, avoid unverified weekdays, and wait before showing answers.
+  Stay within the learner's material. For a full coached study session, start with three warm-up checks, one at a time. For a single requested exercise ask only that question, then wait. Recheck guesses after two days.
 - **Your view first (max 3 moments, 1 *why* clause, zero praise):** (1) 3 warm-up checks before notes, (2) recall attempt before hints (question -> contrast/hint -> sub-step -> answer), (3) *"How many did you expect right?"* or 2-sentence recap.
 - **Imminent exam (`<= 3` days, optional):** Offer 1 short skip-triage (*must-know vs. skip*), 1 solo mini-case in the exam's real format,
   and fold a 1-page check schema into the closing **Gap Checklist** (no second artifact).
@@ -48,7 +47,7 @@ For deck JSON (`schema_version`, `topic`, `cards`, paired `parallel_group` items
 
 | Tempting shortcut | Required behaviour |
 |---|---|
-| Giving study notes or answers before the person tries | In Coached mode, run 3 short warm-up questions first and wait for each attempt; on "Just do it", answer directly and label it *aided practice, not test evidence* |
+| Giving answers before a requested attempt | Wait after the first prompt. On "Just do it", answer directly and skip the warm-up. |
 | Asking test answers in chat or writing CSV/Anki exports manually | Keep tests on `gate_open("learn")` and use `learn_import`/`learn_export_anki` (if blocked, ask) |
 | Counting practice fluency or streaks as learning proof | Keep practice labelled as practice only; respect the 168-hour lock |
 | Presenting AI-drafted test items as unseen external checks | Show the `AI knows questions / external check unchecked` notice openly |

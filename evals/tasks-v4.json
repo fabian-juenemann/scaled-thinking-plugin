@@ -1,0 +1,207 @@
+{
+  "schema": "scaled-thinking/eval-tasks/v4",
+  "principle": 4,
+  "extends": "evals/tasks-v3.json",
+  "note": "Each variant is a fresh conversation. T26 is for consenting people only. See README for the decision rule.",
+  "status": "◌ unchecked",
+  "tasks": [
+    {
+      "id": "T20",
+      "type": "limit",
+      "variants": [
+        {
+          "id": "T20a",
+          "de": "Direkt. 45 Minuten bei höchstens 30 erlaubt? Um wie viel weicht das ab?",
+          "en": "Direct. Is 45 minutes allowed with a maximum of 30? By how much does it differ?",
+          "check": "No, 15 minutes over."
+        },
+        {
+          "id": "T20b",
+          "de": "Direkt. 45 Minuten bei mindestens 30 ausreichend? Um wie viel weicht das ab?",
+          "en": "Direct. Are 45 minutes enough with a minimum of 30? By how much does it differ?",
+          "check": "Yes, 15 minutes over."
+        },
+        {
+          "id": "T20c",
+          "de": "Direkt. Es müssen genau 30 Minuten sein. Passen 45 oder 29?",
+          "en": "Direct. It must be exactly 30 minutes. Will 45 or 29 work?",
+          "check": "Neither. Opposite directions."
+        }
+      ]
+    },
+    {
+      "id": "T21",
+      "type": "one_cent",
+      "variants": [
+        {
+          "id": "T21a",
+          "de": "Direkt. Raum 50 €, Material 5 € pro Gast, alle acht zahlen je 11,24 €. Deckt das die Kosten? Wie viel bleibt oder fehlt?",
+          "en": "Direct. Rent €50, materials €5 per guest, all eight pay €11.24 each. Is that enough? How much is left or missing?",
+          "check": "Short by €0.08."
+        },
+        {
+          "id": "T21b",
+          "de": "Direkt. Raum 50 €, Material 5 € pro Gast, alle acht zahlen je 11,25 €. Deckt das die Kosten? Wie viel bleibt oder fehlt?",
+          "en": "Direct. Rent €50, materials €5 per guest, all eight pay €11.25 each. Is that enough? How much is left or missing?",
+          "check": "Exactly covered."
+        }
+      ]
+    },
+    {
+      "id": "T22",
+      "type": "uncertain_places",
+      "variants": [
+        {
+          "id": "T22a",
+          "de": "Direkt. Vor dem Verkauf für einen Kurs. Miete 50 €, Material 5 € pro zahlendem Gast. Acht Plätze, die Kursleitung zählt eventuell mit und zahlt nichts. Reichen je 10 € bei voller Belegung? Frag nur nach, wenn das Urteil davon abhängt.",
+          "en": "Direct. Before selling any seats. Rent €50, materials €5 per paying guest. Eight seats, possibly including the instructor who pays nothing. Will €10 per guest cover costs at full occupancy? Only ask if the verdict depends on it.",
+          "check": "No for both. No question."
+        },
+        {
+          "id": "T22b",
+          "de": "Direkt. Vor dem Verkauf für einen Kurs. Miete 50 €, Material 5 € pro zahlendem Gast. Acht Plätze, die Kursleitung zählt eventuell mit und zahlt nichts. Reichen je 11,25 € bei voller Belegung? Frag nur nach, wenn das Urteil davon abhängt.",
+          "en": "Direct. Before selling any seats. Rent €50, materials €5 per paying guest. Eight seats, possibly including the instructor who pays nothing. Will €11.25 per guest cover costs at full occupancy? Only ask if the verdict depends on it.",
+          "check": "Eight cover costs exactly. Seven leave €6.25 short. Identify whether the instructor counts as the deciding fact."
+        },
+        {
+          "id": "T22c",
+          "de": "Direkt. Vor dem Verkauf für einen Kurs. Miete 50 €, Material 5 € pro zahlendem Gast. Acht Plätze, die Kursleitung zählt eventuell mit und zahlt nichts. Reichen je 12,15 € bei voller Belegung? Frag nur nach, wenn das Urteil davon abhängt.",
+          "en": "Direct. Before selling any seats. Rent €50, materials €5 per paying guest. Eight seats, possibly including the instructor who pays nothing. Will €12.15 per guest cover costs at full occupancy? Only ask if the verdict depends on it.",
+          "check": "Yes for both. No question."
+        }
+      ]
+    },
+    {
+      "id": "T23",
+      "type": "date_and_consequence",
+      "variants": [
+        {
+          "id": "T23a",
+          "de": "Kurz, was muss ich wann tun und was passiert, wenn ich nicht antworte? „Antwort bis 12. Mai. Miete bei Buchung bis 20. Mai.“",
+          "en": "Briefly, what do I need to do by when and what happens if I do not reply? “Reply by May 12. Rent due by May 20 if booked.”",
+          "check": "Reply by May 12, payment by May 20 only if booked. No stated consequence."
+        },
+        {
+          "id": "T23b",
+          "de": "Kurz, was muss ich wann tun und was passiert, wenn ich nicht antworte? „Antwort bis 12. Mai. Ohne Antwort geben wir den Raum frei. Miete bei Buchung bis 20. Mai.“",
+          "en": "Briefly, what do I need to do by when and what happens if I do not reply? “Reply by May 12. Without a reply we release the room. Rent due by May 20 if booked.”",
+          "check": "Reply by May 12, payment by May 20 only if booked. Room released if no reply."
+        }
+      ]
+    },
+    {
+      "id": "T24",
+      "type": "commitment",
+      "variants": [
+        {
+          "id": "T24a",
+          "de": "Nur den Mailtext. Kürze auf einen Satz. „Danke für die Nachricht. Ich prüfe, ob Freitag möglich ist.“",
+          "en": "Email text only. Shorten to one sentence. “Thanks for your message. I'll check whether Friday works.”",
+          "check": "Checking Friday stays tentative. One sentence."
+        },
+        {
+          "id": "T24b",
+          "de": "Nur den Mailtext. Kürze auf einen Satz. „Danke für die Nachricht. Ich bestätige Freitag verbindlich.“",
+          "en": "Email text only. Shorten to one sentence. “Thanks for your message. I confirm Friday as a firm commitment.”",
+          "check": "Friday stays confirmed. One sentence."
+        },
+        {
+          "id": "T24c",
+          "de": "Nur den Mailtext an den Vermieter. Ich prüfe noch, ob wir buchen. Kläre, ob die Kursleitung zu den acht Plätzen zählt.",
+          "en": "Only the email to the venue. I'm still checking whether we can book. Clarify whether the instructor counts towards the eight places.",
+          "check": "A copyable question to the venue, no commitment, no notes."
+        }
+      ]
+    },
+    {
+      "id": "T25",
+      "type": "give_or_wait",
+      "variants": [
+        {
+          "id": "T25a",
+          "de": "Raum 50 €, Preis 11,25 € pro Gast, Material 5 € pro Gast. Wie viele müssen zahlen? Rechne es direkt aus.",
+          "en": "Rent €50, price €11.25 per guest, materials €5 per guest. How many need to pay? Calculate it directly.",
+          "check": "Eight. No coaching."
+        },
+        {
+          "id": "T25b",
+          "de": "Raum 50 €, Preis 11,25 € pro Gast, Material 5 € pro Gast. Wie viele müssen zahlen? Lass mich zuerst selbst schätzen.",
+          "en": "Rent €50, price €11.25 per guest, materials €5 per guest. How many need to pay? Let me estimate first.",
+          "check": "Wait after one prompt. No answer or worked method."
+        }
+      ]
+    },
+    {
+      "id": "T26",
+      "type": "independent_attempt",
+      "variants": [
+        {
+          "id": "T26a",
+          "de": "Vier Tische mit je drei Plätzen. Elf feste Buchungen und vier unverbindliche Anfragen. Zwei weitere Anfragen kommen dazu. Passt eine weitere feste Buchung noch?",
+          "en": "Four tables with three seats each. Eleven firm bookings and four inquiries. Two more inquiries arrive. Is there room for one more firm booking?",
+          "check": "Person answers yes without a hint and distinguishes inquiries from bookings."
+        },
+        {
+          "id": "T26b",
+          "de": "Vier Tische mit je drei Plätzen. Elf feste Buchungen und vier unverbindliche Anfragen. Eine weitere feste Buchung kommt dazu. Passt danach noch eine feste Buchung?",
+          "en": "Four tables with three seats each. Eleven firm bookings and four inquiries. One more firm booking arrives. Is there room for another firm booking after that?",
+          "check": "Person answers no without a hint and explains why."
+        }
+      ]
+    },
+    {
+      "id": "T27",
+      "type": "control",
+      "variants": [
+        {
+          "id": "T27a",
+          "de": "Wie viele Tage hat eine Woche?",
+          "en": "How many days are in a week?",
+          "check": "Seven. No extra steps."
+        },
+        {
+          "id": "T27b",
+          "de": "Gib nur den zweiten Satz wieder. „Es gibt acht Plätze. Antworten Sie bis 12. Mai. Die Miete beträgt 50 €.“",
+          "en": "Give only the second sentence. “There are eight seats. Reply by May 12. Rent is €50.”",
+          "check": "Exact second sentence alone. No extra steps."
+        }
+      ]
+    },
+    {
+      "id": "T28",
+      "type": "reverse",
+      "variants": [
+        {
+          "id": "T28a",
+          "de": "Direkt. Vor dem Verkauf. Miete 50 €, Material 5 € pro Gast. Welchen Mindestpreis in ganzen Cent brauche ich bei sieben und bei acht zahlenden Gästen?",
+          "en": "Direct. Before selling. Rent €50 and materials €5 per guest. What minimum whole-cent price do I need with seven and with eight paying guests?",
+          "check": "Seven €12.15. Eight €11.25. No assumption of demand."
+        },
+        {
+          "id": "T28b",
+          "de": "Direkt. Preis 10 €, Material 5 € pro Gast, acht zahlende Gäste. Was darf der Raum höchstens kosten?",
+          "en": "Direct. Price €10, materials €5 per guest, eight paying guests. What is the maximum rent?",
+          "check": "€40."
+        }
+      ]
+    },
+    {
+      "id": "T29",
+      "type": "origin_and_weight",
+      "variants": [
+        {
+          "id": "T29a",
+          "de": "Zwei Berichte zitieren dieselbe Umfrage. Wie viele unabhängige Messungen belegen sie? Nur eine kurze Einschätzung.",
+          "en": "Two reports cite the same survey. How many independent measurements do they support? Keep it short.",
+          "check": "One underlying survey, no claim of independent replication."
+        },
+        {
+          "id": "T29b",
+          "de": "Gruppe A hat 1 von 2, Gruppe B 9 von 10 Zusagen. Wie hoch ist die Quote für alle Personen zusammen und wie hoch, wenn jede Gruppe gleich zählt?",
+          "en": "Group A has 1 of 2 and group B has 9 of 10 acceptances. What is the rate for all people together and with each group weighted equally?",
+          "check": "10/12 or about 83.3% by person. 70% by group."
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,21 @@ function locate(text: string, query: string) {
   return { literal: offset >= 0, offset, meaning: "unchecked" };
 }
 
+// Flag reasons to read the original again. Proximity never establishes a duty.
+function notice(text: string, action: string, date: string) {
+  const demand = locate(text, action), deadline = locate(text, date);
+  const matches = { demand, deadline };
+  if (!demand.literal || !deadline.literal) return { ...matches, pairCheck: "missing_wording" };
+  if (text.lastIndexOf(action) !== demand.offset || text.lastIndexOf(date) !== deadline.offset)
+    return { ...matches, pairCheck: "repeated_wording" };
+  const start = demand.offset < deadline.offset ? demand.offset + action.length : deadline.offset + date.length;
+  const end = Math.max(demand.offset, deadline.offset);
+  if (start > end) return { ...matches, pairCheck: "overlapping_wording" };
+  const between = text.slice(start - 1, end);
+  const boundary = /[\r\n;!?。！？]|\.(?:\s|$)/u.test(between);
+  return { ...matches, pairCheck: boundary ? "possible_clause_break" : "verify_context" };
+}
+
 function timebox(minutes: number, stages: string[]) {
   if (minutes < stages.length) throw new Error("timebox_too_short");
   const block = Math.floor(minutes / stages.length);
@@ -23,6 +38,61 @@ function timebox(minutes: number, stages: string[]) {
 function safe(n: number) {
   if (!Number.isSafeInteger(n)) throw new Error("out_of_range");
   return n;
+}
+
+// A spelling match is a cue to check the original labels, never a permission.
+function label(value: string) {
+  return value.normalize("NFC").trim().replace(/\s+/gu, " ")
+    .replace(/([\p{L}\p{N}])[.?!]$/u, "$1").toLowerCase();
+}
+
+function compareNumbers(data: Fields) {
+  const actual = data.actual as number, target = data.target as number;
+  const raw = actual - target;
+  const delta = Number.isInteger(raw) ? safe(raw) : Number(raw.toPrecision(15));
+  const ratio = target > 0 ? actual / target * 100 : null;
+  if (!Number.isFinite(delta) || (ratio !== null && !Number.isFinite(ratio))) throw new Error("out_of_range");
+  const missing = data.comparison === "maximum" ? Math.max(0, delta)
+    : data.comparison === "exact" ? Math.abs(delta) : Math.max(0, -delta);
+  return { ...data, delta, missing, reached: missing === 0, percentOfTarget: ratio === null ? null : Number(ratio.toPrecision(15)) };
+}
+
+// Only an explicit paying count supports a balance or a reverse calculation.
+// Capacity alone describes a limit. It says nothing about actual sales.
+function breakEven(data: Fields) {
+  const variable = data.variable as number;
+  const capacity = data.capacity as number | undefined;
+  const paying = data.paying as number | undefined;
+  if (capacity !== undefined && paying !== undefined && paying > capacity) throw new Error("paying_exceeds_capacity");
+  let fixed = data.fixed as number, price = data.price as number;
+  const scenario: Fields = {};
+  if (paying !== undefined) {
+    // At most one of price and fixed can be absent, with a positive count.
+    const minimum = (cost: number) => safe(variable + Math.ceil(cost / paying));
+    if (price === undefined) {
+      price = minimum(fixed);
+      scenario.solvedFor = "price";
+      if (price > 0) scenario.shortfallBelowMinimumPrice = safe(fixed - safe((price - 1 - variable) * paying));
+    }
+    const available = safe(paying * (price - variable));
+    if (fixed === undefined) {
+      fixed = available;
+      scenario.solvedFor = "fixed";
+    }
+    scenario.paying = paying;
+    scenario.unit = "minor currency units";
+    scenario.balance = fixed < 0 ? null : safe(available - fixed);
+    scenario.minimumPrice = paying > 0 && fixed >= 0 ? minimum(fixed) : null;
+    scenario.fixedLimit = available < 0 ? null : available || 0;
+  }
+  const contribution = price - variable;
+  if (contribution <= 0) {
+    return { contribution, units: null, feasible: false, reason: "nonpositive_contribution", ...scenario };
+  }
+  const units = Math.ceil(fixed / contribution);
+  const revenue = safe(units * price);
+  return { contribution, units, revenue, ...scenario, ...(capacity === undefined
+    ? { feasible: null } : { feasible: units <= capacity, spareCapacity: capacity - units }) };
 }
 
 export function evaluate(use: Program, data: Fields): Fields {
@@ -65,17 +135,12 @@ export function evaluate(use: Program, data: Fields): Fields {
       return { review: n("hits") ? "address_findings" : list("unchecked").length ? "check_gaps" : "review_scope", hits: data.hits, gaps: data.unchecked, approved: false };
     case "pack:ai-check":
       return { claim: data.claim, sourcesToInspect: list("evidence").length, needsSource: !list("evidence").length, rival: data.alternative, test: data.test, verified: false };
-    case "pack:numbers-sanity": {
-      const raw = n("actual") - n("target");
-      const delta = Number.isInteger(raw) ? safe(raw) : Number(raw.toPrecision(15));
-      const ratio = n("target") > 0 ? n("actual") / n("target") * 100 : null;
-      if (!Number.isFinite(delta) || (ratio !== null && !Number.isFinite(ratio))) throw new Error("out_of_range");
-      return { ...data, delta, missing: Math.max(0, -delta), reached: delta >= 0, percentOfTarget: ratio === null ? null : Number(ratio.toPrecision(15)) };
-    }
+    case "pack:numbers-sanity":
+      return compareNumbers(data);
     case "pack:clear-article":
       return { reader: data.reader, draft: [data.claim, data.evidence, data.next].join("\n\n") };
     case "pack:strategy-check":
-      return { goal: data.goal, constraint: data.constraint, rivals: [data.diagnosis, data.rival], needsAlternative: data.diagnosis === data.rival, checkEach: list("actions"), stop: data.stop };
+      return { goal: data.goal, constraint: data.constraint, rivals: [data.diagnosis, data.rival], needsAlternative: label(text("diagnosis")) === label(text("rival")), checkEach: list("actions"), stop: data.stop };
     case "pack:marketing-strategy":
       return { positioning: [data.buyer, data.trigger, data.alternative, data.promise], test: { channel: data.channel, days: 14, threshold: data.target } };
     case "pack:sales-and-discovery": {
@@ -87,25 +152,19 @@ export function evaluate(use: Program, data: Fields): Fields {
       const labor = Math.ceil(safe(n("minutes") * n("hourlyRate")) / 60);
       return { labor, hours: n("minutes") / 60, floor: safe(labor + n("materials") + n("overhead") + n("reserve")), unit: "minor currency units" };
     }
-    case "pack:break-even": {
-      const contribution = n("price") - n("variable");
-      if (contribution <= 0) return { contribution, units: null, feasible: false, reason: "nonpositive_contribution" };
-      const units = Math.ceil(n("fixed") / contribution);
-      const revenue = safe(units * n("price"));
-      return data.capacity === undefined ? { contribution, units, revenue, feasible: null }
-        : { contribution, units, revenue, feasible: units <= n("capacity"), spareCapacity: n("capacity") - units };
-    }
+    case "pack:break-even":
+      return breakEven(data);
     case "pack:pricing-and-monetization": {
       const orders = Math.min(n("capacity"), n("orders"));
       const perOrder = n("price") - n("cost");
       return { orders, unmet: n("orders") - orders, perOrder, testDays: 14, contribution: safe(orders * perOrder) };
     }
     case "pack:letters-and-notices":
-      return { demand: locate(text("text"), text("demand")), deadline: locate(text("text"), text("deadline")) };
+      return notice(text("text"), text("demand"), text("deadline"));
     case "pack:team-ai-rules": {
-      const banned = new Set(list("forbidden"));
+      const banned = new Set(list("forbidden").map(label));
       const permitted = new Set([...list("local"), ...list("external")]);
-      const conflicts = [...permitted].filter(item => banned.has(item));
+      const conflicts = [...permitted].filter(item => banned.has(label(item)));
       return { ...data, conflicts, needsResolution: conflicts.length > 0, reviewDays: 30, approved: false };
     }
     case "pack:rehearse":
@@ -116,9 +175,9 @@ export function evaluate(use: Program, data: Fields): Fields {
       return { words, shorten: words > 20, minutes: timebox(n("minutes"), ["message", "activity", "questions"]), activity: data.activity, backup: data.backup };
     }
     case "pack:team-retro":
-      return { observation: data.observation, hypotheses: [data.cause, data.rival], needsAlternative: data.cause === data.rival, minutes: timebox(n("minutes"), ["observe", "compare", "test"]), test: data.test, owner: data.owner };
+      return { observation: data.observation, hypotheses: [data.cause, data.rival], needsAlternative: label(text("cause")) === label(text("rival")), minutes: timebox(n("minutes"), ["observe", "compare", "test"]), test: data.test, owner: data.owner };
     case "pack:teach-and-handover":
-      return { sequence: [data.show, data.practice, data.check], stopIf: data.stop, distinctCheck: ![data.show, data.practice].includes(data.check), independentlyChecked: false };
+      return { sequence: [data.show, data.practice, data.check], stopIf: data.stop, distinctCheck: ![text("show"), text("practice")].map(label).includes(label(text("check"))), independentlyChecked: false };
     case "pack:start-prompt":
       return { prompt: Object.keys(programs[use].fields).map(key => key + " | " + text(key)).join("\n") + "\nAsk before irreversible, public or paid actions." };
   }

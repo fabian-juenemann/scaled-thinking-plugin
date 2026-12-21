@@ -8,7 +8,7 @@
       "target": "text"
     },
     "question": "",
-    "method": "Return to the latest agreed step. Carry the pace across switches.",
+    "method": "Resume the last agreed step at the same pace. After a correction, revisit only conclusions that depend on it.",
     "unchecked": "A route is no approval. Do not send secrets, crises, greetings or trivia to tools.",
     "actions": ["status", "project_register", "gate_status", "chain_verify", "artifact_undo", "method_card"],
     "references": ["coaching-scale", "trust-and-dataflow"],
@@ -56,7 +56,7 @@
       "threshold": "text"
     },
     "question": "Which assumption would make the idea fail if it were wrong?",
-    "method": "Try the smallest test within seven days. Record the threshold before observing results.",
+    "method": "Choose a reversible test within seven days. Set the threshold first. Compare the consequences of being wrong in either direction.",
     "unchecked": "Demand and feasibility remain untested.",
     "actions": ["brief", "gate_1_brief"],
     "references": ["shape-card"],
@@ -88,7 +88,7 @@
       "fixes": "list"
     },
     "question": "",
-    "method": "Check quality, proportion and premise. Revisit the weakest claim after one correction.",
+    "method": "Check quality, proportion and premise. Revisit a shared assumption as soon as evidence contradicts both explanations.",
     "unchecked": "Same-context critique, no independent review or approval.",
     "actions": ["challenge_prepare", "challenge_record", "hand_bridge_import"],
     "references": ["review-checks"],
@@ -234,7 +234,7 @@
       "attempts": "count"
     },
     "question": "",
-    "method": "Try recalling the answer before looking. Check a fresh example without help after seven days.",
+    "method": "Let the learner choose the method and try first. Remove a cue after a reasoned success. Recheck unaided on an unfamiliar case after seven days.",
     "unchecked": "Practice only. Never pass private test answers here or claim independent recall.",
     "actions": ["learn_import", "learn_status", "learn", "learn_export_anki", "learn_review_draft", "read_journal"],
     "references": ["study-deck", "source-journal"],
@@ -251,7 +251,7 @@
       "next": "string",
       "independentAfterHours": "number"
     },
-    "constraints": "One to three practice prompts. Pass only the attempt count, never private answers."
+    "constraints": "One to three prompts. In mixed practice alternate meaningful changes and distractions without naming the method. Pass only the attempt count, never private answers."
   },
   "secure": {
     "selfCheck": "Review what the scan missed. Check a fresh copy before sharing anything.",
@@ -293,8 +293,8 @@
       "test": "text"
     },
     "question": "What makes you trust or doubt the recommendation?",
-    "method": "Name the evidence that would change your mind. Check one original source.",
-    "unchecked": "Supplied references have not been independently verified.",
+    "method": "Check the original observation. Reports citing the same study count once. Name the premise and the evidence that would reverse the advice.",
+    "unchecked": "The list counts references to inspect. Their independence and accuracy remain unchecked.",
     "actions": ["read_check_claims"],
     "references": [],
     "example": {
@@ -316,35 +316,39 @@
     "constraints": "Use references rather than private source text. An empty list means no source."
   },
   "pack:numbers-sanity": {
-    "selfCheck": "Count only the records that meet the definition. Check the denominator and time window.",
+    "selfCheck": "Try a value just above and just below the limit. Which would pass?",
     "keywords": "numbers sanity check invoice total arithmetic compare actual paid places shortfall target percent percentage maths math bill goal progress budget remaining discrepancy",
     "signals": ["how far", "on track", "number right", "check calculation", "add up", "how short"],
-    "title": "Compare one observed quantity to a target in the same unit",
+    "title": "Compare a quantity to a minimum, maximum or exact target",
     "fields": {
       "actual": "number",
       "target": "number",
-      "unit": "text"
+      "unit": "text",
+      "comparison": "text"
     },
+    "optional": ["comparison"],
     "question": "Which measure should decide this, and why?",
-    "method": "Check the unit, denominator and time window. Recompute the gap by hand.",
-    "unchecked": "The calculation assumes matching units, populations and time windows. Source data is unchecked.",
+    "method": "Check the unit, denominator and time window. The default tests a minimum. Use only the signed difference until the intended direction is clear.",
+    "unchecked": "Check source data and who counts. A percentage alone cannot tell you whether the target was met.",
     "actions": ["worksheet"],
     "references": [],
     "example": {
       "actual": 8,
       "target": 10,
-      "unit": "paid places"
+      "unit": "paid places",
+      "comparison": "minimum"
     },
     "output": {
       "actual": "number",
       "target": "number",
       "unit": "string",
       "delta": "number",
+      "comparison?": "string",
       "percentOfTarget": "nullableNumber",
       "missing": "number",
       "reached": "boolean"
     },
-    "constraints": "Compare counts or amounts expressed in one unit. Actual minus target gives the gap."
+    "constraints": "Set comparison to minimum (default), maximum or exact. Delta is actual minus target. Missing is the size of the required correction. Use whole minor units for money."
   },
   "pack:clear-article": {
     "selfCheck": "Ask a reader to explain the main point without seeing your notes.",
@@ -358,7 +362,7 @@
       "next": "text"
     },
     "question": "What should your reader understand or do next?",
-    "method": "Ask a less familiar reader to restate the point. Rewrite the first unclear jump.",
+    "method": "Keep the writer's voice. Preserve who acts, when, under which conditions and whether the action is promised or still under review.",
     "unchecked": "Verify quotations, evidence and audience understanding.",
     "actions": [],
     "references": [],
@@ -388,7 +392,7 @@
       "stop": "text"
     },
     "question": "What is actually preventing progress?",
-    "method": "Drop one action that fails to address the constraint. Predict how the rival diagnosis would differ.",
+    "method": "Test hard constraints first. Quantify the trade between feasible options. Identify an observation that separates the explanations.",
     "unchecked": "The diagnosis is a hypothesis pending an observed result.",
     "actions": [],
     "references": [],
@@ -512,19 +516,20 @@
     "constraints": "Use integer minutes and one minor currency unit, including hourly rate. Round labor up."
   },
   "pack:break-even": {
-    "selfCheck": "Recalculate for one fewer sale. Check that the contribution then falls short unless fixed costs are zero.",
-    "keywords": "break even minimum volume units fixed costs contribution margin workshop capacity cover expenses threshold profitable ticket",
-    "signals": ["many sell", "many tickets", "pay itself", "enough pay", "cover rent", "pay costs", "minimum sales", "before profit", "cover fee", "many pay"],
+    "selfCheck": "Check one fewer sale or one cent below the proposed price. Which change would leave a shortfall?",
+    "keywords": "break even minimum volume units fixed costs contribution margin workshop capacity cover expenses threshold profitable ticket rent balance paying",
+    "signals": ["many sell", "many tickets", "pay itself", "enough pay", "cover rent", "pay costs", "minimum sales", "before profit", "cover fee", "many pay", "maximum rent", "rent limit"],
     "title": "Calculate the minimum sales volume that covers fixed costs",
     "fields": {
       "fixed": "count",
       "price": "count",
       "variable": "count",
-      "capacity": "count"
+      "capacity": "count",
+      "paying": "count"
     },
-    "optional": ["capacity"],
+    "optional": ["capacity", "paying", "price", "fixed"],
     "question": "Roughly how many units do you expect to need before covering your fixed costs?",
-    "method": "Use integer minor currency units per period. Divide fixed costs by contribution and round units up.",
+    "method": "Round required sales up. Every money result, including balance and shortfall, uses minor units. For euros, divide cents by 100. The minimum price is already rounded up.",
     "unchecked": "Check actual demand, costs, tax treatment and capacity before committing.",
     "actions": ["worksheet"],
     "references": [],
@@ -532,7 +537,8 @@
       "fixed": 5000,
       "price": 1000,
       "variable": 500,
-      "capacity": 12
+      "capacity": 12,
+      "paying": 8
     },
     "output": {
       "contribution": "number",
@@ -540,9 +546,16 @@
       "feasible": "nullableBoolean",
       "revenue?": "number",
       "spareCapacity?": "number",
+      "paying?": "number",
+      "unit?": "string",
+      "minimumPrice?": "nullableNumber",
+      "shortfallBelowMinimumPrice?": "number",
+      "fixedLimit?": "nullableNumber",
+      "balance?": "nullableNumber",
+      "solvedFor?": "string",
       "reason?": "string"
     },
-    "constraints": "Use whole minor currency units. Only supply capacity for a stated maximum. Omit it for bookings, attendance or sales counts alone. Unknown capacity gives feasible = null. Nonpositive contribution gives no positive break-even estimate."
+    "constraints": "Use whole minor units. Supply fixed, price and variable. With a positive paying count, omit price to solve for minimumPrice or fixed to solve for fixedLimit. Use capacity only for a stated maximum. Omit it for bookings or payments alone. Without capacity, feasibility is unknown. A nonpositive contribution blocks a positive break-even estimate."
   },
   "pack:pricing-and-monetization": {
     "selfCheck": "Check the busiest feasible week. Can you deliver every order at the stated price?",
@@ -586,8 +599,8 @@
       "deadline": "text"
     },
     "question": "In your own words, what does the sender want you to do?",
-    "method": "Locate the exact words. Ask who is responsible, what is required and by when.",
-    "unchecked": "A text match is not legal advice. Verify deadlines, authority and attachments.",
+    "method": "Pair each action with its deadline and condition. Never infer a missing year or a consequence of silence. Turn a decisive gap into one question to the right recipient.",
+    "unchecked": "Separate text hits do not establish a link. Verify deadlines, authority and attachments. Legal effect remains unchecked.",
     "actions": ["read_verify"],
     "references": [],
     "example": {
@@ -597,9 +610,10 @@
     },
     "output": {
       "demand": "location",
-      "deadline": "location"
+      "deadline": "location",
+      "pairCheck": "string"
     },
-    "constraints": "Use exact pasted wording. Offsets are UTF-16 indices, -1 if missing."
+    "constraints": "Use exact wording for one action and date. Offsets are UTF-16 indices, -1 if missing. Pair checks flag missing, repeated, overlapping or possibly separated wording. Always verify the connection in context."
   },
   "pack:team-ai-rules": {
     "selfCheck": "Test a borderline example with the person responsible. Resolve any overlap before adoption.",
@@ -613,7 +627,7 @@
       "owner": "text"
     },
     "question": "Which task or data should always stay under human control?",
-    "method": "Resolve conflicting rules. Test on a real example and review the agreement in 30 days.",
+    "method": "Show possible conflicts in the original wording. Ask the rule owner before sharing. Review the agreement in 30 days.",
     "unchecked": "No covert monitoring or automated people decisions. Legal and privacy review remain open.",
     "actions": [],
     "references": [],
@@ -639,7 +653,7 @@
       "reviewDays": "number",
       "approved": "boolean"
     },
-    "constraints": "Use the same labels across lists. The check finds exact overlaps only."
+    "constraints": "Spelling overlaps ignore case, whitespace and a final sentence mark. A match needs review. No match grants permission."
   },
   "pack:rehearse": {
     "selfCheck": "Repeat one difficult sentence in your own words while keeping your boundary.",
@@ -652,7 +666,7 @@
       "exchanges": "count"
     },
     "question": "What boundary do you want to hold in this conversation?",
-    "method": "Stay in role for two or three exchanges. Then discuss observed wording and rehearse one revision.",
+    "method": "When requested, practise asking for time before committing. After two or three exchanges, review one phrase the person used.",
     "unchecked": "No personality scores or predictions about another person.",
     "actions": ["talk_prep"],
     "references": [],
@@ -713,7 +727,7 @@
       "owner": "text"
     },
     "question": "What did you observe before interpreting the cause?",
-    "method": "Separate facts from causes. Assign one small test and a review point.",
+    "method": "Compare what each cause predicts. If evidence contradicts both, revisit their shared assumption. Agree on a small test and a review point.",
     "unchecked": "People may opt out. Do not attribute blame or infer individual performance.",
     "actions": [],
     "references": [],
@@ -747,7 +761,7 @@
       "stop": "text"
     },
     "question": "Which step is easiest for an experienced person to overlook?",
-    "method": "Demonstrate once, let the learner try, then check on a new example.",
+    "method": "Demonstrate once. Let the learner choose the check on a fresh case. A different label alone cannot show transfer.",
     "unchecked": "Follow approved procedures. Stop at the stated boundary and verify competence in person.",
     "actions": [],
     "references": [],

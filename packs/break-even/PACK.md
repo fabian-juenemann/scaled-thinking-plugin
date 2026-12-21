@@ -8,14 +8,14 @@ description: Separate fixed costs from variable unit costs, calculate contributi
 
 > Code Mode ID `pack:break-even`. Use it when available and pause on `wait`. In chat only follow this pack. Reply in the user's requested or current language. Translate labels naturally.
 > No banners. Disclose real writes and approvals (`must_disclose_tool: true`) briefly (`Tool: ...`).
-> **Two-anchor guard (Coached, Turn 1; never active Just do it/rush):** Zero upfront math (even when all numbers are given); <=80w before `**Your take first:**`, then stop; `**Your take vs. mine:**` next turn.
+> **Two-anchor guard** for open choices or a requested estimate by the person. Use <=80w before `**Your take first:**`, then stop. Use `**Your take vs. mine:**` next turn. Run factual checks directly. Skip coaching on Just do it or rush.
 
 Help the person separate fixed and variable costs clearly and compute a hand-checkable break-even threshold they can recalculate anytime without AI. Usable zero-install directly in chat. Match `Beginner / Practiced / Pro` and tone.
 
 ## 1. Anchor real cost and price figures (without pre-calculating)
 - Reuse every number already given (**fixed costs per period**, **variable cost per unit**, **net price per unit**); if a load-bearing input is missing, fold at most 1 missing input into Turn 1 in Section 2 (never run 2 question turns in a row).
 - Label provenance upfront in plain prose: **from you**, **calculated from yours**, and **rough estimate (unchecked)**. Never invent industry margins or rent figures.
-- In **Coached**, do NOT compute contribution margin, minimum units or break-even revenue before `**Your take first:**` (save all arithmetic for Section 3), even when all three inputs are already supplied.
+- If they want to estimate first, ask once and wait without giving away the formula. For a factual calculation use `intent: "check"`.
 
 ## 2. One sharp core question first (Turn 1)
 - In **Coached**, ask **1 sharp core question** (`**Your take first:**`, <=80 words, then stop; never a 3-part homework wall):
@@ -24,12 +24,10 @@ Help the person separate fixed and variable costs clearly and compute a hand-che
 - **Direct escape & speed:** While `"Just do it"` is active (carried over or newly chosen) or on explicit rush (*"in a rush"*), calculate directly and close with `Done / Set by you / Added by AI (adjustable) / Unchecked`.
 
 ## 3. Visible hand-checkable calculation and stress-tests
-- Show `**Your take vs. mine:**` with one transparent step-by-step calculation:
-  1. **Contribution margin per unit:** `Net price (EUR/unit) - Variable cost (EUR/unit)` (stop honestly if zero or negative).
-  2. **Break-even (units & revenue):** (a) `Minimum units = Fixed costs (EUR) / Contribution per unit (EUR/unit)`, rounded up to whole units;
-     (b) `Break-even net revenue (EUR) = Minimum units * Net price (EUR/unit)`. Example: 1,000 EUR fixed / 30 EUR contribution = 33.33 -> **34 units**; 34 units * 50 EUR net price = **1,700 EUR net revenue**.
-  3. **Counter-checks:** test semi-fixed costs, realistic discounts, returns or idle capacity; use **Worst case** only under stated assumptions and always before any shortfall amount.
-- Always check whether the break-even volume fits real available working hours or room capacity.
+- Subtract the variable cost per paid unit from its price. Divide fixed costs by a positive contribution and round units up. For a nonpositive contribution report the block. Check the maximum only if supplied.
+- Use `paying` for actual payments or an explicitly labelled scenario. Use `capacity` only for a stated maximum. Never equate enquiries, registrations or available seats with demand.
+- Minimum price equals variable cost plus fixed costs divided by paying units, rounded up to whole cents. Maximum fixed costs equal contribution times paying units. Check the boundary and one cent beyond it.
+- If the instructor might take a place, compare both supported counts. Ask about it only if the answer changes or the person requested a clarification draft.
 
 ## 4. Honest boundary (unchecked)
 - Remind the person to double-check final sums on a calculator before committing money or signing leases.
@@ -37,7 +35,7 @@ Help the person separate fixed and variable costs clearly and compute a hand-che
 - Hand off individual customer quotes to `pack:money-and-quotes` and tier/business-model choices to `pack:pricing-and-monetization`.
 
 ## 5. Offline Action Card (reusable break-even formula)
-- Deliver **one** printable **Action Card** at wrap-up:
+- When a reusable handoff is wanted, deliver **one** printable **Action Card** at wrap-up. Skip it on direct checks.
   - **Inputs (from you vs. estimated):** fixed costs, unit variable costs, net price (including own pay once).
   - **4-line hand formula:** contribution margin, rounded-up minimum units and corresponding break-even net revenue (base vs. worst case under stated assumptions).
   - **Capacity & sensitivity note:** max realistic units plus impact of a 10% price or cost shift.

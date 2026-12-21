@@ -20,6 +20,8 @@ For work that changes state, authorize only the required operations. The other s
 
 A local JavaScript host can call `preflight(prompt, currentSpeed)` before discovery. It returns `next`, `speed` and `replyLanguage` without returning any prompt text. A `crisis` or `protect_key` result calls for an immediate appropriate response with no plugin call. For `skip`, handle the small request directly. Only `workflow` suggests discovery. Use the resulting speed for this turn and keep it across follow-ups.
 
+If `attemptFirst` is true, the person wants to try first. Invite their attempt and wait before showing a method or calculating. Quoted requests do not change the pace. A direct factual check can use `intent: "check"` without a preliminary judgment.
+
 The optional offline check recognizes common English and German wording, some Spanish and French urgency cues and some key formats. It checks for crises and keys before ignoring quoted messages for pace. A request to rewrite a short text or convert hours to minutes can skip the workflow. Use conversational context to catch other cases in the person's language. Never send raw prompts to a remote tool for this check.
 
 ## Discover a program
@@ -71,6 +73,23 @@ Each paid place contributes 5.00. Ten cover the fixed costs. With eight payments
 
 Read `structuredContent` or parse the first text block as JSON. Check `isError` and `ok` before using results. Keep other blocks for action disclosures. Present the conclusion in the person's language without a tool log.
 
+## Check one action and date at a time
+
+`pack:letters-and-notices` locates exact wording. Its `pairCheck` flags a missing span, repeated wording, overlapping queries or a possible clause break. Even `verify_context` leaves the relationship unchecked. Read the surrounding passage for the actor, conditions and negation. If only one span is available, use `read` for that span or answer from the supplied text. Never invent the other field, a year or a consequence of silence.
+
+## Direction and limits
+
+For `pack:numbers-sanity`, set `comparison` to `minimum`, `maximum` or `exact`. The default remains `minimum`. A signed `delta` always means actual minus target. The nonnegative `missing` is the smallest correction required to pass, including the excess above a cap. `reached` means the supplied condition holds. If the person's goal is unclear, report only the signed difference until the direction is known. A percentage uses a positive target and gives no verdict by itself.
+
+For `pack:break-even`, give `variable`, `price` and `fixed` in whole minor units. Supply `capacity` only for a stated maximum. A separate `paying` count gives a balance at that volume. Label hypothetical sales clearly. A positive paying count allows one unknown.
+
+| Omit | Result |
+|---|---|
+| `price` | `minimumPrice` adds variable cost to fixed costs per paying unit, rounded up to whole minor units. |
+| `fixed` | `fixedLimit` is the highest total fixed cost the given price can cover. A negative contribution gives no nonnegative limit. |
+
+When `solvedFor` is present the balance uses the derived boundary. It is a planning scenario. Only when solving for a positive price, `shortfallBelowMinimumPrice` gives the total shortfall at one minor unit below that price. A zero paying count has no minimum price. A nonpositive contribution still blocks a positive volume estimate. Never infer demand from capacity.
+
 ## Compose in JavaScript
 
 Run this example as an ES module beside `code-mode.mjs`. It uses no files beyond the import, no model and no network.
@@ -102,6 +121,13 @@ const request = prepare("read_verify", {
 })
 if (request.name !== "artifact_write") throw Error("Unexpected route")
 console.log({ missing: gap.output.missing, literal: quote.output.location.literal })
+
+const cap = packs["numbers-sanity"]({ actual: 45, target: 30, unit: "minutes", comparison: "maximum" }, { intent: "check" })
+if (cap.wait || cap.output.reached || cap.output.missing !== 15) throw Error("Check the maximum")
+const ticket = packs["break-even"]({ fixed: 5000, variable: 500, paying: 7 }, { speed: "direct" })
+if (ticket.wait || ticket.output.minimumPrice !== 1215) throw Error("Check the price in cents")
+const below = packs["break-even"]({ fixed: 5000, variable: 500, paying: 7, price: 1214 }, { speed: "direct" })
+if (below.wait || below.output.balance !== -2) throw Error("Check the adjacent price")
 
 // Synthetic examples for a local host. The private page never returns these inputs.
 const order = worksheets.order({
@@ -143,7 +169,9 @@ The SDK has three local compositions. Use synthetic data for previews. Only run 
 |---|---|
 | `worksheets.order(input)` | Use whole minutes. Compare the estimate with an optional sample of three items, or the full quantity for smaller orders. The output includes the sample limit in seconds, number that fit and number left. |
 | `worksheets.rule(input, observation?)` | Set a scope, target, counting field and 2 to 20 examples. `expected` is the person's expected gap. The function runs `spec`, `pack:numbers-sanity` and `build`. A passing rule must distinguish the two methods. A new observation must match the scope. Only a passing rule can return a new `gap`. |
-| `worksheets.review(original).compare(changes)` | Use integer cents, bookings, payments and seats. Compare changes against a fixed copy. The result lists recalculated steps and decisions whose outcomes changed. A nonpositive contribution blocks the funding estimate. |
+| `worksheets.review(original).compare(changes)` | Use integer cents, bookings, payments and seats. Compare changes against a fixed copy. The result lists recalculated steps and decisions whose outcomes changed. A separate `atCapacity` comparison shows the balance and limits if all seats sell. Its `flips` flag says whether full occupancy covers costs in just one case. A room with zero seats has no projection. |
+
+Open `worksheets.html#review/de/course` or `worksheets.html#review/en/course` in a browser to compare seven and eight paying guests. Only the middle example price changes the verdict. The question for the venue is a draft. Copying it sends nothing.
 
 Saving a rule or current figures downloads a file with `format` set to `scaled-thinking/worksheet/1`, its `sheet` and its `data`. Opening it checks the shape and reruns the calculation. The file records no approval, private order or outside verification. Anyone with access to the file can read or edit it. There is no background monitoring.
 

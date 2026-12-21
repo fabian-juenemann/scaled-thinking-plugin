@@ -4,7 +4,9 @@ import { join, relative, resolve } from "node:path";
 import { writeZip } from "./zip.mjs";
 
 const ROOT = resolve(import.meta.dirname, "..");
-const DIST = join(ROOT, "dist");
+const outIndex = process.argv.indexOf("--out-dir");
+if (outIndex >= 0 && !process.argv[outIndex + 1]) throw new Error("--out-dir requires a directory");
+const DIST = outIndex < 0 ? join(ROOT, "dist") : resolve(process.argv[outIndex + 1]);
 mkdirSync(DIST, { recursive: true });
 
 function walkFiles(dir, out = []) {

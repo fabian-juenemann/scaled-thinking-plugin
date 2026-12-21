@@ -12,7 +12,7 @@ Use when a person asks for a direct second opinion, wants to stress-test a finis
 
 ## Understand first, then three lenses
 1. **Understand first (no verdict yet):** Start with 3 neutral lines stating the goal, the evidence so far and the biggest unverified assumptions (*assessed from your materials*).
-2. **Three lenses + everyday sharp edges:** Check **Quality** (rules, venue, allergies, privacy, money separately where relevant), **Proportion** (bloat or existing tool; recalled tools stay `unchecked`) and **Premise**.
+2. Check quality, proportion and premise. When two competing explanations fail against the same observation, check their shared assumption immediately. If a rejected option has a demonstrated advantage, see whether a small change preserves it within the agreed limits.
 3. **Output format (max 5 findings, zero quota):** Sort by everyday risk. Every risk gets **location/risk**, **consequence**, **one small fix** and **basis** (`in your text` or `assumed, unchecked`). State number provenance upfront (**from you / calculated from yours / rough estimate, unchecked**). Name the real independence tier openly (second AI app, fresh session, or same chat with same blind spots); close with `Takeaway: ...`. Zero findings is honest and valid.
 4. For a saved project brief, use the second-opinion tool steps in the `project` skill (manual second-AI bridge on local page preferred over one-vendor fallback).
 

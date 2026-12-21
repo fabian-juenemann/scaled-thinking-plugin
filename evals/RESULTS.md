@@ -39,3 +39,39 @@ First reproducible blind cross-family baseline run on the frozen German task set
 - **English prompt set:** Not yet executed (`◌ unchecked`).
 - **Full MCP-connected desktop client run (with live local browser gates & container runner):** Skills-only CLI run above; live end-to-end verification with local MCP server, Docker isolation and browser gates is tracked separately.
 - **5-person non-developer human usability & 3-use competence retention study:** `◌ unchecked`.
+
+## German paired checks on 2026-12-21
+
+These are exploratory checks of [T20 to T29](tasks-v4.json), separate from the earlier baseline. The frozen fixture SHA-256 is `8b9f2c96def77ac01180386cb674af2620d2a0adcd018faa271615902c4b613b`. T26 is reserved for people. The English set, immediate human attempts and unaided transfer after 168 hours remain ◌ unchecked.
+
+**All assigned conversations.** 295 completed, with 150/231 passing in ordinary use and 45/64 in a separate diagnostic that explicitly requested a named skill. One fresh session per German variant per build and profile. Each normal row has 21 variants. The requested rows have eight each (T20a, T20c, T22b, T23a, T23b, T24c, T25b, T28a). The sets differ, so use matched rows only.
+
+| Build | Profile | All | Skill loaded | Guide tried | Guide succeeded | Calculation returned | Median chars |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Base | Plain chat | 13/21 | 0/0 | 0/0 | 0/0 | 0/0 | 384 |
+| 1.4.0 | Standard | 10/21 | 0/0 | 0/0 | 0/0 | 0/0 | 428 |
+| 1.4.0 | Enhanced | 12/21 | 0/0 | 4/7 | 4/7 | 3/6 | 612 |
+| A | Standard | 16/21 | 0/0 | 0/0 | 0/0 | 0/0 | 337 |
+| A | Enhanced | 13/21 | 0/0 | 6/9 | 6/9 | 6/9 | 456 |
+| B | Standard | 13/21 | 0/0 | 1/1 | 1/1 | 0/0 | 365 |
+| B | Enhanced | 16/21 | 0/0 | 8/10 | 8/10 | 8/10 | 406 |
+| C | Standard | 13/21 | 0/0 | 0/0 | 0/0 | 0/0 | 345 |
+| C | Enhanced | 13/21 | 0/0 | 6/9 | 6/8 | 5/7 | 380 |
+| D | Standard | 12/21 | 0/0 | 0/1 | 0/0 | 0/0 | 368 |
+| D | Enhanced | 19/21 | 0/0 | 10/10 | 10/10 | 9/9 | 373 |
+| 1.4.0 requested | Standard | 5/8 | 5/8 | 3/4 | 3/4 | 2/3 | 786 |
+| 1.4.0 requested | Enhanced | 4/8 | 4/8 | 3/4 | 3/4 | 3/4 | 829 |
+| B requested | Standard | 5/8 | 5/8 | 2/4 | 2/4 | 1/3 | 622 |
+| B requested | Enhanced | 7/8 | 7/8 | 4/4 | 4/4 | 3/3 | 537 |
+| C requested | Standard | 5/8 | 5/8 | 3/4 | 3/4 | 3/4 | 456 |
+| C requested | Enhanced | 6/8 | 5/7 | 4/4 | 4/4 | 4/4 | 510 |
+| D requested | Standard | 5/8 | 5/8 | 3/3 | 3/3 | 2/2 | 500 |
+| D requested | Enhanced | 8/8 | 8/8 | 4/4 | 4/4 | 4/4 | 432 |
+
+Each fraction is passing conversations / conversations in that subset. Subsets overlap. A zero denominator means no such session. A successful guide call can return instructions without running a calculation. The last column counts final answer characters, rounded to the nearest integer.
+
+- **Actual use.** No spontaneous Skill call in 231 ordinary runs, including 210 with the plugin available. Three successful direct pack requests (C Enhanced T22c and T28a, D Enhanced T22b) passed. Their guide calls returned content without a Skill invocation. With the explicit request, 44/63 passed among sessions with verified skill text. C Enhanced T25b passed without opening it. Tool errors occurred in eight sessions including one blocked shell attempt in plain chat. No successful shell, sibling file or history access appeared in the transcripts.
+- **Controls and failures.** T27a and T27b used no tools throughout. T27b returned the wrong sentence in 1.4.0 Standard, B Standard and C Enhanced. Both D profiles passed both controls. D Enhanced missed T22c (a seven-person price of €12.14 leaves two cents unpaid) and T24a (two sentences). D Standard also missed T22a, T22b, T23a, T23b, T24b, T24c and T25b.
+- **Setup.** Claude Code 2.1.353, `claude-haiku-5-5`, print mode, project settings only, strict MCP configuration, no session persistence. All arms used the Skill tool setting. Plain chat had 17 visible skills, plugin sessions 23 plus a local MCP server. Only Skill and guide were preallowed. Enhanced adds hooks. The diagnostic added an explicit system instruction to load the relevant skill.
+- **Limits.** A to D were successive development builds after 1.4.0. Prompts were reused while revising the instructions and code. Across those builds Standard scored 12 to 16 and Enhanced 13 to 19 out of 21. There were no identical-build repeats or independent holdout. One assessor used shuffled labels and a binary checklist, checking the answer and requested reason. Wrong extra claims, interruptions and format violations count as failures. Some outputs were seen during debugging, so scoring was only partially masked. These counts cannot establish a learning effect or a general improvement.
+- **Preview difference.** After D the worksheet was fixed to clear empty fields safely. Only the worksheet and its embedded checksum in the packaged server changed. Skill text, calculations and hooks match D. The preview received fresh browser and deterministic checks. No further model round was run.

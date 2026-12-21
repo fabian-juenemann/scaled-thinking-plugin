@@ -19,7 +19,7 @@ Help experienced practitioners pass on real skills calmly without pedagogy jargo
 - Replace long lectures with three tight phases that fit the real clock:
   1. **Show once calmly (2 to 3 minutes):** demonstrate the clean sequence with 2 to 3 plain cues.
   2. **Learner tries without prompts (bulk of time):** ask *"Show me how you do step X"* without giving away the trick upfront, and give any bystanders one concrete **observation task** so nobody tunes out.
-  3. **Quick independent check (2 minutes):** learner names or demonstrates the key check in their own words.
+  3. **Independent check (2 minutes)**. Let the learner choose the check and explain when to stop. Change a decisive fact in one case and only wording in another. Restrict deliberate faults to harmless fictional exercises.
 
 ## 3. Spot the trainer's own habit first
 - On an open judgment turn, ask once (`**Your take first:**`, <=80 words, then stop) where the person tends to lose the learners (for example talking too long, jumping in too fast, or skipping the hands-on try).

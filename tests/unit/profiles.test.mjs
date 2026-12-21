@@ -33,8 +33,8 @@ test("Standard and Enhanced expose the same six tasks and run all 26 programs on
     env: { ...process.env, SCALED_THINKING_ASSETS_DIR: cwd, SCALED_THINKING_STATE_DIR: join(temp, "state"),
       SCALED_THINKING_DEFAULT_SPEED: "coached", PLUGIN_DATA: join(temp, "markers"), CLAUDE_PLUGIN_DATA: "" },
   });
-  run(root, ["scripts/pack-release.mjs", "--profiles"]);
-  const archive = profile => unpack(join(root, "dist/scaled-thinking-" + profile + "-v" + pkg.version + ".zip"));
+  run(root, ["scripts/pack-release.mjs", "--profiles", "--out-dir", temp]);
+  const archive = profile => unpack(join(temp, "scaled-thinking-" + profile + "-v" + pkg.version + ".zip"));
   const standard = archive("standard"), enhanced = archive("enhanced");
   const extra = [...enhanced.keys()].filter(file => !standard.has(file));
   assert.deepEqual(extra.sort(), ["AGENTS-SNIPPET.md", "hooks/enhanced.mjs", "hooks/hooks.json"]);
@@ -70,7 +70,19 @@ test("Standard and Enhanced expose the same six tasks and run all 26 programs on
     const example = JSON.parse(text.trim().split("\n").at(-1));
     assert.match(text, /origins by field to person, source or assistant/);
     assert.match(text, /stated view as take/);
-    if (rows.includes(ticket.use)) assert.match(text, /capacity only for a stated maximum/);
+    if (rows.includes(ticket.use)) {
+      assert.match(text, /capacity only for a stated maximum/);
+      assert.match(text, /paying count, omit price or fixed/);
+      assert.match(text, /paying\? \(count\)/);
+    }
+    if (rows.includes("pack:numbers-sanity")) {
+      assert.match(text, /comparison to minimum, maximum or exact/);
+      assert.match(text, /each deadline to its own action/);
+    }
+    if (rows.includes("learn")) assert.match(text, /wait before showing the method/);
+    if (rows.includes("pack:clear-article")) assert.match(text, /promises firm and intentions tentative/);
+    if (rows.includes("pack:strategy-check")) assert.match(text, /cost of each mistake/);
+    if (rows.includes("start")) assert.match(text, /conclusions that depended on it/);
     assert.ok(rows.includes(example.program.use));
     assert.equal(engine.codeMode(example.program).ok, true);
   }
@@ -192,6 +204,26 @@ test("Enhanced keeps unrelated prompts quiet and never echoes sensitive input", 
   assert.deepEqual(readdirSync(dir), []);
 });
 
+test("Enhanced honours a first attempt and copy-only drafts before suggesting a calculation", () => {
+  const cue = text => handle(prompt(text), engine, {})?.hookSpecificOutput.additionalContext;
+  for (const request of ["Rent €50. Let me estimate first.", "50 € Miete. Lass mich zuerst selbst schätzen."]) {
+    const hint = cue(request);
+    assert.match(hint, /attempt and wait/);
+    assert.doesNotMatch(hint, /50|break-even|guide/);
+  }
+  assert.match(cue("Nur den Mailtext. Ich prüfe, ob Freitag möglich ist."), /commitments and conditions/);
+  assert.match(cue("Nur den Mailtext. Kürze auf einen Satz."), /Drop thanks/);
+  assert.match(cue("620 € Ausgaben bei 500 € Budget. Wie hoch ist die Abweichung?"), /numbers-sanity/);
+  assert.doesNotMatch(cue("620 € Ausgaben bei 500 € Budget."), /620|500/);
+  assert.match(cue("Was passiert ohne Antwort? „Bitte bis zum 15. Juni antworten.“"), /Never guess a year/);
+  assert.match(cue("What follows? Reply by October 12."), /silence/);
+  assert.match(cue("Direkt. 45 Minuten bei höchstens 30 erlaubt?"), /minimum, maximum or exact/);
+  assert.equal(cue("Gib nur den zweiten Satz wieder. „Eins. Zwei. Drei.“"), undefined);
+  assert.equal(cue("Give only the second sentence. “One. Two. Three.”"), undefined);
+  assert.match(cue('Rent €50. She said "let me estimate first". How many tickets?'), /pack:break-even/);
+  assert.match(cue("Nur den Mailtext. I copied my API key into this message."), /revocation/);
+});
+
 test("Enhanced distinguishes capacity, source labels, existing judgements and practice", () => {
   const cue = text => handle(prompt(text), engine, {}).hookSpecificOutput.additionalContext;
   const costs = cue("Explain more. The room costs £72. Eight booked, only five paid. Is that enough?");
@@ -207,6 +239,7 @@ test("Enhanced distinguishes capacity, source labels, existing judgements and pr
   assert.deepEqual(result.card.inputs, { fixed: "person", price: "person", variable: "unspecified" });
   assert.doesNotMatch(JSON.stringify(result.card), /7200|1800|600/);
   assert.match(handle(post(known, result), engine, {}).hookSpecificOutput.additionalContext, /label origins only/);
+  assert.match(handle(post(known, result), engine, {}).hookSpecificOutput.additionalContext, /convert every money result from cents/);
   const practice = cue("Please quiz me about photography. One hint at a time.");
   for (const id of ["learn", "secure", "read"])
     assert.ok(practice.includes(id + "(" + Object.keys(engine.describe(id).fields).join(",") + ")"));

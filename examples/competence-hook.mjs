@@ -47,6 +47,8 @@ const TRIVIA_RE =
 // Check the full text for crises and exposed keys first. Quoted documents
 // and copied messages do not set the pace of the conversation.
 const QUOTED_RE = /"[^"]*"|“[^“”]*”|„[^„“”]*[“”]|«[^«»]*»|‘[^‘’]*’|^>[^\n]*/gm;
+const ATTEMPT_FIRST = /\b(?:let me (?:estimate|guess|try|answer|solve it) first|let me first (?:estimate|guess|try|answer)|lass mich (?:zuerst|erst)(?: selbst| selber)? (?:schätzen|raten|antworten|rechnen|versuchen|probieren))\b/i;
+const EXCERPT_ONLY = /^(?:gib (?:mir )?nur den (?:\d+\.|\p{L}+en) satz(?: des \p{L}+)?(?: wieder)?|(?:give|quote|return) (?:me )?only the \p{L}+ sentence)[.:? ]*$/iu;
 const RUSH = [
   /\bi(?:['’]ve got| have| need) to (?:run(?: now)?(?=\s*(?:$|[.,?!;:]|\u2026))|leave now\b|go now\b)/i,
   /\b(?:i (?:have|have got)|i['’]ve got) only (?:\d+|one|two|three|five|ten) minutes?\b/i,
@@ -99,17 +101,20 @@ export function preflight(prompt, currentSpeed = "coached") {
     const quick = text.length <= 120 && (TRIVIA_RE.test(text) || TIME_EN.test(text) || TIME_DE.test(text));
     if (quick || everydayDraft(text)) return { ...base, next: "skip" };
   }
-  const request = text.replace(QUOTED_RE, " ");
-  const direct = DIRECT_RE.test(request) || RUSH.some(pattern => pattern.test(request));
+  const request = text.replace(QUOTED_RE, " ").trim();
+  if (EXCERPT_ONLY.test(request)) return { ...base, next: "skip" };
+  if (ATTEMPT_FIRST.test(request)) return { ...base, speed: "coached", next: "workflow", attemptFirst: true };
+  const direct = /^(?:direkt|direct)\.(?:\s|$)/i.test(request) || DIRECT_RE.test(request) || RUSH.some(pattern => pattern.test(request));
   const pace = direct ? "direct" : EXPLAIN_MORE_RE.test(request) ? "explain" : COACHED_RE.test(request) ? "coached" : speed;
   return { ...base, speed: pace, next: "workflow" };
 }
 
 export function buildHookContext(prompt, env = process.env) {
   const configured = String(env.SCALED_THINKING_HOOK_SPEED || "").trim().toLowerCase();
-  const { next, speed: effectiveSpeed } = preflight(prompt, configured === "explain-more" ? "explain" : configured);
+  const { next, speed: effectiveSpeed, attemptFirst } = preflight(prompt, configured === "explain-more" ? "explain" : configured);
   if (next === "protect_key") return keySafetyCue();
   if (next !== "workflow") return null;
+  if (attemptFirst) return language + " Invite one estimate or attempt and wait. Withhold the method and answer until the person tries or asks for help.";
   const cue = effectiveSpeed === "direct"
     ? "Just do it. Skip coaching questions. Keep this pace until the user switches."
     : effectiveSpeed === "explain"

@@ -12,7 +12,7 @@ A violation of these rules is itself a defect.
 ## 2. Hard technical limits (enforced mechanically by `scripts/anti-overengineering-gate.mjs`)
 
 - **0 runtime dependencies in core:** Root `package.json` `"dependencies"` must stay empty (only devDependencies `esbuild`, `typescript`, `@types/node`).
-- **Core cap `src/` (Phase `2a` baseline, owner-approved 2026-11-27):** `<= 6,000` own TS-LOC, max **40 TS files**, max **350 LOC per TS file**, max **8 MCP tools**, max **1 `createServer`** (loopback `127.0.0.1`), **0 outbound network calls**, **0 imports from `modules/`**. *(Pure Phase-0 / Phase-1 cores continue to use `300/8` and `3,000/22` respectively.)*
+- **Core cap `src/` (Phase `2a`, owner-approved 2026-12-21):** `<= 10,000` own TS-LOC, max **40 TS files**, max **350 LOC per TS file**, max **8 MCP tools**, max **1 `createServer`** (loopback `127.0.0.1`), **0 outbound network calls**, **0 imports from `modules/`**. *(Pure Phase-0 / Phase-1 cores continue to use `300/8` and `3,000/22` respectively.)*
 - **Isolated flagship modules (`modules/`):**
   - `modules/read/`: `<= 1,100` TS-LOC, `<= 8` files
   - `modules/learn/`: `<= 1,100` TS-LOC, `<= 8` files, `0` OSS packages in v1

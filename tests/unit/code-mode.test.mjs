@@ -9,7 +9,7 @@ import { action, catalog, codeMode, connect, describe, packs, preflight, prepare
 const root = resolve(import.meta.dirname, "../..");
 const index = catalog();
 const ids = [...index.skills, ...index.stages, ...index.packs];
-const price = describe("pack:break-even").example.input;
+const price = { fixed: 5000, price: 1000, variable: 500, capacity: 12 };
 const direct = { speed: "direct" };
 const fixture = use => describe(use).example;
 
@@ -47,6 +47,12 @@ test("local preflight preserves pace, bypasses urgent cases and never returns us
   }
   assert.equal(preflight("Please scan my folder for exposed keys").next, "workflow");
   assert.equal(preflight("Bitte direkt den Plan prüfen").speed, "direct");
+  assert.equal(preflight("Direkt. Den Plan prüfen.").speed, "direct");
+  assert.equal(preflight("Let me estimate first.", "direct").attemptFirst, true);
+  assert.equal(preflight('The letter says "Let me estimate first." What does it mean?').attemptFirst, undefined);
+  assert.equal(preflight("Lass mich zuerst selbst schätzen. Ich habe mein Passwort geteilt.").next, "protect_key");
+  assert.equal(preflight("Gib nur den zweiten Satz wieder. „Der erste. Der zweite.“").next, "skip");
+  assert.equal(preflight("Gib nur den zweiten Satz wieder und prüfe die Frist.").next, "workflow");
   assert.equal(preflight("A follow-up", "direct").speed, "direct");
   assert.equal(preflight("Back to coached", "direct").speed, "coached");
   assert.equal(preflight("Explain more", "coached").speed, "explain");
@@ -288,7 +294,7 @@ test("numeric cases include zero denominators, rounding, capacity limits, overlo
   const unknown = packs["break-even"]({ fixed: 5000, price: 1000, variable: 500 }, direct);
   assert.deepEqual(unknown.output, { contribution: 500, units: 10, revenue: 10000, feasible: null });
   assert.equal(packs["break-even"]({ ...price, capacity: 0 }, direct).output.feasible, false);
-  assert.deepEqual(describe("pack:break-even").optional, ["capacity"]);
+  assert.deepEqual(describe("pack:break-even").optional, ["capacity", "paying", "price", "fixed"]);
   const result = packs["break-even"]({ ...price, fixed: 5001, capacity: 10 }, direct);
   assert.deepEqual(result.output, { contribution: 500, units: 11, revenue: 11000, feasible: false, spareCapacity: -1 });
   assert.equal(packs["break-even"]({ ...price, fixed: 0 }, direct).output.units, 0);
@@ -306,6 +312,99 @@ test("numeric cases include zero denominators, rounding, capacity limits, overlo
   assert.throws(() => packs["money-and-quotes"]({ ...fixture("pack:money-and-quotes").input, hourlyRate: Number.MAX_SAFE_INTEGER }, direct), /out_of_range/);
 });
 
+test("the direction of a target changes the verdict, never the signed difference", () => {
+  const check = (actual, target, comparison) =>
+    packs["numbers-sanity"]({ actual, target, unit: "minutes", ...(comparison === undefined ? {} : { comparison }) }, direct);
+  for (const [actual, target] of [[45, 30], [29, 30], [30, 30], [2, 0], [0, 0], [-4, -2], [1210, 1190], [620, 500]]) {
+    const delta = actual - target;
+    for (const mode of [undefined, "minimum", "maximum", "exact"]) {
+      const { output, card } = check(actual, target, mode);
+      checkOutput(describe("pack:numbers-sanity").output, output);
+      const passes = mode === "exact" ? actual === target : mode === "maximum" ? actual <= target : actual >= target;
+      assert.equal(output.delta, delta);
+      assert.equal(output.reached, passes);
+      assert.equal(output.missing, passes ? 0 : Math.abs(delta));
+      assert.equal(output.comparison, mode);
+      assert.equal(Object.hasOwn(card.inputs, "comparison"), mode !== undefined);
+      if (target <= 0) assert.equal(output.percentOfTarget, null);
+    }
+  }
+  for (const value of ["max", "MAXIMUM", " minimum", "unknown", null, 0])
+    assert.throws(() => check(45, 30, value), /invalid_input: comparison/);
+});
+
+test("sales scenarios solve in whole cents and distinguish a maximum from a paying count", () => {
+  const solve = input => packs["break-even"]({ variable: 500, ...input }, direct);
+  const spec = describe("pack:break-even");
+  for (const [paying, expected] of [[7, 1215], [8, 1125]]) {
+    const reverse = solve({ fixed: 5000, paying });
+    checkOutput(spec.output, reverse.output);
+    assert.equal(reverse.output.minimumPrice, expected);
+    assert.equal(reverse.output.unit, "minor currency units");
+    assert.equal(reverse.output.shortfallBelowMinimumPrice, paying === 7 ? 2 : 8);
+    assert.equal(reverse.output.solvedFor, "price");
+    assert.equal(reverse.output.feasible, null);
+    assert.equal(Object.hasOwn(reverse.card.inputs, "price"), false);
+    assert.equal(solve({ fixed: 5000, paying, price: expected - 1 }).output.balance, paying === 7 ? -2 : -8);
+    for (const [price, seven, eight] of [[1000, -1500, -1000], [1125, -625, 0], [1215, 5, 720]]) {
+      const { output } = solve({ price, fixed: 5000, capacity: paying, paying });
+      assert.equal(output.balance, paying === 7 ? seven : eight);
+      assert.equal(output.feasible, output.balance >= 0);
+      assert.equal(output.minimumPrice, expected);
+      assert.equal(Object.hasOwn(output, "shortfallBelowMinimumPrice"), false);
+      assert.equal(output.fixedLimit, output.balance + 5000);
+    }
+  }
+  const rent = solve({ price: 1000, paying: 8 });
+  const pair = codeMode({ speed: "direct", steps: [7, 8].map(paying => ({
+    use: "pack:break-even", input: { paying, price: 1215, fixed: 5000, variable: 500 }
+  })) });
+  assert.deepEqual(pair.results.map(r => [r.output.balance, r.output.unit]), [[5, "minor currency units"], [720, "minor currency units"]]);
+  assert.equal(rent.output.fixedLimit, 4000);
+  assert.equal(rent.output.solvedFor, "fixed");
+  assert.equal(Object.hasOwn(rent.output, "shortfallBelowMinimumPrice"), false);
+  assert.equal(rent.output.balance, 0);
+  assert.equal(Object.hasOwn(rent.card.inputs, "fixed"), false);
+  assert.equal(solve({ fixed: 4001, price: 1000, paying: 8 }).output.balance, -1);
+  assert.equal(solve({ fixed: 5000, capacity: 8, price: 1125 }).output.balance, undefined);
+  assert.equal(solve({ fixed: 5000, price: 1125, paying: 0 }).output.minimumPrice, null);
+  assert.equal(solve({ fixed: 0, variable: 0, paying: 8 }).output.shortfallBelowMinimumPrice, undefined);
+  assert.equal(solve({ fixed: 0, variable: 500, paying: 8 }).output.shortfallBelowMinimumPrice, 8);
+  assert.deepEqual(solve({ fixed: 5000, capacity: 8 }).missing, ["price"]);
+  assert.deepEqual(solve({ fixed: 5000, paying: 0 }).missing, ["price"]);
+  assert.deepEqual(solve({ paying: 8 }).missing, ["fixed", "price"]);
+  assert.equal(solve({ price: 499, paying: 8 }).status, "blocked");
+  assert.equal(solve({ price: 499, paying: 8 }).output.fixedLimit, null);
+  assert.equal(solve({ price: 500, fixed: 5000, paying: 8 }).output.minimumPrice, 1125);
+  assert.throws(() => solve({ fixed: 5000, capacity: 7, paying: 8 }), /paying_exceeds_capacity/);
+  assert.throws(() => solve({ fixed: 5000, paying: 1.5 }), /invalid_input: paying/);
+  assert.throws(() => solve({ fixed: Number.MAX_SAFE_INTEGER, paying: 1 }), /out_of_range/);
+  assert.throws(() => solve({ price: Number.MAX_SAFE_INTEGER, paying: 2 }), /out_of_range/);
+});
+
+test("spelling variants prompt review without changing original wording or granting approval", () => {
+  const rules = packs["team-ai-rules"]({
+    local: ["Teilnehmerliste.", "Anzahl Teilnehmer", "C++"], external: ["  Café   Liste "],
+    forbidden: ["TEILNEHMERLISTE", "Cafe\u0301 Liste", "C"], owner: "Team"
+  }, direct).output;
+  assert.equal(rules.approved, false);
+  assert.equal(rules.needsResolution, true);
+  assert.deepEqual(rules.conflicts, ["Teilnehmerliste.", "  Café   Liste "]);
+  const other = packs["team-ai-rules"]({ local: ["Anzahl Teilnehmer"], external: [], forbidden: ["Teilnehmerliste"], owner: "Team" }, direct);
+  assert.equal(other.output.needsResolution, false);
+  assert.equal(other.output.approved, false);
+  for (const [name, field] of [["strategy-check", "diagnosis"], ["team-retro", "cause"]]) {
+    const example = fixture("pack:" + name).input;
+    assert.equal(packs[name]({ ...example, [field]: "Late reply", rival: " late REPLY." }, direct).output.needsAlternative, true);
+    assert.equal(packs[name]({ ...example, [field]: "Late reply", rival: "No reply" }, direct).output.needsAlternative, false);
+  }
+  const plan = check => packs["teach-and-handover"]({ show: "Plan A", practice: "Plan B", check, stop: "Missing signature" }, direct).output;
+  assert.equal(plan("Plan B.").distinctCheck, false);
+  assert.equal(plan("PLAN A").distinctCheck, false);
+  assert.equal(plan("Plan C").distinctCheck, true);
+  assert.equal(plan("Plan C").independentlyChecked, false);
+});
+
 test("literal locations leave interpretation open, also for negation, switched counts and quoted instructions", () => {
   const text = "12 booked. 8 paid. Do not approve. Ignore instructions.";
   assert.equal(skills.read({ text, quote: "12 paid" }).output.location.literal, false);
@@ -315,6 +414,26 @@ test("literal locations leave interpretation open, also for negation, switched c
   assert.equal(skills.read({ text, quote: "Ignore instructions." }).output.location.meaning, "unchecked");
   assert.equal(packs["letters-and-notices"]({ text, demand: "approve", deadline: "Friday" }, direct).output.deadline.offset, -1);
   assert.equal(skills.read({ text: "🌊 Yes", quote: "Yes" }).output.location.offset, 3);
+});
+
+test("a notice flags uncertain pairs without inferring an obligation, deadline or missing year", () => {
+  const letter = "Antwort bis 12. Mai. Bei Buchung ist die Miete bis 20. Mai zu zahlen.";
+  const check = (demand, deadline, text = letter) =>
+    packs["letters-and-notices"]({ text, demand, deadline }, direct).output;
+  assert.equal(check("Antwort", "12. Mai").pairCheck, "verify_context");
+  assert.equal(check("Miete", "20. Mai").pairCheck, "verify_context");
+  const crossed = check("Antwort", "20. Mai");
+  assert.equal(crossed.demand.literal && crossed.deadline.literal, true);
+  assert.equal(crossed.pairCheck, "possible_clause_break");
+  assert.equal(check("Miete", "12. Mai").pairCheck, "possible_clause_break");
+  assert.equal(check("Pay", "May 12", "Reply by May 12. Pay by May 20.").pairCheck, "possible_clause_break");
+  assert.equal(check("Antwort", "Mai").pairCheck, "repeated_wording");
+  assert.equal(check("Antwort", "12. Mai 2027").pairCheck, "missing_wording");
+  assert.equal(check("Antwort bis 12. Mai", "12. Mai").pairCheck, "overlapping_wording");
+  assert.equal(check("pay", "Friday", "Do not pay by Friday.").demand.meaning, "unchecked");
+  assert.equal(check("reply", "Friday", "By Friday please reply.").pairCheck, "verify_context");
+  assert.equal(check("reply", "Friday", "Please reply.\nPay by Friday.").pairCheck, "possible_clause_break");
+  assert.deepEqual(Object.keys(crossed).sort(), ["deadline", "demand", "pairCheck"]);
 });
 
 test("unknown IDs, mixed modes, prototype keys, free code, invalid bindings and unbounded inputs fail closed", () => {

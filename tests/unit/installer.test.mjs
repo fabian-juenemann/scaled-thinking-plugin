@@ -516,7 +516,7 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
     assert.ok(normalizedCfg.endsWith("/.gemini/config/mcp_config.json"), `unexpected antigravity path: ${normalizedCfg}`);
 
     // 2. Run pack-release.mjs and verify all 3 release files + manifest SHA-256 integrity
-    const packRes = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-release.mjs")], {
+    const packRes = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-release.mjs"), "--out-dir", base], {
       cwd: ROOT,
       encoding: "utf8",
       windowsHide: true,
@@ -524,9 +524,9 @@ test("antigravity default config path uses ~/.gemini/config/mcp_config.json and 
     assert.equal(packRes.status, 0, packRes.stderr || packRes.stdout);
     assert.match(packRes.stdout, /\s+1\.\s+.*\.mcpb[\s\S]*\s+2\.\s+.*\.zip[\s\S]*\s+3\.\s+.*manifest\.json/, "pack-release console numbering must be 1, 2, 3");
 
-    const mcpbFile = join(DIST, `scaled-thinking-v${version}.mcpb`);
-    const zipFile = join(DIST, `scaled-thinking-v${version}.zip`);
-    const mfFile = join(DIST, "manifest.json");
+    const mcpbFile = join(base, `scaled-thinking-v${version}.mcpb`);
+    const zipFile = join(base, `scaled-thinking-v${version}.zip`);
+    const mfFile = join(base, "manifest.json");
     assert.ok(existsSync(mcpbFile), "versioned .mcpb missing");
     assert.ok(existsSync(zipFile), "versioned .zip missing");
     assert.ok(existsSync(mfFile), "manifest.json missing");

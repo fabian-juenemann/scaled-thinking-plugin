@@ -180,6 +180,8 @@ const record = (entries) => entries.map(([k, v]) => "  " + JSON.stringify(k) + "
 const signature = part => Object.entries(programs).map(([id, def]) => {
   const fields = Object.entries(def[part]).map(([key, kind]) => {
     if (!Object.hasOwn(typeFor, kind)) throw new Error("Unknown field type in " + id);
+    if (id === "pack:numbers-sanity" && key.replace(/\?$/, "") === "comparison")
+      return "comparison?: 'minimum' | 'maximum' | 'exact'";
     return key + (part === "fields" && def.optional?.includes(key) ? "?" : "") + ": " + typeFor[kind];
   });
   return [id, "{ " + fields.join("; ") + " }"];
@@ -202,7 +204,7 @@ const operations = actionInputs.map(([id]) => [id, "(args" + (id === "status" ? 
 const dts = [
   "type Fields = Record<string, unknown>;",
   "export type Speed = 'coached' | 'direct' | 'explain';",
-  "export function preflight(prompt: string, currentSpeed?: Speed): {speed: Speed; replyLanguage: 'auto'; next: 'crisis' | 'protect_key' | 'skip' | 'workflow'};",
+  "export function preflight(prompt: string, currentSpeed?: Speed): {speed: Speed; replyLanguage: 'auto'; next: 'crisis' | 'protect_key' | 'skip' | 'workflow'; attemptFirst?: true};",
   "type Origin = 'person' | 'assistant' | 'source';",
   "export type Card =",
   "  | {kind: 'method'; title: string; method: string; tryWithoutAI: string}",
@@ -229,11 +231,13 @@ const dts = [
   "export type Rule = { scope: string; count: 'registered' | 'paid'; required: number; cases: { registered: number; paid: number; expected: number }[] };",
   "export type Workshop = { scope: string; fixed: number; price: number; variable: number; paid: number; registered: number; seats: number };",
   "type WorkshopResult = { required: number | null; missing: number | null; free: number };",
+  "type FullRoom = Readonly<{balance: number; minimumPrice: number; fixedLimit: number | null}> | null;",
+  "type AtCapacity = {before: FullRoom; after: FullRoom; recalculated: boolean; flips: boolean | null};",
   "type Changes = Omit<Workshop, 'scope'>;",
   "export const worksheets: Readonly<{",
   "  order(data: Order): {fit: number; remaining: number; sampleSize: number; paceSeconds: number; productiveSeconds: number; limitSeconds: number; earliestSeconds: number; latestSeconds: number; marginSeconds: number; status: 'time_sample' | 'fits' | 'short'; outsideEstimate: boolean; approved: false};",
   "  rule(data: Rule, observation?: {scope: string; registered: number; paid: number}): {gap: number | null; paid: number[]; registered: number[]; matches: Record<Rule['count'], number>; observations: ('matched' | 'different')[]; distinct: boolean; passed: boolean; verified: false; approved: false};",
-  "  review(original: Workshop): Readonly<{before: Readonly<WorkshopResult>; compare(changes: Partial<Changes>): {before: Readonly<WorkshopResult>; after: WorkshopResult; changed: (keyof Changes)[]; rerun: ('threshold'|'funding'|'places')[]; reconsider: ('funding'|'places')[]; approved: false}}>",
+  "  review(original: Workshop): Readonly<{before: Readonly<WorkshopResult>; compare(changes: Partial<Changes>): {before: Readonly<WorkshopResult>; after: WorkshopResult; changed: (keyof Changes)[]; rerun: ('threshold'|'funding'|'places')[]; reconsider: ('funding'|'places')[]; atCapacity: AtCapacity; approved: false}}>",
   "}>;",
   "export function catalog(): {directory: Record<Program, string>; worksheets: Record<Worksheet, string>; skills: Program[]; stages: Program[]; packs: Program[]; references: Reference[]; usage: string; language: string};",
   "export function reference(id: Reference): {id: Reference; sections: {section: number; title: string}[]};",

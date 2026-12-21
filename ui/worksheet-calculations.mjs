@@ -96,8 +96,10 @@ function validateWorkshop(data) {
   for (const key of ["fixed", "price", "variable"]) whole(data[key], 0, 10000000);
 }
 
-function threshold({ fixed, price, variable }) {
-  return compute("pack:break-even", { fixed, price, variable }).units;
+function costs({ fixed, price, variable, seats }) {
+  const { units, balance, minimumPrice, fixedLimit } = compute("pack:break-even", { fixed, price, variable, paying: seats });
+  const full = seats ? Object.freeze({ balance, minimumPrice, fixedLimit }) : null;
+  return { required: units, full };
 }
 
 function funding(required, paid) {
@@ -114,7 +116,7 @@ function review(input) {
   scope(input.scope);
   validateWorkshop(input);
   const original = { ...input };
-  const required = threshold(original);
+  const { required, full } = costs(original);
   const before = Object.freeze({ required, missing: funding(required, original.paid), free: room(original) });
   function compare(changes) {
     fields(changes, inputs);
@@ -123,8 +125,10 @@ function review(input) {
     const changed = inputs.filter(key => current[key] !== original[key]);
     const affects = (...keys) => keys.some(k => changed.includes(k));
     const after = { ...before }, rerun = [], reconsider = [];
-    if (affects("fixed", "variable", "price")) {
-      after.required = threshold(current);
+    const newCosts = affects("fixed", "variable", "price");
+    const projection = newCosts || affects("seats") ? costs(current) : null;
+    if (newCosts) {
+      after.required = projection.required;
       rerun.push("threshold");
     }
     if (after.required !== before.required || affects("paid")) {
@@ -137,7 +141,10 @@ function review(input) {
       rerun.push("places");
       if (after.free !== before.free) reconsider.push("places");
     }
-    return { before, after, changed, rerun, reconsider, approved: false };
+    const updated = projection ? projection.full : full;
+    const flips = full && updated ? (full.balance >= 0) !== (updated.balance >= 0) : null;
+    const atCapacity = { before: full, after: updated, recalculated: Boolean(projection), flips };
+    return { before, after, changed, rerun, reconsider, atCapacity, approved: false };
   }
   return Object.freeze({ before, compare });
 }

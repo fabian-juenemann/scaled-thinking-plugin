@@ -61,17 +61,31 @@ function submit(event, engine, marker, env) {
   const raw = typeof event.prompt === "string" ? event.prompt : "";
   const requested = strictPrefix.test(raw);
   const prompt = raw.replace(strictPrefix, "").trim();
-  const { next, speed } = engine.preflight(prompt, env.SCALED_THINKING_HOOK_SPEED);
+  const { next, speed, attemptFirst } = engine.preflight(prompt, env.SCALED_THINKING_HOOK_SPEED);
   if (next === "protect_key")
     return context("UserPromptSubmit", "Advise immediate revocation and replacement. Never repeat the key or use tools.");
   if (next !== "workflow" || (!requested && prompt.length <= 180 && simple.test(prompt))) return;
+  if (attemptFirst) return context("UserPromptSubmit", "Ask for one attempt and wait. No tools, solution, method or leading hint before they try.");
+  if (!requested && /^(?:nur (?:den |der )?(?:mailtext|e-mail-text|entwurf)\b|email text only|only the email\b)/i.test(prompt)) {
+    const one = /\b(?:one sentence|einen satz)\b/i.test(prompt);
+    return context("UserPromptSubmit", one
+      ? "Output one sentence only. Drop thanks, greeting and sign-off first. Keep commitments and conditions intact. Count sentences before returning the final text. No tools."
+      : "Output a ready-to-send draft only. Keep commitments and conditions intact. Put the unresolved question in the draft for the recipient. No new promises, placeholders, commentary or tools.");
+  }
+  if (!requested && /\b(?:deadline|notice|frist|bis (?:zum )?\d{1,2}|(?:reply|respond|pay) by)\b/i.test(prompt) && !money.test(prompt))
+    return context("UserPromptSubmit", "When reading a notice, pair each action with its date and condition. Use only the supplied wording. Never guess a year or add typical consequences. If silence has no stated consequence, say it is unspecified and stop. Skip unrelated work.");
   const check = requested ? (marker?.begin() ? " A check was requested." : " A check was requested. Automatic retry unavailable.") : "";
   const policy = " Stop on wait. Match language and requested length." + check;
-  if (money.test(prompt)) {
+  const monetary = money.test(prompt);
+  const limit = /\b(?:minimum|maximum|at most|at least|exactly|höchstens|mindestens|genau)\b/i.test(prompt);
+  const budget = /\b(?:budget|spending limit|kostenlimit|kostenobergrenze)\b/i.test(prompt);
+  if (/\d/u.test(prompt) && (budget || (!monetary && limit)))
+    return context("UserPromptSubmit", "For a target, run scaled-thinking guide topic code, program {use:'pack:numbers-sanity',input:{actual,target,unit,comparison},intent:'check'}. Set comparison to minimum, maximum or exact. For exact targets any deviation fails. Skip unrelated work." + policy);
+  if (monetary) {
     const ids = ["pack:break-even", "pack:money-and-quotes", "pack:pricing-and-monetization"];
     const pace = speed === "explain" ? "speed:'explain',intent:'check'" : "speed:'direct'";
-    return context("UserPromptSubmit", "For a cost estimate, run scaled-thinking guide with topic code and program {use,input,origins," + pace +
-      "} even in a rush. Use minor units. Capacity requires a stated maximum. Map field origins to person, assistant or source. Skip unrelated work. " + signatures(engine, ids) + policy);
+    return context("UserPromptSubmit", "For costs run guide {topic:'code',program:{use,input:{...},origins," + pace +
+      "}}. Use minor units. Capacity requires a stated maximum. With paying omit price or fixed to solve. Origins by field to person, assistant or source. Skip unrelated work. " + signatures(engine, ids) + policy);
   }
   const pace = speed === "direct" ? "Run directly. Answer first, skip coaching." : speed === "explain"
     ? "Explain one assumption and a counterexample." : "Pass their view as take. Ask once for open choices.";
@@ -125,9 +139,12 @@ export function handle(event, engine, env = process.env) {
       if (status === "unconfirmed")
         return context("PostToolUse", "The local check could not reproduce this result. Verify the inputs or explain what remains unchecked.");
       marker?.take();
+      const program = event.tool_input.program;
+      const cost = status === "matched" && (program.steps ?? [program]).some(step => step.use === "pack:break-even");
       return context("PostToolUse", status === "waiting"
         ? "Stop at the workflow's pause. Respect missing inputs, practice or a blocked calculation. No completed result yet."
-        : "The local replay matched the supplied inputs. Receipt inputs label origins only. Check assumptions. No approval or proof of source facts.");
+        : "The local replay matched the supplied inputs. Receipt inputs label origins only. No approval or proof of source facts." +
+          (cost ? " For euros convert every money result from cents, including balance. Check each relevant paying count. End after the requested result and its reason." : " Check assumptions."));
     }
     case "Stop":
       if (marker?.take() && !event.stop_hook_active)

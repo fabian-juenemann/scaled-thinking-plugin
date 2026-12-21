@@ -53,9 +53,14 @@ for (const req of ["launcher.mjs", "server.mjs", "install.mjs", "code-mode.mjs",
 
 // 1. Artifact 1: .mcpb (Claude Desktop + Cherry Studio)
 const profilesOnly = process.argv.includes("--profiles");
-const mcpbPath = join(DIST, `scaled-thinking-v${version}.mcpb`);
+const outIndex = process.argv.indexOf("--out-dir");
+if (outIndex >= 0 && !process.argv[outIndex + 1]) throw new Error("--out-dir requires a directory");
+const out = outIndex < 0 ? DIST : resolve(process.argv[outIndex + 1]);
+mkdirSync(out, { recursive: true });
+const mcpbPath = join(out, `scaled-thinking-v${version}.mcpb`);
 if (!profilesOnly) {
-  const packed = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-mcpb.mjs")], {
+  const args = outIndex < 0 ? [] : ["--out", mcpbPath];
+  const packed = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-mcpb.mjs"), ...args], {
     cwd: ROOT, encoding: "utf8", windowsHide: true,
   });
   if (packed.status !== 0 || !existsSync(mcpbPath))
@@ -222,14 +227,14 @@ if (profilesOnly) {
       const uri = specs[id].uri;
       if (uri && !names.has(uri.replace("skill://", "skills/"))) throw new Error("Missing resource " + uri);
     }
-    const path = join(DIST, "scaled-thinking-" + mode + "-v" + version + ".zip");
+    const path = join(out, "scaled-thinking-" + mode + "-v" + version + ".zip");
     writeFileSync(path, writeZip(files));
     console.log("Packed " + path + " sha256=" + sha256File(path));
   }
   process.exit(0);
 }
 
-const zipPath = join(DIST, `scaled-thinking-v${version}.zip`);
+const zipPath = join(out, `scaled-thinking-v${version}.zip`);
 const zipData = writeZip(entries);
 writeFileSync(zipPath, zipData);
 
@@ -257,7 +262,7 @@ if (manifestRun.status !== 0) {
   process.exit(1);
 }
 
-const manifestPath = join(DIST, "manifest.json");
+const manifestPath = join(out, "manifest.json");
 writeFileSync(manifestPath, manifestRun.stdout, "utf8");
 const parsed = JSON.parse(manifestRun.stdout);
 const actualZipSha = sha256File(zipPath);

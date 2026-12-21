@@ -13,7 +13,7 @@ const PHASE = ARGS.includes("--phase") ? ARGS[ARGS.indexOf("--phase") + 1] : det
 const LIMITS = {
   "0": { maxSrcLoc: 300, maxFiles: 8, maxFileLoc: 250 },
   "1": { maxSrcLoc: 3000, maxFiles: 22, maxFileLoc: 350 },
-  "2a": { maxSrcLoc: 6000, maxFiles: 40, maxFileLoc: 350 },
+  "2a": { maxSrcLoc: 10000, maxFiles: 40, maxFileLoc: 350 },
 };
 
 const BANNED_NAME_RE = /(Factory|Strategy|Manager|Middleware|Provider|Abstract|Singleton|Container|Dispatcher)/;

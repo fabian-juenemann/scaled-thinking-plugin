@@ -14,7 +14,7 @@ Use when sharpening a named rough idea into a checked brief with clear limits, o
 ## From idea to approved brief
 1. Check first if a maintained existing tool already solves most of it (<=2 candidates by source, licence, update date, gap; memory-recalled tools or menus stay `unchecked (from memory)`). For everyday choices, show >=2 options each with a downside and privacy check.
 2. Lock **exactly one** riskiest assumption, **one** cheapest 7-day test (for solo tools, a 7-day self-trial; never invent strangers), a **person-set number**, plus **Success check** and **Plan B**. Never promise success; state limits openly.
-3. Mirror the shared picture in 3 lines. Keep observations anonymous and separate observed facts, desk notes and thought experiments (never evidence).
+3. For a choice, compare the consequences of acting in error and of missing a real opportunity. Offer a small reversible step if it reduces the uncertainty. Keep observations anonymous and label desk notes and thought experiments separately.
 4. When saving a brief in a local project, use the tool steps in the `project` skill: register folder -> save brief -> run `challenge` -> open Gate 1 decision page -> verify chain -> save `shape-card`.
 
 ## Stop rules and takeaway

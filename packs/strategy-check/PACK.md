@@ -24,9 +24,9 @@ Help the person cut through vague goals and wishlists to name the single real bo
 
 ## 3. Rival diagnosis and coherence test
 - Put `**Your take vs. mine:**` beside their strategy kernel:
-  1. **Plausible rival diagnosis:** one realistic alternative explanation for why things stall today.
-  2. **Resource & conflict test:** spot where two planned moves pull in opposite directions or overload the same person.
-  3. **Non-goal check:** verify that the stated non-goals genuinely free up focus rather than ruling out things nobody wanted anyway.
+  1. Find a rival explanation that predicts something different. If evidence contradicts both, revisit their shared premise immediately.
+  2. Apply hard constraints first. When both options fit, quantify the trade using known differences, such as 15 euros for 30 minutes saved. Leave the value of time to the person.
+  3. Carry over a rejected option's useful feature only if its benefit is supported and the chosen option still meets the constraints.
 
 ## 4. Honest boundary (unchecked)
 - Keep unverified market sizes, competitor claims, customer demand assumptions and revenue forecasts plainly `unchecked` in one calm line (*Still to verify with (unchecked):* real customer talks, own accounts, or domain advisor).

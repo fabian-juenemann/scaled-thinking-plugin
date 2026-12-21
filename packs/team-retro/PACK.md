@@ -25,7 +25,7 @@ Help the facilitator run a grounded, psychologically safe retrospective where ev
 ## 3. Separate observations from causes and test rival views
 - Put `**Your take vs. mine:**` beside their plan with three calm moderation safeguards:
   1. **Silent individual notes first (5 minutes):** everyone writes observations on paper or cards before group discussion so louder voices do not anchor the room.
-  2. **Rival-cause & minority check:** before locking a fix, ask once *"What else could explain this friction, and did a quieter view spot a different cause?"*
+  2. **Rival causes**. Ask what a quieter view might predict differently. If an observation contradicts both explanations, revisit their common assumption right away. An arbitrary trial count is unnecessary.
   3. **Max 2 to 3 reversible experiments:** each chosen change gets one clear trial period, one named owner for setup (not blame), and one observable check at the next retro.
 
 ## 4. Honest boundary (unchecked)

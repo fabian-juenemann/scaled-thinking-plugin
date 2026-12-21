@@ -32,10 +32,10 @@ Use short stable lowercase IDs with digits and hyphens. Start with `title`, `lan
 
 Use one goal per judgement. One well-chosen case can be enough. An explicit request for a journal needs no preliminary quiz. In conversation ask the open question first and wait when coaching. In the page leave the explanation and possible answer closed. A rushed person can go directly to the evidence.
 
-1. Give a short scene and flag invented details, including illustrative figures. Put the open decision in the goal's question.
+1. Give a short scene. Flag invented details and figures. For mixed practice, keep the method out of the title and question. Let the learner select it.
 2. Connect one concept or mechanism to a finding and its limit. Point `basis` to a claim in this goal checked against an original. Cite other relevant claims by ID. If pivotal evidence is unavailable, supply a gap and omit the chapter.
 3. Give one possible answer and a serious objection or reversal condition. Keep the person's own view separate.
-4. Change one material fact. Ask for the new judgement and an observation that would expose a mistake. Treat this as practice. Offer a separate delayed, unfamiliar case for an independent check.
+4. Change a decisive fact in one exercise and an irrelevant detail in another. Mix correct and flawed examples only in clearly fictional, harmless practice. Ask for the reason before revealing which is which. Later, offer an unfamiliar case without cues. Keep voluntary chat separate from the private delayed check.
 
 ## Continue without starting over
 

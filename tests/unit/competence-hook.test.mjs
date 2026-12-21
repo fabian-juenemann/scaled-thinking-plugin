@@ -509,13 +509,14 @@ test("installer apply, update and rollback sync stable app/competence-hook.mjs a
 });
 
 test("skills-only ZIP has English instructions, cards, examples and licences, with no server or preview art", () => {
-  const packPlugin = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-plugin.mjs")], { cwd: ROOT, encoding: "utf8", windowsHide: true });
-  assert.equal(packPlugin.status, 0, packPlugin.stderr || packPlugin.stdout);
   const tarCmd = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
   const base = mkdtempSync(join(tmpdir(), "st-examples-zip-"));
   const expectedPacks = readdirSync(join(ROOT, "packs")).sort();
   assert.equal(expectedPacks.length, 16);
   try {
+    const packPlugin = spawnSync(process.execPath, [join(ROOT, "scripts", "pack-plugin.mjs"), "--out-dir", base],
+      { cwd: ROOT, encoding: "utf8", windowsHide: true });
+    assert.equal(packPlugin.status, 0, packPlugin.stderr || packPlugin.stdout);
     const requiredExamples = [
       "examples/competence-hook.mjs",
       "examples/claude-code.settings.json",
@@ -525,7 +526,7 @@ test("skills-only ZIP has English instructions, cards, examples and licences, wi
     ];
     {
       const lang = "en";
-      const zipPath = join(DIST, `scaled-thinking-skills-${lang}.zip`);
+      const zipPath = join(base, `scaled-thinking-skills-${lang}.zip`);
       assert.ok(existsSync(zipPath), `missing ${zipPath}`);
       const outDir = join(base, `skills-${lang}`);
       mkdirSync(outDir, { recursive: true });

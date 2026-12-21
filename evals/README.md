@@ -14,6 +14,16 @@ Status: First blind German baseline run on [`tasks.json`](tasks.json) completed 
 
 Each task has yes or no checks that a person can answer from the final chat text, the opened local pages and the files in the task folder.
 
+## Paired decisions and controls
+
+The [German smoke results](RESULTS.md#german-paired-checks-on-2026-12-21) cover T20 to T25 and T27 to T29. The frozen fixture retains its initial status. English conversations and the human T26 check remain ◌ unchecked.
+
+[`tasks-v4.json`](tasks-v4.json) adds T20 to T29. Freeze each pair before the first run. Use fresh sessions in alternating order with the same model, prompts and permissions. Report plain chat, the previous bundle and the local revision separately, splitting Standard and Enhanced. Compare only matched variants. A smoke run does not establish a general effect.
+
+Score the stated answer and any requested reasoning separately. An invented fact, an unnecessary question before answering, unsolicited practice or an extra tool call on T27 fails that variant. Keep added instructions only for an observed failure with a passing counterexample and no new interruption. Prefer shorter instructions on ties. Also check the deterministic calculations and the delivered skill text separately.
+
+T26 requires a person's own attempt. Record immediate and later unfamiliar unaided attempts separately, with permission. Never count a model answer as learning.
+
 ## How a run works
 
 1. Arm A: fresh chat, same app and model, scaled-thinking not installed.

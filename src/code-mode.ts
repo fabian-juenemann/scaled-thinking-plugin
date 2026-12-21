@@ -53,7 +53,12 @@ function checkInputs(use: Program, input: Fields) {
     if (!valid) throw new Error("invalid_input: " + k);
   }
   const def = programs[use];
-  const optional = "optional" in def ? def.optional : [];
+  if (use === "pack:numbers-sanity" && input.comparison !== undefined &&
+      !["minimum", "maximum", "exact"].includes(input.comparison as string)) throw new Error("invalid_input: comparison");
+  let optional = "optional" in def ? def.optional : [];
+  if (use === "pack:break-even" && (!input.paying || (input.fixed === undefined && input.price === undefined))) {
+    optional = ["capacity", "paying"];
+  }
   return Object.keys(fields).filter(k => !optional.includes(k) && !Object.hasOwn(input, k));
 }
 

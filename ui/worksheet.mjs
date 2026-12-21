@@ -6,7 +6,7 @@ const clean = "<!doctype html>\n" + document.documentElement.outerHTML;
 const by = id => document.getElementById(id);
 const show = (id, value) => { by(id).textContent = value; };
 const sheets = ["order", "rule", "review"];
-const [topic, requested] = location.hash.slice(1).split("/");
+const [topic, requested, preset] = location.hash.slice(1).split("/");
 const page = document.documentElement;
 let view = sheets.includes(topic) ? topic : "order";
 let lang = ["en", "de"].includes(requested) ? requested : navigator.language.startsWith("de") ? "de" : "en";
@@ -35,6 +35,9 @@ const example = kind => kind === "order"
   : kind === "rule" ? startRule()
   : { scope: t("scopeExample"), fixed: "50", price: "10", variable: "5", registered: "12", paid: "10", seats: "16", nowfixed: "60" };
 let values = {}, previous = {}, editing, current, baseline, baselineKey, revision = 0;
+const course = () => ({ ...example("review"), scope: t("courseName"), price: lang === "de" ? "11,25" : "11.25",
+  registered: "0", paid: "0", seats: "8", nowseats: "7", nowfixed: "", course: true });
+if (view === "review" && preset === "course") values.review = course();
 const data = () => values[view] ??= example(view);
 const touch = () => { revision++; current = null; };
 function replace(value, note) {
@@ -90,8 +93,11 @@ function reviewForm() {
     });
     return `<div class="compare-row"><label for="${key}">${t(key)}</label>${controls.join("")}</div>`;
   });
-  return `${scope()}<div class="compare-row captions"><span>${t("item")}</span><span>${t("original")}</span><span>${t("now")}</span></div>
-    ${rows.join("")}${hint("compareHint")}${actions(button("raise", "", "button-compact") + button("clearChanges", "", "button-compact button-quiet"))}`;
+  const examples = data().course ? `<fieldset class="course"><legend>${t("tryPrice")}</legend>
+    ${[1000, 1125, 1215].map(price => `<button type="button" class="button button-compact" data-price="${price}">${euros(price)}</button>`).join("")}</fieldset>` : "";
+  return `${scope()}${examples}<div class="compare-row captions"><span>${t("item")}</span><span>${t("original")}</span><span>${t("now")}</span></div>
+    ${rows.join("")}${hint("compareHint")}${actions(button("tryCourse", "", "button-compact") +
+      button("raise", "", "button-compact button-quiet") + button("clearChanges", "", "button-compact button-quiet"))}`;
 }
 
 function keepPanel() {
@@ -271,12 +277,33 @@ function ruleResult() {
 }
 
 function amount(key) {
-  const s = data()[key].trim();
+  const s = (data()[key] ?? "").trim();
   if (!/^\d+([.,]\d{1,2})?$/.test(s)) fail("invalidCost", key);
   const [whole, fraction = ""] = s.split(/[.,]/);
   const cents = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
   if (cents > 10000000) fail("invalidCost", key);
   return cents;
+}
+
+function euros(cents) {
+  return new Intl.NumberFormat(lang === "de" ? "de-DE" : "en-IE", { style: "currency", currency: "EUR" }).format(cents / 100);
+}
+
+function fullRoom(result, original, amended) {
+  const { before, after, flips } = result.atCapacity;
+  const value = (plan, key) => plan?.[key] == null ? t("unavailable") : euros(plan[key]);
+  const rows = ["balance", "minimumPrice", "fixedLimit"].map(key => [t(key), value(before, key), value(after, key)]);
+  const onlySeats = result.changed.length === 1 && result.changed[0] === "seats";
+  const ask = onlySeats && flips && !original.registered && !amended.registered;
+  const example = data().course && original.seats === 8 && amended.seats === 7;
+  const draft = ask ? `<div class="clarify">${symbol("□", "venueDraft", "agent")}
+    <p id="draft">${example ? t("askInstructor") : t("askVenue", Math.min(original.seats, amended.seats), Math.max(original.seats, amended.seats))}</p>
+    ${button("copy", "", "button-compact")}<p id="copyNote" role="status"></p></div>` : "";
+  const title = !after ? "noSeats" : onlySeats && before ? flips ? "pivotal" : after.balance < 0 ? "bothShort" : "bothCover"
+    : after.balance < 0 ? "fullShort" : after.balance === 0 ? "fullExact" : "fullCover";
+  const text = after ? t("atFull", amended.seats, euros(after.balance)) : t("noProjection");
+  if (original.seats !== amended.seats) rows.unshift([t("seats"), original.seats, amended.seats]);
+  return { title: t(title), text, html: table(["item", "original", "now"], rows) + hint("planOnly") + draft };
 }
 
 function reviewResult() {
@@ -294,28 +321,41 @@ function reviewResult() {
     baseline = worksheets.review(original);
     baselineKey = key;
   }
-  const { before, after, rerun, reconsider } = baseline.compare(changes);
+  const result = baseline.compare(changes);
+  const { before, after, rerun, reconsider, atCapacity } = result;
   const title = after.required === null ? "blocked" : reconsider.length === 2 ? "both" :
     reconsider.includes("funding") ? "recheckFunding" : reconsider.includes("places") ? "recheckRoom" : "noChange";
   const desc = after.required === null ? t("blockedNote") : !after.missing ? t("covered") :
     after.missing === 1 ? t("needsOne") : t("needsMore", after.missing);
-  const tasks = ["threshold", "funding", "places"];
-  const steps = include => tasks.filter(k => rerun.includes(k) === include).map(k => t(k)).join(" · ") || t("nothing");
+  const tasks = ["threshold", "funding", "places", "projection"];
+  const updated = k => k === "projection" ? atCapacity.recalculated : rerun.includes(k);
+  const steps = include => tasks.filter(k => updated(k) === include).map(k => t(k)).join(" · ") || t("nothing");
   const rows = [["threshold","required"], ["missing","missing"], ["places","free"]].map(([label, prop]) =>
     [t(label), before[prop] ?? t("blocked"), after[prop] ?? t("blocked")]);
-  renderResult(t(title), desc + (after.free < 0 ? " " + t("tooMany", -after.free) : ""),
-    table(["item", "original", "now"], rows) + facts([[t("rerun"), steps(true)], [t("unchanged"), steps(false)]]));
+  const plan = fullRoom(result, original, amended);
+  const sales = table(["item", "original", "now"], rows);
+  const updates = facts([[t("rerun"), steps(true)], [t("unchanged"), steps(false)]]);
+  if (!original.registered && !amended.registered) {
+    renderResult(plan.title, plan.text, plan.html + `<h3>${t("actualSales")}</h3>` + sales + updates);
+  } else {
+    renderResult(t(title), desc + (after.free < 0 ? " " + t("tooMany", -after.free) : ""),
+      sales + `<details class="bounds"><summary>${t("projection")}</summary><p>${plan.title}. ${plan.text}</p>${plan.html}</details>` + updates);
+  }
   by("saveCurrent").disabled = false;
   current = amended;
 }
 
 function refresh() {
   touch();
+  for (const el of document.querySelectorAll("[data-price]")) el.setAttribute("aria-pressed", "false");
   by("undo").disabled = !previous[view];
   show("note", "");
   for (const node of document.querySelectorAll("[aria-invalid]")) node.removeAttribute("aria-invalid");
   try {
     ({ order: orderResult, rule: ruleResult, review: reviewResult })[view]();
+    if (view === "review" && current?.price === amount("price")) {
+      document.querySelector('[data-price="' + current.price + '"]')?.setAttribute("aria-pressed", "true");
+    }
     by("evidence").innerHTML = view === "rule" && !current ? symbol("▲", "testResults", "fact") :
       symbol("✓", view === "rule" ? "testResults" : "evidence", "route");
   } catch (error) {
@@ -434,6 +474,12 @@ document.addEventListener("click", async event => {
   if (stopped) return;
   if (el.id === "stop") { clearPage(); return; }
   const d = data();
+  if (el.dataset.price) {
+    const price = (Number(el.dataset.price) / 100).toFixed(2);
+    replace({ ...d, price: lang === "de" ? price.replace(".", ",") : price, nowprice: "" });
+    document.querySelector('[data-price="' + el.dataset.price + '"]').focus({ preventScroll: true });
+    return;
+  }
   if (time !== undefined) {
     previous[view] = structuredClone(d);
     by("sample").value = d.sample = time;
@@ -487,6 +533,7 @@ document.addEventListener("click", async event => {
       by("title").focus();
       break;
     }
+    case "tryCourse": replace(course(), "courseNote"); by("title").focus(); break;
     case "raise": replace({ ...d, nowfixed: "60" }); break;
     case "clearChanges": replace(Object.fromEntries(Object.entries(d).filter(([id]) => !id.startsWith("now")))); break;
     case "remove":
