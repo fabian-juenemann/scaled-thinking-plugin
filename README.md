@@ -1,6 +1,6 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scaled-thinking-plugin-header-dark.webp">
-  <img src="docs/assets/scaled-thinking-plugin-header-light.webp" width="100%" alt="Scaled Thinking. What did you learn last week? A red speaker stands on the left page of an open book. A knotted teal thread leads to a listener with a raised hand on the right.">
+  <img src="docs/assets/scaled-thinking-plugin-header-light.webp" width="100%" alt="Scaled Thinking. A blue robotic hand has let go of a knotted cord. A red human hand tightens a matching knot on a second cord.">
 </picture>
 
 **Close the chat. Keep the skill.**
