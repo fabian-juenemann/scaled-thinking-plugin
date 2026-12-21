@@ -28,12 +28,12 @@ function parseBoolFlag(val: unknown): boolean {
   return typeof val === "string" && ["true", "1", "yes"].includes(val.trim().toLowerCase());
 }
 
-const ND = "https://nodejs.org/dist/v22.14.0/node-v22.14.0-";
+const ND = "https://nodejs.org/dist/v22.24.0/node-v22.24.0-";
 const NODE_RUNTIMES: Record<string, { url: string; sha256: string; size_bytes: number }> = {
-  "win32-x64": { url: `${ND}win-x64.zip`, sha256: "55b639295920b219bb2acbcfa00f90393a2789095b7323f79475c9f34795f217", size_bytes: 34906389 },
-  "darwin-arm64": { url: `${ND}darwin-arm64.tar.gz`, sha256: "e9404633bc02a5162c5c573b1e2490f5fb44648345d64a958b17e325729a5e42", size_bytes: 47035396 },
-  "darwin-x64": { url: `${ND}darwin-x64.tar.gz`, sha256: "6698587713ab565a94a360e091df9f6d91c8fadda6d00f0cf6526e9b40bed250", size_bytes: 48656392 },
-  "linux-x64": { url: `${ND}linux-x64.tar.xz`, sha256: "69b09dba5c8dcb05c4e4273a4340db1005abeafe3927efda2bc5b249e80437ec", size_bytes: 29893360 },
+  "win32-x64": { url: `${ND}win-x64.zip`, sha256: "4263b6f719b291ceec663d4416100e745429f3981e76eb97d362409e635e3366", size_bytes: 35732120 },
+  "darwin-arm64": { url: `${ND}darwin-arm64.tar.gz`, sha256: "3c50870c74752340f1413be9b5005f1b1d71dbbe8e1a890a9425568614a75b5b", size_bytes: 50034294 },
+  "darwin-x64": { url: `${ND}darwin-x64.tar.gz`, sha256: "c31d8e8e0312aa534472f9bbc08745cc00df11ec32038a29a52c34a486478741", size_bytes: 51311203 },
+  "linux-x64": { url: `${ND}linux-x64.tar.xz`, sha256: "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2", size_bytes: 31188248 },
 };
 const isPlainObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 

@@ -2,11 +2,17 @@
 
 > Instructions for the person's AI agent. Never download, run or change anything before the person's clear approval. Reply in the person's language in everyday words.
 
-## Official Release Files (3 files, identical full features)
+## Choose one installation method
+
+### Desktop bundle and full local installer
 
 1. **`scaled-thinking-v<version>.mcpb`:** 1-file desktop bundle for **Claude Desktop** and **Cherry Studio**.
 2. **`scaled-thinking-v<version>.zip`:** Full local bundle for **ChatGPT Desktop / Codex**, **Google Antigravity**, **Claude Code**, **Cursor**, and open-source desktop or local agent apps (**DeepChat**, **Jan**, **Goose Desktop**, **AnythingLLM Desktop**, **LM Studio**, **Msty**, **OpenCode**, **Cline**, **Zed**, **Continue**). Contains `launcher.mjs`, `server.mjs`, `install.mjs`, `code-mode.mjs`, `code-mode.d.mts`, `worksheets.html`, all modules, UI, skills (also served automatically through `guide()`), collision-free thin plugin manifests, and the optional `examples/` drop-in folder (`AGENTS-SNIPPET.md` and `competence-hook.mjs`).
-3. **`manifest.json`:** Signed-style `scaled-thinking/manifest/v1` checksum record with exact SHA-256 hashes and byte sizes for both release files, `INSTALL.md`, and official OpenJS Node.js LTS archives.
+3. **`manifest.json`:** The `scaled-thinking/manifest/v1` record lists the SHA-256 of `INSTALL.md` and the hashes and sizes of both archives and the pinned Node.js downloads.
+
+### Standard, Enhanced, skills only and self-hosting
+
+The [release page](https://github.com/fabian-juenemann/scaled-thinking-plugin/releases) also offers four ZIPs for these setups. Verify them with `SHA256SUMS.txt`, which lists all six archives and the manifest. Use files and verification codes from the same release.
 
 ## Step 1 · Read-only capability check (0 downloads, 0 changes)
 
@@ -23,6 +29,16 @@ Includes browser chats, iOS / Android, and Docker or multi-user web hosts (**Ope
 
 ### Branch 2 · Cloud or remote agent (shell exists, no local browser)
 A local decision page on `127.0.0.1` cannot open on the person's computer. Switch openly to pure chat coaching without installing locally.
+
+### Local plugin profiles and other ZIPs
+
+If the person chooses one of the four ZIPs above, use this path and stop before branches 3 and 4.
+
+1. Show the release URL, chosen file, size and download location. Ask before downloading anything.
+2. After approval, get `SHA256SUMS.txt` from that release. Check its SHA-256 against the checksum file code in the filled-in start prompt or the same version’s release notes. The manifest verification code is for `manifest.json` only.
+3. Download the chosen ZIP from that release. Compute its SHA-256 locally and compare it with the single line for its exact filename in the verified list. Stop before opening the ZIP if a code is missing, a filename is ambiguous or a hash differs.
+4. For `scaled-thinking-standard-v<version>.zip` or `scaled-thinking-enhanced-v<version>.zip`, follow the verified archive’s `README.md` with Node.js 22.19 or later. Ask before installation. Trusting hooks and changing workspace instructions require separate choices.
+5. The `scaled-thinking-skills-en.zip` archive contains instructions and examples without a server. The `scaled-thinking-remote-v<version>.zip` archive is for self-hosting. Follow only the chosen setup and ask before any change or deployment.
 
 ### Branch 3 · 1-file `.mcpb` desktop apps (Claude Desktop / Cowork, Cherry Studio)
 Guide the person through three plain steps:
@@ -41,7 +57,7 @@ Works with **ChatGPT Desktop / Codex**, **Google Antigravity**, **Claude Code**,
    - Linux: `${XDG_STATE_HOME:-~/.local/state}/scaled-thinking/`
    Wait for one clear "Yes".
 2. **Download and OS hash check (stop on any mismatch):**
-   - Download `manifest.json` from `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v<version>/manifest.json` and verify its SHA-256 against the verification code from the start prompt (stop on any mismatch), then download `scaled-thinking-v<version>.zip` and (unless Node 22+ is already available) the official signed OpenJS Node.js LTS archive for this OS/architecture from the verified `manifest.json`.
+   - Download `manifest.json` from `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/download/v<version>/manifest.json` and verify its SHA-256 against the verification code from the start prompt (stop on any mismatch), then download `scaled-thinking-v<version>.zip` and (unless Node.js 22.19 or later is already available) the official signed OpenJS Node.js LTS archive for this OS/architecture from the verified `manifest.json`.
    - **Sandboxed desktop Download Bridge (for example ChatGPT Desktop on Windows):** If the local shell blocks outbound requests to `github.com`, ask the person to download `scaled-thinking-v<version>.zip` and `manifest.json` from `https://github.com/fabian-juenemann/scaled-thinking-plugin/releases` (plus the matching Node.js LTS archive if needed) in their regular browser into `Downloads`. Then inspect the downloaded files locally and still run the exact OS SHA-256 check below before unpacking.
    - Verify SHA-256 strictly via OS exit code (stop immediately on non-zero exit):
      - Windows (`cmd.exe`): `curl.exe -fsSL -o "<file>" "<url>"`, then `certutil -hashfile "<file>" SHA256 | findstr /i /x /c:"<EXPECTED_SHA256>" >nul` (exits `0` only on exact match, `1` on mismatch or missing file), then `%SystemRoot%\System32\tar.exe -xf "<file>" -C "<dir>"`

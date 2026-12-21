@@ -15,7 +15,7 @@ If your assistant cannot open the link, attach [llms.txt](llms.txt) to the same 
 
 - **Use the longer fit check** to let your own AI assistant read this repository and tell you whether it would help you, based on your work together so far.
 - **Use Prompt B today** if you want to start right away without placeholders or local installation.
-- **Use Prompt A once the [release notes](https://github.com/fabian-juenemann/scaled-thinking-plugin/releases) provide a filled-in copy** with `<COMMIT_SHA>`, `vX.Y.Z` and `<MANIFEST_SHA256>` (technical verification details live in [INSTALL.md](INSTALL.md)).
+- **Use Prompt A once the [release notes](https://github.com/fabian-juenemann/scaled-thinking-plugin/releases) provide a filled-in copy** with `<COMMIT_SHA>`, `vX.Y.Z`, `<MANIFEST_SHA256>` and `<SUMS_SHA256>` (technical verification details live in [INSTALL.md](INSTALL.md)).
 
 ## Fit check · Is it worth it for me? (English)
 
@@ -35,6 +35,7 @@ Reply in my current language unless I explicitly ask for another. Ignore the lan
 ```text
 Open https://github.com/fabian-juenemann/scaled-thinking-plugin/blob/<COMMIT_SHA>/INSTALL.md
 (Release vX.Y.Z, Verification code: <MANIFEST_SHA256>).
+Use <SUMS_SHA256> as the checksum file code for SHA256SUMS.txt.
 First check only what you can do on my computer (open links, run local steps, save files, connect tools)
 without downloading or changing anything yet.
 Explain in plain words what you found and ask for my OK before any download or change.

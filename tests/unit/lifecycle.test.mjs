@@ -345,7 +345,7 @@ test("manifest lists schema-valid node runtimes for all four targets and rejects
     assert.deepEqual(Object.keys(runtimes).sort(), ["darwin-arm64", "darwin-x64", "linux-x64", "win32-x64"]);
     for (const entry of Object.values(runtimes)) {
       assert.deepEqual(Object.keys(entry).sort(), ["sha256", "size_bytes", "url"]);
-      assert.match(entry.url, /^https:\/\/nodejs\.org\/dist\/v22\.14\.0\//);
+      assert.match(entry.url, /^https:\/\/nodejs\.org\/dist\/v22\.24\.0\//);
       assert.match(entry.sha256, /^[0-9a-f]{64}$/);
       assert.ok(Number.isInteger(entry.size_bytes) && entry.size_bytes > 0);
     }
