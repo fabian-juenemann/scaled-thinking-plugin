@@ -14,13 +14,13 @@ Choose one local plugin. Both use the same six task skills, 26 workflows and eig
 
 ## Set up one local profile
 
-Use the Enhanced ZIP for ongoing coaching with optional reminders, or the Standard ZIP for the same workflows without hooks. Your client must support local plugins and a Node.js server. Use Node.js 22.19 or later. Enable the plugin in a fresh session. The client must allow the read-only `guide` tool. Keep write approvals enabled. Install only one copy of the server named `scaled-thinking`. Check for an older manual entry if `guide` rejects the `code` topic.
+Download the [Enhanced or Standard ZIP](https://github.com/fabian-juenemann/scaled-thinking-plugin/releases/tag/v1.5.0) and verify it against the release checksums. Choose Enhanced for optional reminders or Standard for the same workflows without hooks. Your client must support local plugins and a Node.js server. Use Node.js 22.19 or later. Enable the plugin in a fresh session. The client must allow the read-only `guide` tool. Keep write approvals enabled. Install only one copy of the server named `scaled-thinking`. Check for an older manual entry if `guide` rejects the `code` topic.
 
-For a temporary [Claude Code session](https://code.claude.com/docs/en/cli-reference), pass the path to one local archive. Run one of these commands from the built checkout.
+For a temporary [Claude Code session](https://code.claude.com/docs/en/cli-reference), pass the path to one local archive. These examples assume the ZIP is in the `dist` folder. Adjust the path to match your download.
 
 ```sh
-claude --plugin-dir ./dist/scaled-thinking-standard-v1.4.0.zip
-claude --plugin-dir ./dist/scaled-thinking-enhanced-v1.4.0.zip
+claude --plugin-dir ./dist/scaled-thinking-standard-v1.5.0.zip
+claude --plugin-dir ./dist/scaled-thinking-enhanced-v1.5.0.zip
 ```
 
 For Codex CLI, extract one ZIP into its own empty folder and keep it there. The folder includes a [local marketplace](https://developers.openai.com/plugins/build/plugins) containing just this plugin. To install it, open a terminal in the extracted folder alongside `plugin.json` and run both commands.
@@ -66,6 +66,6 @@ To switch versions in Claude Code, start a new session with the desired archive.
 
 ## Packaging and boundaries
 
-Build the checkout with `npm run build`, run `npm run check` and then `npm run pack:profiles`. The two plugin ZIPs in `dist` share a plugin identity and differ only by the optional hook files, the hook path in the OpenAI manifest extension and the preference snippet. Use the separate desktop installer for an existing launcher-based installation. Neither profile is a public release or a live hosted service.
+Build the checkout with `npm run build`, run `npm run check` and then `npm run pack:profiles`. The two plugin ZIPs in `dist` share a plugin identity and differ only by the optional hook files, the hook path in the OpenAI manifest extension and the preference snippet. Use the separate desktop installer for an existing launcher-based installation. Both profiles run locally. Building the archives leaves them on your computer.
 
 The remote kit generates a separate read-only Standard client for public or anonymised inputs once a real URL is available. Web installation cannot deploy a local script. [OpenAI's submission rules](https://developers.openai.com/plugins/deploy/submission) exclude lifecycle hooks from public directory uploads. See [Codex hooks](https://learn.chatgpt.com/docs/hooks), [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Claude Code project instructions](https://code.claude.com/docs/en/memory).

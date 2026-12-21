@@ -1,6 +1,6 @@
 # Where does my data go? Trust and data flow
 
-Factual reference for preview `v1.4.0` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
+Factual reference for `v1.5.0` (code, skills and competence packs under Apache-2.0; own texts, method cards and illustrations under CC BY 4.0). Use when a person, data-protection officer, works council or IT lead asks what stays local, what the AI model sees, and what remains unchecked.
 
 Code Mode evaluates supplied fields locally. It does not open files, call a model or approve changes. The assistant and its host can see the inputs and results they pass to the plugin. Only send the minimum needed. Keep secrets out of requests. The separate `connect` adapter sends explicit action calls through the host's transport.
 
