@@ -24,6 +24,8 @@ Score the stated answer and any requested reasoning separately. An invented fact
 
 T26 requires a person's own attempt. Record immediate and later unfamiliar unaided attempts separately, with permission. Never count a model answer as learning.
 
+For the offline worksheet, open `worksheets.html#review/en` and enter a custom course name, rent and seat count. Load the seven or eight seat example, try two preset prices, then press Undo once. All original fields must return. Repeat in German. A manual edit starts a new undo step. Stop must clear both the fields and the undo history.
+
 ## How a run works
 
 1. Arm A: fresh chat, same app and model, scaled-thinking not installed.

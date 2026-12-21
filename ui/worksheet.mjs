@@ -40,8 +40,13 @@ const course = () => ({ ...example("review"), scope: t("courseName"), price: lan
 if (view === "review" && preset === "course") values.review = course();
 const data = () => values[view] ??= example(view);
 const touch = () => { revision++; current = null; };
-function replace(value, note) {
-  previous[view] = structuredClone(data());
+function remember(coursePreview = false) {
+  // Loading the example and trying its preset prices form one undoable edit.
+  if (coursePreview && previous[view]?.coursePreview) return;
+  previous[view] = { fields: structuredClone(data()), coursePreview };
+}
+function replace(value, note, coursePreview = false) {
+  remember(coursePreview);
   values[view] = value;
   render();
   if (note) show("note", t(note));
@@ -432,11 +437,11 @@ document.addEventListener("focusout", () => { editing = undefined; });
 document.addEventListener("input", event => {
   const el = event.target;
   if (!el.matches("[data-field]") || stopped) return;
-  if (editing !== el.id || el.type !== "text") previous[view] = structuredClone(data());
+  if (editing !== el.id || el.type !== "text") remember();
   editing = el.id;
   data()[el.id] = el.type === "checkbox" ? el.checked : el.value;
   const sizeChange = el.id === "quantity" && data().sample && /^\d+$/.test(el.value) &&
-    Number(el.value) > 0 && Math.min(Number(el.value), 3) !== Math.min(Number(previous[view].quantity), 3);
+    Number(el.value) > 0 && Math.min(Number(el.value), 3) !== Math.min(Number(previous[view].fields.quantity), 3);
   if (sizeChange) by("sample").value = data().sample = "";
   refresh();
   if (sizeChange) show("copyNote", t("sampleSize"));
@@ -476,12 +481,14 @@ document.addEventListener("click", async event => {
   const d = data();
   if (el.dataset.price) {
     const price = (Number(el.dataset.price) / 100).toFixed(2);
-    replace({ ...d, price: lang === "de" ? price.replace(".", ",") : price, nowprice: "" });
+    const preview = previous[view]?.coursePreview;
+    replace({ ...d, price: lang === "de" ? price.replace(".", ",") : price, nowprice: "" },
+      preview ? "courseNote" : undefined, preview);
     document.querySelector('[data-price="' + el.dataset.price + '"]').focus({ preventScroll: true });
     return;
   }
   if (time !== undefined) {
-    previous[view] = structuredClone(d);
+    remember();
     by("sample").value = d.sample = time;
     refresh();
     document.querySelector('[data-time="' + time + '"]').focus({ preventScroll: true });
@@ -490,7 +497,7 @@ document.addEventListener("click", async event => {
   switch (el.id) {
     case "undo":
       if (previous[view]) {
-        values[view] = previous[view];
+        values[view] = previous[view].fields;
         delete previous[view];
         render("title");
       }
@@ -533,7 +540,7 @@ document.addEventListener("click", async event => {
       by("title").focus();
       break;
     }
-    case "tryCourse": replace(course(), "courseNote"); by("title").focus(); break;
+    case "tryCourse": replace(course(), "courseNote", true); by("title").focus(); break;
     case "raise": replace({ ...d, nowfixed: "60" }); break;
     case "clearChanges": replace(Object.fromEntries(Object.entries(d).filter(([id]) => !id.startsWith("now")))); break;
     case "remove":
